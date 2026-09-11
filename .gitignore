@@ -7,3 +7,4 @@ data/creators.*.json
 data/manifest.*.json
 data/dry-run/
 .DS_Store
+data/images/

@@ -26,7 +26,8 @@ ARG SOURCE_CHECKMYGIRLS_TOKEN
 ARG ADULT_VERIFICATION_SOURCE
 ARG SNAPSHOT_BUCKET_URL
 ARG SNAPSHOT_BUCKET_KEY
-RUN node scripts/build-site.mjs
+# The ingest writes renditions here; create it so the COPY below holds even for a roster with no images.
+RUN mkdir -p data/images && node scripts/build-site.mjs
 
 FROM caddy:2-alpine
 COPY --from=build /app/dist /srv
