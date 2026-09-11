@@ -45,7 +45,7 @@ export type Head = {
 };
 export type MainData = { template: string; count?: number; page?: number; parents?: string };
 export type Card = {
-  href: string; name: string; handle: string; city?: string; tags: string[]; links: LinkType[];
+  href: string; name: string; handle: string; city?: string; tags: string[]; links: { free?: string; trial?: string; vip?: string };
   image?: { hash: string; w: number; h: number }; imageBase: string; alt: string; labels: Record<LinkType, string>;
 };
 export type Crumb = { href?: string; label: string };

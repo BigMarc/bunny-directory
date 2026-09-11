@@ -121,7 +121,7 @@ export function createSite(input: SiteInput): Site {
   const card = (c: Creator): Card => {
     const image = c.images.find((i) => i.primary) ?? c.images[0];
     return {
-      href: href(U.creator(c.slug)), name: c.name, handle: c.handle, city: c.city, tags: c.tags.map(tagLabel), links: LINK_TYPES.filter((t) => c.links[t]),
+      href: href(U.creator(c.slug)), name: c.name, handle: c.handle, city: c.city, tags: c.tags.map(tagLabel), links: { free: c.links.free, trial: c.links.trial, vip: c.links.vip },
       image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase, alt: copy.cardAlt(c.name, c.handle, c.city), labels: copy.linkLabels,
     };
   };

@@ -96,7 +96,7 @@ describe('Picture.astro', () => {
 });
 
 const card = {
-  href: '/creators/anna-anna/', name: 'Anna', handle: 'anna', city: 'Berlin', tags: ['Blonde', 'Fit'], links: ['free', 'vip'],
+  href: '/creators/anna-anna/', name: 'Anna', handle: 'anna', city: 'Berlin', tags: ['Blonde', 'Fit'], links: { free: 'https://of.test/anna', vip: 'https://of.test/anna/vip' },
   image, imageBase: '/img', alt: 'Anna, creator from Berlin', labels: { free: 'Free', trial: 'Trial', vip: 'VIP' },
 };
 
@@ -113,8 +113,17 @@ describe('CreatorCard / CreatorGrid', () => {
     expect(html).not.toContain('<ul');
     expect(html).toMatch(/<img[^>]*loading="lazy"/);
   });
+  it('sends the name to the directory page and each badge straight to the platform', async () => {
+    const html = await render(CreatorCard, card);
+    // the card body is one internal link; the badges are outbound, and never nested inside it
+    expect(html.match(/<a [^>]*href="\/creators\/anna-anna\/"/g)).toHaveLength(1);
+    expect(html).toContain('href="https://of.test/anna"');
+    expect(html).toContain('href="https://of.test/anna/vip"');
+    expect(html.match(/rel="nofollow sponsored noopener"/g)).toHaveLength(2);
+    expect(html.indexOf('</a>')).toBeLessThan(html.indexOf('card-links'));
+  });
   it('renders a same-aspect placeholder when there is no image', async () => {
-    const html = await render(CreatorCard, { ...card, image: undefined, city: undefined, tags: [], links: [] });
+    const html = await render(CreatorCard, { ...card, image: undefined, city: undefined, tags: [], links: {} });
     expect(html).not.toContain('<img');
     expect(html).toContain('class="ph"');
   });

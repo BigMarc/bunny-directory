@@ -56,3 +56,34 @@ violations, all data, none structural:
 `pnpm verify` is deliberately **not** in the Docker build yet — it would block the
 service from ever coming up. Add it to the build stage in the same change that flips
 `X_ROBOTS_TAG`, and the gates become the launch gate they were designed to be.
+
+
+## Auto-sync, added 2026-09-11
+
+"One service" turned into two: the web service, plus an `ingest` service that is a
+cron job rather than a server. The web service still pulls the roster during its own
+build, so a deploy is always current; the cron is what makes a deploy *happen* when
+nobody pushed anything.
+
+| | web | ingest |
+|---|---|---|
+| Dockerfile | `./Dockerfile` | `./Dockerfile.ingest` (via `RAILWAY_DOCKERFILE_PATH`) |
+| final image | `caddy:2-alpine`, no Node | `node:22-alpine` |
+| lifetime | always up | runs, exits |
+| volume | none | `/data` |
+
+The ingest needs its own image precisely because the web service's final stage is
+Caddy and carries no Node to run the pipeline with.
+
+**The volume is what makes it cheap.** `SNAPSHOT_BUCKET_URL=/data` puts the manifests
+on persistent storage, so each run diffs the roster against the last one and redeploys
+only for locales whose content hash actually moved. Verified: the first run reported
+all six locales changed and the second reported `changed locales: none`, skipped image
+processing entirely, and triggered nothing. Without the volume every run would look
+like a change and rebuild the site whether or not anything happened.
+
+**`RAILWAY_API_TOKEN` belongs on the ingest service and nowhere else.** The web service
+must never have it: an ingest running inside the web build with that token set would
+redeploy the service it is building, forever. That is why the token is scoped to the
+cron and the web build runs the pipeline with the variable explicitly blanked
+(`scripts/build-site.mjs`).

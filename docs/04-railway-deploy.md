@@ -7,13 +7,14 @@ the creator CRM that `packages/ingest` reads from.
 > into a single tree and serves it with `railway/Caddyfile.single`. The emitted URLs are
 > unchanged and the split stays available. Read
 > `docs/investigations/single-service-deploy.md` first; the table below is the fallback
-> layout and the source of truth for what each piece does.
+> layout and the source of truth for what each piece does. The `ingest` cron row below
+> is real and deployed; it targets the single web service via `RAILWAY_SERVICE`.
 
 ## Services
 
 | Service | Type | Root dir | Purpose |
 |---|---|---|---|
-| `ingest` | cron, `0 */6 * * *` | `packages/ingest` | pull → normalise → snapshot → trigger builds |
+| `ingest` | cron, `0 */6 * * *` | repo root, `Dockerfile.ingest` | pull → normalise → snapshot → redeploy `$RAILWAY_SERVICE` when a locale changed. Volume at `/data` holds the manifests it diffs against. |
 | `web-en` | web | `locales/en` | English build |
 | `web-de` | web | `locales/de` | German build |
 | `web-fr` | web | `locales/fr` | French build |

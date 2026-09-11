@@ -49,14 +49,16 @@ main { padding-block: 1.5rem 3rem; }
 
 /* card mesh — CSS grid, fixed 3:4 image box so CLS stays at 0 */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--gap); margin-block: 1rem 2rem; }
-.card a { display: block; height: 100%; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-decoration: none; }
-.card a:hover { border-color: var(--accent); }
+.card { display: flex; flex-direction: column; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.card:hover { border-color: var(--accent); }
+.card > a { display: block; text-decoration: none; }
 .card img, .card .ph { aspect-ratio: 3 / 4; width: 100%; height: auto; object-fit: cover; background: var(--bg-3); }
 .card span { display: block; padding-inline: 0.75rem; }
 .card-name { font-weight: 600; padding-top: 0.6rem; }
 .card-handle, .card-city, .card-tags { color: var(--fg-2); font-size: 0.8125rem; }
-.card-links { display: flex; flex-wrap: wrap; gap: 0.25rem; padding-block: 0.5rem 0.75rem; }
-.tag { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--bg-3); }
+.card-links { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: auto; padding: 0.5rem 0.75rem 0.75rem; }
+.tag { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--bg-3); text-decoration: none; }
+.tag:hover { filter: brightness(1.1); }
 .tag-free { background: var(--ok); color: var(--accent-fg); }
 .tag-trial { background: var(--accent); color: var(--accent-fg); }
 

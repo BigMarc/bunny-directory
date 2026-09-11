@@ -1,6 +1,7 @@
 ---
 import type { LinkType } from '@directory/data/types.ts';
 import Picture from '../images/Picture.astro';
+import LinkButtons from './LinkButtons.astro';
 
 export interface Props {
   href: string;
@@ -8,7 +9,7 @@ export interface Props {
   handle: string;
   city?: string;
   tags: string[]; // localised labels
-  links: LinkType[];
+  links: { free?: string; trial?: string; vip?: string }; // outbound, straight to the platform
   image?: { hash: string; w: number; h: number };
   imageBase: string;
   alt: string;
@@ -27,6 +28,6 @@ const sizes = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
     <span class="card-handle">@{handle}</span>
     {city && <span class="card-city">{city}</span>}
     {tags.length > 0 && <span class="card-tags">{tags.join(' · ')}</span>}
-    {links.length > 0 && <span class="card-links">{links.map((l) => <b class={`tag tag-${l}`}>{labels[l]}</b>)}</span>}
   </a>
+  <LinkButtons links={links} labels={labels} wrapClass="card-links" itemClass="tag" />
 </li>
