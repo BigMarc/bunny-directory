@@ -9,13 +9,18 @@ export const log = {
 };
 
 // ---------------------------------------------------------------------------
-// Railway — prompt 02 stage 10. Redeploys web-<locale> for changed locales only.
+// Railway — prompt 02 stage 10. Redeploys the service(s) owning the changed locales.
+// With the single-service deploy (docs/investigations/single-service-deploy.md) RAILWAY_SERVICE names the
+// one service that builds all six, and any number of changed locales collapses into a single redeploy.
 // UNVERIFIED against a live token: field names follow Railway's public GraphQL API.
 // ---------------------------------------------------------------------------
 
 const RAILWAY_GQL = 'https://backboard.railway.com/graphql/v2';
 type Edges = { edges: { node: { id: string; name: string } }[] };
-export type RailwayConfig = { token: string; projectId: string; environment: string };
+export type RailwayConfig = { token: string; projectId: string; environment: string; service?: string };
+
+/** The Railway service that rebuilds a locale: the one shared service when set, else the per-locale one. */
+export const serviceFor = (locale: string, service?: string): string => service ?? `web-${locale}`;
 
 export async function triggerRedeploys<L extends string>(locales: readonly L[], cfg: RailwayConfig, fetchFn: Fetch): Promise<L[]> {
   const gql = async <T>(query: string, variables: Record<string, string>): Promise<T> => {
@@ -32,13 +37,20 @@ export async function triggerRedeploys<L extends string>(locales: readonly L[], 
   const environmentId = project.environments.edges.find((e) => e.node.name === cfg.environment)?.node.id;
   if (!environmentId) throw new Error(`Railway environment "${cfg.environment}" not found in project ${cfg.projectId}`);
   const triggered: L[] = [];
+  const redeployed = new Set<string>();
   for (const locale of locales) {
-    const serviceId = project.services.edges.find((e) => e.node.name === `web-${locale}`)?.node.id;
+    const name = serviceFor(locale, cfg.service);
+    const serviceId = project.services.edges.find((e) => e.node.name === name)?.node.id;
     if (!serviceId) {
-      log.error(`Railway service web-${locale} not found — not redeployed`);
+      log.error(`Railway service ${name} not found — not redeployed`);
       continue;
     }
-    await gql('mutation($serviceId:String!,$environmentId:String!){serviceInstanceRedeploy(serviceId:$serviceId,environmentId:$environmentId)}', { serviceId, environmentId });
+    // One service can own several locales: redeploy it once, but report every locale it covers so their
+    // manifests commit together. A second mutation would only cancel the build the first one started.
+    if (!redeployed.has(name)) {
+      await gql('mutation($serviceId:String!,$environmentId:String!){serviceInstanceRedeploy(serviceId:$serviceId,environmentId:$environmentId)}', { serviceId, environmentId });
+      redeployed.add(name);
+    }
     triggered.push(locale);
   }
   return triggered;

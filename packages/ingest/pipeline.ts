@@ -6,14 +6,14 @@ import * as checkmygirls from './adapters/checkmygirls.ts';
 import * as hoppybunny from './adapters/hoppybunny.ts';
 import { commitManifests, emit, readManifests, shrinkGuard } from './emit.ts';
 import { imagesFor, processImages } from './images.ts';
-import { log, readJson, triggerRedeploys, writeJson, type Env, type Fetch, type Store } from './io.ts';
+import { log, readJson, serviceFor, triggerRedeploys, writeJson, type Env, type Fetch, type Store } from './io.ts';
 import { assignSlug, bannedFilter, finalise, idFor, isValid, merge, slugFor, verifyAdult, type Draft, type SlugHistory, type ValidDraft } from './normalise.ts';
 import { loadSuppression, suppress } from './suppress.ts';
 
 export const SLUG_HISTORY_KEY = 'slug-history.json';
 const RAILWAY_PROJECT_ID = '811d434f-32b6-4d4a-853f-0d29b758808d'; // docs/04
 
-export type Adapter = { fetchRaw(env: Env, fetchFn: Fetch): Promise<unknown[]>; toCreator(raw: unknown): Draft | null };
+export type Adapter = { fetchRaw(env: Env, fetchFn: Fetch): Promise<unknown[]>; toCreator(raw: unknown, env: Env): Draft | null };
 export const ADAPTERS: Record<string, Adapter> = { hoppybunny, checkmygirls };
 
 export type RunOptions = { env: Env; fetchFn: Fetch; store: Store; suppressionFile: string; dryRun: boolean };
@@ -35,7 +35,7 @@ export async function run(o: RunOptions, adapters: Record<string, Adapter> = ADA
     for (const raw of raws) {
       let d: Draft | null = null;
       try {
-        d = adapter.toCreator(raw);
+        d = adapter.toCreator(raw, o.env);
       } catch (e) {
         log.error(`source ${name}: record rejected: ${(e as Error).message}`);
       }
@@ -81,16 +81,18 @@ export async function run(o: RunOptions, adapters: Record<string, Adapter> = ADA
   const unchanged = LOCALES.filter((l) => !changed.includes(l));
   await commitManifests(o.store, manifests, unchanged);
   const token = o.env.RAILWAY_API_TOKEN;
+  const service = o.env.RAILWAY_SERVICE;
+  const names = (ls: Locale[]): string => [...new Set(ls.map((l) => serviceFor(l, service)))].join(', ');
   if (changed.length === 0) {
     log.info('no locale changed — nothing to redeploy');
   } else if (o.dryRun || !token) {
-    log.info(`${o.dryRun ? 'dry-run' : 'RAILWAY_API_TOKEN unset'}: would redeploy ${changed.map((l) => `web-${l}`).join(', ')}`);
+    log.info(`${o.dryRun ? 'dry-run' : 'RAILWAY_API_TOKEN unset'}: would redeploy ${names(changed)}`);
     await commitManifests(o.store, manifests, changed);
   } else {
-    const cfg = { token, projectId: o.env.RAILWAY_PROJECT_ID ?? RAILWAY_PROJECT_ID, environment: o.env.RAILWAY_ENVIRONMENT ?? 'production' };
+    const cfg = { token, projectId: o.env.RAILWAY_PROJECT_ID ?? RAILWAY_PROJECT_ID, environment: o.env.RAILWAY_ENVIRONMENT ?? 'production', service };
     const triggered = await triggerRedeploys(changed, cfg, o.fetchFn);
     await commitManifests(o.store, manifests, triggered);
-    log.info(`redeploy triggered: ${triggered.map((l) => `web-${l}`).join(', ') || 'none'}`);
+    log.info(`redeploy triggered: ${names(triggered) || 'none'}`);
   }
   return { stats, changed, creators };
 }

@@ -1,7 +1,7 @@
 // Pure stages: validate → merge → verify-adult → banned-filter → locales → slugs → finalise. No I/O except log.
 import { LOCALES, assertNoBannedPatterns, fold, isTag, score, sha256, type Creator, type Locale } from '@directory/data';
 import { slugify } from '@directory/data/slug.ts';
-import { log } from './io.ts';
+import { log, type Env } from './io.ts';
 
 export type ImageSource = { url: string; primary: boolean };
 /** What an adapter returns: docs/02 §C `Partial<Creator>`, with image *sources* — hashes exist only after images.ts ran. */
@@ -22,6 +22,65 @@ export const isoLanguages = (v: unknown): string[] => [...new Set(strings(v).map
 export const canonicalTags = (raw: unknown): string[] => [...new Set(strings(raw).map((t) => fold(t).trim().replace(/[\s_]+/g, '-')).filter(isTag))];
 export const platformOf = (url: string | undefined): Creator['platform'] =>
   url?.includes('fansly.com') ? 'fansly' : url?.includes('onlyfans.com') ? 'onlyfans' : 'other';
+
+// --- shared source mappings ---------------------------------------------------
+// Sources A and B are one system (docs/investigations/source-schemas.md), so both adapters map the
+// same vocabularies. They live here rather than in either adapter so the two cannot drift apart.
+
+const LANGUAGE_CODES: Record<string, string> = {
+  english: 'en', german: 'de', deutsch: 'de', french: 'fr', francais: 'fr', spanish: 'es', espanol: 'es', hungarian: 'hu', magyar: 'hu',
+  czech: 'cs', cestina: 'cs', slovak: 'sk', italian: 'it', portuguese: 'pt', russian: 'ru', polish: 'pl', dutch: 'nl', ukrainian: 'uk',
+  romanian: 'ro', turkish: 'tr',
+};
+
+/** Display names ("English") → ISO-639-1. An unrecognised language is dropped, loudly — never guessed. */
+export function languageCodes(raw: unknown, who: string): string[] {
+  return [
+    ...new Set(
+      strings(raw).flatMap((l) => {
+        const code = LANGUAGE_CODES[fold(l)];
+        if (!code) log.error(`${who}: unknown language "${l}" dropped`);
+        return code ? [code] : [];
+      }),
+    ),
+  ];
+}
+
+const ACTIVITY: Record<string, Creator['activity']> = { online: 'online', recently_active: 'recent' };
+/** The roster's free-form activityStatus → the three values docs/02 §B allows. */
+export const activityOf = (status: unknown): Creator['activity'] => ACTIVITY[str(status) ?? ''] ?? 'unknown';
+
+/**
+ * `onlyfans.com/<handle>`, `/<handle>/c7`, `/<handle>/trial/<token>` → `<handle>`.
+ * The roster has no handle column (only `slug` and `displayName`), and docs/02 §A builds the creator
+ * slug from one, so the destination URL is where it comes from.
+ */
+export function handleFromUrl(url: string | undefined): string | undefined {
+  if (url === undefined) return undefined;
+  let pathname: string;
+  try {
+    pathname = new URL(url).pathname;
+  } catch {
+    return undefined;
+  }
+  const first = pathname.split('/').filter(Boolean)[0];
+  return first !== undefined && first !== 'trial' ? first.toLowerCase() : undefined;
+}
+
+/**
+ * CLAUDE.md constraint 4: verified_adult AND a verification_source, or the record never renders.
+ *
+ * Nothing this system exports states that an age check was performed — `verified` is a badge on the
+ * master roster and no more (docs/investigations/source-schemas.md, "Three decisions this forces" #1).
+ * `ADULT_VERIFICATION_SOURCE` is the operator writing down what that badge actually attests, and it is
+ * recorded on every record it admits. Until it is set, nothing from these sources renders. The payload
+ * is never allowed to assert this on its own.
+ */
+export function adultVerification(verified: unknown, env: Env): Pick<Creator, 'verified_adult' | 'verification_source'> | undefined {
+  const source = str(env.ADULT_VERIFICATION_SOURCE);
+  if (verified !== true || source === undefined) return undefined;
+  return { verified_adult: true, verification_source: source };
+}
 
 export const isValid = (d: Draft): d is ValidDraft =>
   typeof d.platform === 'string' && PLATFORMS.has(d.platform) && typeof d.handle === 'string' && d.handle !== '' && typeof d.name === 'string' && d.name !== '';

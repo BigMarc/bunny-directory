@@ -1,54 +1,308 @@
-[
-  {
-    "handle": "eelisabeth",
-    "platform": "onlyfans",
-    "name": "Elisabeth",
-    "city": "Washington",
-    "country": "US",
-    "languages": ["en"],
-    "tags": ["curvy"],
-    "links": {
-      "trial": "https://onlyfans.com/eelisabeth/trial/icqbpli8wtrkwcfpfepfzjkghvwzhfzp",
-      "vip": "https://onlyfans.com/eelisabeth/c7"
+{
+  "syncedAt": "2026-09-11T00:00:00.000Z",
+  "source": "hoppybunny",
+  "creators": [
+    {
+      "sourceId": "67a4fba0-f2f0-42c3-8c54-2abb75d23434",
+      "slug": "eelisabeth",
+      "displayName": "Elisabeth",
+      "bio": "YES i show everything! (way more than I should be 🙈)",
+      "age": null,
+      "country": "US",
+      "city": "Washington",
+      "languages": [
+        "English"
+      ],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": false,
+      "promoted": false,
+      "activityStatus": "recently_active",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/694ad062-e617-49d3-abd5-f04034e283da/full",
+          "alt": "Elisabeth photo 1",
+          "sortOrder": 0,
+          "sourceKey": "694ad062-e617-49d3-abd5-f04034e283da"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/eelisabeth/c7",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/eelisabeth/trial/icqbpli8wtrkwcfpfepfzjkghvwzhfzp",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-19T05:41:59.651Z"
     },
-    "images": ["https://creator.bink.bio/api/images/694ad062-e617-49d3-abd5-f04034e283da/full"],
-    "verified_adult": true,
-    "verification_source": "agency-roster",
-    "activity": "recent",
-    "first_seen": "2026-06-01",
-    "last_verified": "2026-09-01",
-    "global": true
-  },
-  {
-    "handle": "fixture_hanna",
-    "platform": "onlyfans",
-    "name": "Fixture Hanna",
-    "bio": "Synthetic roster record used by pnpm ingest --dry-run. Not a real creator.",
-    "city": "Budapest",
-    "country": "HU",
-    "languages": ["hu", "en"],
-    "tags": ["brunette", "fit"],
-    "links": {
-      "free": "https://onlyfans.com/fixture_hanna",
-      "socials": [{ "platform": "instagram", "url": "https://instagram.com/fixture_hanna" }]
+    {
+      "sourceId": "fe2ee3d5-a4c0-4178-bd35-ef22b114b1f3",
+      "slug": "eszter-szelepcsenyi",
+      "displayName": "Eszter",
+      "bio": "Goal: To make you blush, crave more, and keep coming back for trouble 😇🔥",
+      "age": null,
+      "country": "",
+      "city": "",
+      "languages": [],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": false,
+      "promoted": false,
+      "activityStatus": "",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/79f9b0df-e9f1-4836-8f75-2690312602c1/full",
+          "alt": "Eszter photo 1",
+          "sortOrder": 0,
+          "sourceKey": "79f9b0df-e9f1-4836-8f75-2690312602c1"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/eszter.szelepcsenyi/c5",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/eszter.szelepcsenyi/trial/bwoow6n0rsgkoktbv2dz6ktxz8ct4zjc",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-15T11:02:35.426Z"
     },
-    "images": ["https://example.invalid/fixture_hanna.jpg"],
-    "verified_adult": true,
-    "verification_source": "agency-roster",
-    "activity": "online",
-    "first_seen": "2026-05-01",
-    "last_verified": "2026-09-01",
-    "global": false
-  },
-  {
-    "handle": "fixture_unverified",
-    "platform": "onlyfans",
-    "name": "Fixture Unverified",
-    "country": "CZ",
-    "links": { "free": "https://onlyfans.com/fixture_unverified" },
-    "images": [],
-    "first_seen": "2026-08-01",
-    "last_verified": "2026-09-01",
-    "global": false
-  }
-]
+    {
+      "sourceId": "15b3beaa-dc52-4364-a88c-d52383e61b7c",
+      "slug": "florabnyy",
+      "displayName": "Flora",
+      "bio": "",
+      "age": null,
+      "country": "US",
+      "city": "Chicago",
+      "languages": [],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": false,
+      "promoted": false,
+      "activityStatus": "",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/aaada200-50f9-425c-b22a-d4867f2fa0fb/full",
+          "alt": "Flora photo 1",
+          "sortOrder": 0,
+          "sourceKey": "aaada200-50f9-425c-b22a-d4867f2fa0fb"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/florabnyy/",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/florabnyy/trial/nb3igrjidscnlhpvlo4syy3lltwvdjq5",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-19T05:44:01.189Z"
+    },
+    {
+      "sourceId": "209935e8-00b5-4a3e-b3cd-e263e59d0931",
+      "slug": "emmammayo",
+      "displayName": "Emma",
+      "bio": "",
+      "age": null,
+      "country": "US",
+      "city": "Richmond",
+      "languages": [
+        "English"
+      ],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": true,
+      "promoted": false,
+      "activityStatus": "recently_active",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/afb58059-6e01-4974-9b2b-8b8d4458ee54/full",
+          "alt": "Emma photo 1",
+          "sortOrder": 0,
+          "sourceKey": "afb58059-6e01-4974-9b2b-8b8d4458ee54"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/emmammayo/",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/emmammayo/trial/igzcfi7bkllzez3wn4xsb0dcqpyink2b",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-19T05:44:59.391Z"
+    },
+    {
+      "sourceId": "22bdbb83-a341-44ce-842e-1f9285e54e30",
+      "slug": "sugardaddykal",
+      "displayName": "Kaylee",
+      "bio": "",
+      "age": null,
+      "country": "",
+      "city": "Tampa",
+      "languages": [
+        "English"
+      ],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": true,
+      "promoted": false,
+      "activityStatus": "recently_active",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/87515513-a058-4be8-8519-e76b52d991f5/full",
+          "alt": "Kaylee photo 1",
+          "sortOrder": 0,
+          "sourceKey": "87515513-a058-4be8-8519-e76b52d991f5"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/sugardaddykal/",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/sugardaddykal/trial/tvelyx07zivwclm0up6qstihvnxnr0ry",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-19T05:45:33.702Z"
+    },
+    {
+      "sourceId": "9fce85b9-8ce8-413f-8f4a-2f7c80124989",
+      "slug": "alekssecret",
+      "displayName": "Aleks",
+      "bio": "",
+      "age": null,
+      "country": "US",
+      "city": "Chicago",
+      "languages": [
+        "English"
+      ],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": true,
+      "promoted": false,
+      "activityStatus": "online",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/5a6d770b-b4ba-45db-858a-03e066171505/full",
+          "alt": "Aleks photo 3",
+          "sortOrder": 0,
+          "sourceKey": "5a6d770b-b4ba-45db-858a-03e066171505"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/alekssecret",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/alekssecret/trial/ngzfb6mizp2airqu0bi28bgnzprbkgme",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-19T05:40:52.516Z"
+    },
+    {
+      "sourceId": "be8bec44-fdbc-4022-8171-40857c8436ef",
+      "slug": "shysolar",
+      "displayName": "Solar",
+      "bio": "",
+      "age": null,
+      "country": "",
+      "city": "",
+      "languages": [],
+      "tags": [],
+      "priority": 0,
+      "verified": true,
+      "featured": false,
+      "promoted": false,
+      "activityStatus": "",
+      "active": true,
+      "images": [
+        {
+          "url": "https://checkmygirls.com/api/images/ea95d6a3-066d-4299-a94f-9c2cdb46318e/full",
+          "alt": "Solar photo 1",
+          "sortOrder": 0,
+          "sourceKey": "ea95d6a3-066d-4299-a94f-9c2cdb46318e"
+        }
+      ],
+      "destinations": [
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/shysolar",
+          "isPrimary": true,
+          "sortOrder": 0,
+          "sourceKey": "paid"
+        },
+        {
+          "type": "onlyfans",
+          "url": "https://onlyfans.com/shysolar/trial/xm6pgb8sqzzx9rvexhx1i5yrdgntjncj",
+          "isPrimary": false,
+          "sortOrder": 1,
+          "sourceKey": "free"
+        }
+      ],
+      "sourceUpdatedAt": "2026-07-04T11:39:46.885Z"
+    }
+  ]
+}

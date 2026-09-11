@@ -242,7 +242,58 @@ from there as normal.
    them. This is the direct answer to "make the creators show in each category":
    the data that would put them there is not currently sent.
 
-## Not implemented
+## Implemented 2026-09-11
 
-Rewriting the adapter is a change to the ingest normaliser, which `CLAUDE.md`
-constraint 8 puts behind a written audit and approval. This is that audit.
+The adapter was rewritten against a live payload of `GET /api/bink-sync`
+(7 published creators) and `hoppybunny.sample.json` replaced with that payload.
+The `UNVERIFIED SCHEMA` banner is gone. How each decision above was answered:
+
+1. **`verified` is still not adult verification.** It is not mapped. Instead
+   `adultVerification()` in `normalise.ts` admits a record only when the operator
+   has set `ADULT_VERIFICATION_SOURCE`, and stores that string as the
+   `verification_source` on every record it admits. Unset, nothing renders — the
+   safe default. Both adapters route through it, so `checkmygirls.ts` no longer
+   asserts `checkmygirls:<syncSource>` on its own either. **The value is still
+   owed:** somebody has to state what the badge attests before this source ships.
+2. **The handle comes from the destination URL.** `handleFromUrl()` takes the
+   first path segment of the paid page, falling back to the free page and then to
+   the source `slug`. It agrees with `checkmygirls.ts`'s `username` on all 7
+   records, which is what lets `merge()` join the two sources instead of doubling
+   them — `eszter-szelepcsenyi` (slug) and `eszter.szelepcsenyi` (handle) are the
+   case that proves it.
+3. **The categories come from the other adapter, not this one.** The export still
+   sends `tags: []` for all 7. `checkmygirls.ts` reads the same records off the
+   public page, where `hairColor`, `vibe` and `build` are present, and `merge()`
+   unions the two tag lists. That is the only reason any category exists:
+   `curvy`, `brunette`, `petite`, `blonde`, `girl-next-door`, `alt`, across 4 of
+   the 7 creators. Three creators carry no category at all.
+
+   Reading them off the public page is a workaround. The root fix is three lines
+   in the roster's own `lib/match-sync-out.ts` — add `hairColor`, `vibe` and
+   `build` to `buildOutCreator` — after which the export is self-sufficient and
+   the RSC scrape can be deleted.
+
+`extractCreators()` also had to be fixed: the live page now embeds the flight rows
+escaped (`\"creators\":[{`), so the scan unescapes before searching. It had been
+throwing `changed shape` against the live site.
+
+## What the live roster actually contains
+
+| | |
+|---|---|
+| published creators | 7 |
+| with any category | 4 |
+| with a bio | 2 |
+| with a country | 5 |
+| with a city | 5 |
+| images (one each) | 7 |
+| destinations | paid + free trial, both, on all 7 |
+| assigned to `en` | 5 |
+| assigned to `es` | 4 (US counts as US-Hispanic, prompts/13) |
+| assigned to `de`, `fr`, `hu`, `cs` | 0 |
+| no locale at all | 2 |
+
+The two locale-less records have neither country nor language. `de`, `fr`, `hu`
+and `cs` have nothing to build, so `scripts/build-site.mjs` now skips a locale
+whose snapshot is empty rather than shipping hollow hubs and magazine links to
+city pages that do not exist.

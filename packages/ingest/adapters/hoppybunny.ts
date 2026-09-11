@@ -1,60 +1,107 @@
-// UNVERIFIED SCHEMA — github.com/BigMarc/hoppybunny is private (404) and no credentials existed in the prompt 02
-// session (no .env, no SOURCE_HOPPYBUNNY_* in the environment). Built against adapters/__fixtures__/hoppybunny.sample.json,
-// which ASSUMES the export emits the normalised Creator fields (docs/investigations/source-schemas.md §Source A).
-// Remove this banner only after a real payload replaced the fixture and the tests still pass.
+// Source A — the CheckMyGirls / HoppyBunny master roster, read through its purpose-built export.
+//
+// Schema VERIFIED 2026-09-11 against the live payload of GET /api/bink-sync (7 published creators).
+// Contract and the decisions it forces: docs/investigations/source-schemas.md, "Source A — hoppybunny:
+// REAL schema confirmed". The endpoint is read-only, fail-closed on a shared secret, and sends
+// `WHERE status = 'published'` with no paging — what it returns is the whole roster.
+//
+// Sources A and B are one system. This is the sanctioned export; checkmygirls.ts reads the same records
+// off the public page for the hairColor / vibe / build columns the export omits. merge() joins the two
+// on platform+handle, so the handle derivation below has to agree with that adapter's `username`.
 import type { Creator } from '@directory/data';
 import { fetchWithRetry, log, type Env, type Fetch } from '../io.ts';
-import { canonicalTags, cleanText, isoCountry, isoDate, isoLanguages, platformOf, socialsOf, str, strings, type Draft } from '../normalise.ts';
+import { activityOf, adultVerification, canonicalTags, cleanText, handleFromUrl, isoCountry, isoDate, languageCodes, platformOf, str, strings, type Draft } from '../normalise.ts';
 
-const PLATFORMS = new Set(['onlyfans', 'fansly', 'other']);
-const ACTIVITY = new Set(['online', 'recent', 'unknown']);
+type OutImage = { url: string; alt: string; sortOrder: number; sourceKey: string };
+type OutDestination = { type: string; url: string; isPrimary: boolean; sortOrder: number; sourceKey: string };
+
+/** `buildMatchPayload` in the roster's lib/match-sync-out.ts. Every key observed on all 7 records. */
+export type BinkSyncRecord = {
+  sourceId: string;
+  slug: string;
+  displayName: string;
+  bio: string;
+  age: number | null; // always null — the roster does not export ages
+  country: string;
+  city: string;
+  languages: string[]; // display names: "English"
+  tags: string[]; // creator_tags only; hair/vibe/build never leave the app
+  priority: number;
+  verified: boolean; // a site badge, NOT an age check — see adultVerification()
+  featured: boolean;
+  promoted: boolean;
+  activityStatus: string;
+  active: boolean; // published && activityStatus !== 'offline'
+  images: OutImage[];
+  destinations: OutDestination[];
+  sourceUpdatedAt: string | null;
+};
 
 export async function fetchRaw(env: Env, fetchFn: Fetch): Promise<unknown[]> {
-  const repo = env.SOURCE_HOPPYBUNNY_REPO;
+  const endpoint = env.SOURCE_HOPPYBUNNY_REPO;
   const token = env.SOURCE_HOPPYBUNNY_TOKEN;
-  if (!repo || !token) {
+  if (!endpoint || !token) {
     log.error('source hoppybunny skipped: SOURCE_HOPPYBUNNY_REPO and/or SOURCE_HOPPYBUNNY_TOKEN missing');
     return [];
   }
-  // For GitHub: the raw.githubusercontent.com URL of the export, or the Contents API URL (the Accept header asks for raw).
-  const res = await fetchWithRetry(repo, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github.raw, application/json' } }, fetchFn);
+  // The endpoint accepts either header; x-bink-sync-secret is the documented one.
+  const res = await fetchWithRetry(endpoint, { headers: { 'x-bink-sync-secret': token, authorization: `Bearer ${token}`, accept: 'application/json' } }, fetchFn);
   const json = (await res.json()) as unknown;
   const list = Array.isArray(json) ? json : (json as { creators?: unknown } | null)?.creators;
-  if (!Array.isArray(list)) throw new Error(`${repo}: expected a JSON array or {"creators":[…]}`);
+  if (!Array.isArray(list)) throw new Error(`${endpoint}: expected a JSON array or {"creators":[…]}`);
   return list;
 }
 
-export function toCreator(raw: unknown): Draft | null {
-  const r = (raw ?? {}) as Record<string, unknown>;
-  const handle = str(r.handle) ?? str(r.username);
-  if (!handle) return null;
-  const l = (r.links ?? {}) as Record<string, unknown>;
+/** `paid` → the paid page, `free` → a trial when the URL says so, `social:<id>` → a social profile. */
+function linksOf(destinations: OutDestination[]): Creator['links'] {
   const links: Creator['links'] = {};
-  for (const k of ['free', 'trial', 'vip'] as const) {
-    const url = str(l[k]);
-    if (url) links[k] = url;
+  const socials: { platform: string; url: string }[] = [];
+  for (const d of [...destinations].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))) {
+    const url = str(d?.url);
+    const key = str(d?.sourceKey);
+    if (url === undefined || key === undefined) continue;
+    if (key === 'paid') links.vip ??= url;
+    else if (key === 'free') links[url.includes('/trial/') ? 'trial' : 'free'] ??= url;
+    else if (key.startsWith('social:')) socials.push({ platform: str(d.type) ?? 'external', url });
   }
-  const socials = socialsOf(l.socials);
   if (socials.length) links.socials = socials;
-  const platform = str(r.platform);
-  const source = str(r.verification_source);
-  const activity = str(r.activity);
+  return links;
+}
+
+export function toCreator(raw: unknown, env: Env): Draft | null {
+  const r = (raw ?? {}) as Partial<BinkSyncRecord>;
+  // `active` is the roster's own published-and-not-offline flag. Drafts are never sent at all, so a
+  // false here means the creator was deliberately taken down: drop rather than render a dead page.
+  if (r.active === false) return null;
+
+  const links = linksOf(Array.isArray(r.destinations) ? r.destinations : []);
+  const handle = handleFromUrl(links.vip ?? links.trial ?? links.free) ?? str(r.slug);
+  if (handle === undefined) return null;
+
+  const images = (Array.isArray(r.images) ? r.images : [])
+    .filter((i) => str(i?.url) !== undefined)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map((i, idx) => ({ url: i.url, primary: idx === 0 }));
+
   return {
-    name: str(r.name),
+    name: str(r.displayName),
     handle,
-    platform: platform && PLATFORMS.has(platform) ? (platform as Creator['platform']) : platformOf(links.free ?? links.trial ?? links.vip),
-    ...(r.verified_adult === true && source ? { verified_adult: true as const, verification_source: source } : {}),
+    platform: platformOf(links.vip ?? links.trial ?? links.free),
+    ...adultVerification(r.verified, env),
     bio: cleanText(r.bio),
     city: str(r.city),
     country: isoCountry(r.country),
-    languages: isoLanguages(r.languages),
-    tags: canonicalTags(r.tags),
+    languages: languageCodes(r.languages, `hoppybunny @${handle}`),
+    tags: canonicalTags(strings(r.tags)),
     links,
-    image_sources: strings(r.images).map((url, i) => ({ url, primary: i === 0 })),
-    activity: activity && ACTIVITY.has(activity) ? (activity as Creator['activity']) : undefined,
-    first_seen: isoDate(r.first_seen),
-    last_verified: isoDate(r.last_verified),
-    // docs/01: the agency roster is the `global: true` set. Flip the default if the export carries a per-record flag.
-    global: typeof r.global === 'boolean' ? r.global : true,
+    image_sources: images,
+    activity: activityOf(r.activityStatus),
+    // The export carries no created-at: only sourceUpdatedAt. finalise() falls back to last_verified,
+    // so /new/ orders by when the roster last touched the record, not by when it first appeared.
+    first_seen: undefined,
+    last_verified: isoDate(r.sourceUpdatedAt),
+    // docs/01: the agency roster is the `global: true` set. This export is exactly that roster, but it
+    // carries no per-record flag, so locale assignment falls to country + languages (normalise.ts).
+    global: false,
   };
 }

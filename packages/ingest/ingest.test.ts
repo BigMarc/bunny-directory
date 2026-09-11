@@ -11,7 +11,7 @@ import * as checkmygirls from './adapters/checkmygirls.ts';
 import * as hoppybunny from './adapters/hoppybunny.ts';
 import { buildManifest, manifestKey, shrinkGuard, snapshotKey } from './emit.ts';
 import { imageKey, processImage } from './images.ts';
-import { fetchWithRetry, triggerRedeploys, type Fetch, type Store } from './io.ts';
+import { fetchWithRetry, triggerRedeploys, type Env, type Fetch, type Store } from './io.ts';
 import { assignLocales, assignSlug, bannedFilter, merge, slugFor, verifyAdult, type ValidDraft } from './normalise.ts';
 import { SLUG_HISTORY_KEY, run, type Adapter } from './pipeline.ts';
 import { suppressionKey } from './suppress.ts';
@@ -20,7 +20,9 @@ const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'adapters', '__fi
 const IMAGE = readFileSync(join(fixtures, 'image.jpg'));
 const FLIGHT = readFileSync(join(fixtures, 'checkmygirls.rsc.txt'), 'utf8');
 const CMG = JSON.parse(readFileSync(join(fixtures, 'checkmygirls.sample.json'), 'utf8')) as unknown[];
-const HB = JSON.parse(readFileSync(join(fixtures, 'hoppybunny.sample.json'), 'utf8')) as unknown[];
+const HB = (JSON.parse(readFileSync(join(fixtures, 'hoppybunny.sample.json'), 'utf8')) as { creators: unknown[] }).creators;
+// Constraint 4 is operator-supplied, never inferred from a payload (normalise.ts adultVerification).
+const ADULT: Env = { ADULT_VERIFICATION_SOURCE: 'checkmygirls:manual' };
 const imageResponse = (): Response => new Response(new Uint8Array(IMAGE));
 
 type MemStore = Store & { files: Map<string, Buffer>; puts: string[] };
@@ -187,7 +189,7 @@ describe('slug stability', () => {
 
 describe('checkmygirls adapter (verified schema)', () => {
   it('maps the real Elisabeth record', () => {
-    const d = checkmygirls.toCreator(CMG[0])!;
+    const d = checkmygirls.toCreator(CMG[0], ADULT)!;
     expect(d).toMatchObject({
       name: 'Elisabeth', handle: 'eelisabeth', platform: 'onlyfans', verified_adult: true, verification_source: 'checkmygirls:manual',
       city: 'Washington', country: 'US', languages: ['en'], tags: ['curvy'], activity: 'recent', first_seen: '2026-07-15', last_verified: '2026-07-19', global: false,
@@ -197,7 +199,7 @@ describe('checkmygirls adapter (verified schema)', () => {
     expect(d.bio).toBe('YES i show everything! (way more than I should be 🙈)');
   });
   it('maps every fixture record; empty strings become undefined', () => {
-    const all = CMG.map(checkmygirls.toCreator);
+    const all = CMG.map((r) => checkmygirls.toCreator(r, ADULT));
     expect(all.every((d) => d !== null)).toBe(true);
     const eszter = all.find((d) => d!.handle === 'eszter.szelepcsenyi')!;
     expect(eszter.country).toBeUndefined();
@@ -207,10 +209,10 @@ describe('checkmygirls adapter (verified schema)', () => {
     expect(all.find((d) => d!.handle === 'florabnyy')!.tags).toEqual(['petite', 'blonde', 'girl-next-door']);
   });
   it('skips unpublished and handle-less records, never throws', () => {
-    expect(checkmygirls.toCreator({ ...(CMG[0] as object), status: 'draft' })).toBeNull();
-    expect(checkmygirls.toCreator({})).toBeNull();
-    expect(checkmygirls.toCreator(null)).toBeNull();
-    expect(checkmygirls.toCreator({ username: 'x', verified: false })!.verified_adult).toBeUndefined();
+    expect(checkmygirls.toCreator({ ...(CMG[0] as object), status: 'draft' }, ADULT)).toBeNull();
+    expect(checkmygirls.toCreator({}, ADULT)).toBeNull();
+    expect(checkmygirls.toCreator(null, ADULT)).toBeNull();
+    expect(checkmygirls.toCreator({ username: 'x', verified: false }, ADULT)!.verified_adult).toBeUndefined();
   });
   it('extracts the creators array from the captured RSC flight payload', () => {
     const list = checkmygirls.extractCreators(FLIGHT);
@@ -232,15 +234,45 @@ describe('checkmygirls adapter (verified schema)', () => {
   });
 });
 
-describe('hoppybunny adapter (UNVERIFIED schema)', () => {
-  it('maps the fixture, defaults global to true, ignores unknown fields, never throws', () => {
-    const d = hoppybunny.toCreator(HB[1])!;
-    expect(d).toMatchObject({ handle: 'fixture_hanna', platform: 'onlyfans', country: 'HU', languages: ['hu', 'en'], tags: ['brunette', 'fit'], activity: 'online', global: false, verified_adult: true });
-    expect(d.links?.socials).toEqual([{ platform: 'instagram', url: 'https://instagram.com/fixture_hanna' }]);
-    expect(hoppybunny.toCreator({ handle: 'x', name: 'X', bogus: 1 })).toMatchObject({ global: true, platform: 'other', tags: [], languages: [] });
-    expect(hoppybunny.toCreator(HB[2])!.verified_adult).toBeUndefined();
-    expect(hoppybunny.toCreator('garbage')).toBeNull();
+describe('hoppybunny adapter (verified bink-sync schema)', () => {
+  const OF = 'https://onlyfans.com';
+  it('maps the real Elisabeth record: destinations become links, images keep their order', () => {
+    const d = hoppybunny.toCreator(HB[0], ADULT)!;
+    expect(d).toMatchObject({
+      name: 'Elisabeth', handle: 'eelisabeth', platform: 'onlyfans', verified_adult: true, verification_source: 'checkmygirls:manual',
+      city: 'Washington', country: 'US', languages: ['en'], tags: [], activity: 'recent', last_verified: '2026-07-19', global: false,
+    });
+    expect(d.links).toEqual({ vip: `${OF}/eelisabeth/c7`, trial: `${OF}/eelisabeth/trial/icqbpli8wtrkwcfpfepfzjkghvwzhfzp` });
+    expect(d.image_sources).toEqual([{ url: 'https://checkmygirls.com/api/images/694ad062-e617-49d3-abd5-f04034e283da/full', primary: true }]);
+    // The export carries no created-at, so /new/ has to fall back to last_verified in finalise().
+    expect(d.first_seen).toBeUndefined();
   });
+
+  it('takes the handle from the destination URL, since the roster exports none', () => {
+    const all = HB.map((r) => hoppybunny.toCreator(r, ADULT));
+    expect(all.every((d) => d !== null)).toBe(true);
+    // slug "eszter-szelepcsenyi" but the real OnlyFans handle has a dot — the URL is the only place it exists.
+    expect(all.map((d) => d!.handle)).toContain('eszter.szelepcsenyi');
+    // Same handles the checkmygirls adapter reports as `username`, or merge() would double every creator.
+    expect(new Set(all.map((d) => d!.handle))).toEqual(new Set(CMG.map((r) => (r as { username: string }).username)));
+  });
+
+  it('falls back to the source slug when no destination yields a handle', () => {
+    expect(hoppybunny.toCreator({ slug: 'nolinks', displayName: 'No Links' }, ADULT)).toMatchObject({ handle: 'nolinks', platform: 'other', tags: [], languages: [] });
+    expect(hoppybunny.toCreator({ displayName: 'Nothing' }, ADULT)).toBeNull();
+    expect(hoppybunny.toCreator('garbage', ADULT)).toBeNull();
+  });
+
+  it('drops creators the roster has taken offline', () => {
+    expect(hoppybunny.toCreator({ ...(HB[0] as object), active: false }, ADULT)).toBeNull();
+  });
+
+  it('never asserts adult verification on its own', () => {
+    // `verified` is a site badge; without an operator-supplied source nothing may render (constraint 4).
+    expect(hoppybunny.toCreator(HB[0], {})!.verified_adult).toBeUndefined();
+    expect(hoppybunny.toCreator({ ...(HB[0] as object), verified: false }, ADULT)!.verified_adult).toBeUndefined();
+  });
+
   it('yields [] and logs when credentials are missing', async () => {
     const err = quiet();
     const fetchFn = vi.fn<Fetch>();

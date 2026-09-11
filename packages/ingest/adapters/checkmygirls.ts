@@ -1,9 +1,9 @@
 // Source B — checkmygirls.com → creator.bink.bio (own stack). Schema VERIFIED 2026-09-10 from a live payload,
 // see docs/investigations/source-schemas.md. No JSON API exists: without SOURCE_CHECKMYGIRLS_API this reads the
 // Next.js RSC flight payload of the canonical host — literal JSON, but a Next.js internal. It says so at runtime.
-import { fold, type Creator } from '@directory/data';
+import type { Creator } from '@directory/data';
 import { fetchWithRetry, log, type Env, type Fetch } from '../io.ts';
-import { canonicalTags, cleanText, isoCountry, isoDate, platformOf, socialsOf, str, strings, type Draft } from '../normalise.ts';
+import { activityOf, adultVerification, canonicalTags, cleanText, isoCountry, isoDate, languageCodes, platformOf, socialsOf, str, strings, type Draft } from '../normalise.ts';
 
 export const ORIGIN = 'https://creator.bink.bio';
 
@@ -31,15 +31,12 @@ export type CheckMyGirlsRecord = {
   images: { id: string; sortOrder: number; fullWidth: number; fullHeight: number }[];
 };
 
-const LANGUAGE_CODES: Record<string, string> = {
-  english: 'en', german: 'de', deutsch: 'de', french: 'fr', francais: 'fr', spanish: 'es', espanol: 'es', hungarian: 'hu', magyar: 'hu',
-  czech: 'cs', cestina: 'cs', slovak: 'sk', italian: 'it', portuguese: 'pt', russian: 'ru', polish: 'pl', dutch: 'nl', ukrainian: 'uk',
-  romanian: 'ro', turkish: 'tr',
-};
-const ACTIVITY: Record<string, Creator['activity']> = { online: 'online', recently_active: 'recent' };
 
 /** The `creators` prop out of an RSC flight payload (or the HTML that embeds it): balanced-bracket JSON extraction. */
 export function extractCreators(flight: string): unknown[] {
+  // Next.js streams the flight rows inside JS string literals, so the payload arrives escaped
+  // (\\"creators\\":[{…). Unescape first and the same balanced-bracket scan works on both forms.
+  if (!flight.includes('"creators":[{') && flight.includes('\\"creators\\":[{')) flight = flight.replace(/\\"/g, '"');
   const at = flight.indexOf('"creators":[{');
   if (at < 0) throw new Error('RSC payload has no "creators" prop — bink.bio changed shape');
   const start = flight.indexOf('[', at);
@@ -73,7 +70,7 @@ export async function fetchRaw(env: Env, fetchFn: Fetch): Promise<unknown[]> {
   return extractCreators(await res.text());
 }
 
-export function toCreator(raw: unknown): Draft | null {
+export function toCreator(raw: unknown, env: Env): Draft | null {
   const r = (raw ?? {}) as Partial<CheckMyGirlsRecord>;
   const handle = str(r.username);
   if (!handle) return null;
@@ -87,11 +84,6 @@ export function toCreator(raw: unknown): Draft | null {
   const socials = socialsOf(r.socialLinks); // UNVERIFIED shape
   if (socials.length) links.socials = socials;
 
-  const languages = strings(r.languages).flatMap((l) => {
-    const code = LANGUAGE_CODES[fold(l)];
-    if (!code) log.error(`checkmygirls @${handle}: unknown language "${l}" dropped`);
-    return code ? [code] : [];
-  });
   const images = (Array.isArray(r.images) ? r.images : [])
     .filter((i) => str(i?.id))
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
@@ -101,15 +93,15 @@ export function toCreator(raw: unknown): Draft | null {
     name: str(r.name),
     handle,
     platform: platformOf(free ?? paid),
-    ...(r.verified === true ? { verified_adult: true as const, verification_source: `checkmygirls:${str(r.syncSource) ?? 'unknown'}` } : {}),
+    ...adultVerification(r.verified, env),
     bio: cleanText(r.bio),
     city: str(r.city),
     country: isoCountry(r.country),
-    languages: [...new Set(languages)],
+    languages: languageCodes(r.languages, `checkmygirls @${handle}`),
     tags: canonicalTags([...strings(r.creatorTags), r.build, r.hairColor, r.vibe]),
     links,
     image_sources: images,
-    activity: ACTIVITY[str(r.activityStatus) ?? ''] ?? 'unknown',
+    activity: activityOf(r.activityStatus),
     first_seen: isoDate(r.createdAt),
     last_verified: isoDate(r.updatedAt),
     global: false,
