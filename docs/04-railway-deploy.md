@@ -1,6 +1,13 @@
 # 04 — Railway Deployment
 
-Project: `811d434f-32b6-4d4a-853f-0d29b758808d`
+Project: `811d434f-32b6-4d4a-853f-0d29b758808d` — the **HoppyBunny** project, shared with
+the creator CRM that `packages/ingest` reads from.
+
+> **v1 ships one service, not the eight below.** `bunny-directory` builds all six locales
+> into a single tree and serves it with `railway/Caddyfile.single`. The emitted URLs are
+> unchanged and the split stays available. Read
+> `docs/investigations/single-service-deploy.md` first; the table below is the fallback
+> layout and the source of truth for what each piece does.
 
 ## Services
 
