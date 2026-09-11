@@ -1,0 +1,28 @@
+---
+// Responsive <picture>: AVIF + WebP at the three ingest widths, explicit dimensions (CLS 0).
+//
+// `eager` and `priority` are deliberately separate. Everything above the fold should skip lazy loading,
+// but only ONE image per page is the LCP element and may carry fetchpriority="high" — marking several
+// high tells the browser they are equally urgent and delays the one that decides the score. `priority`
+// implies `eager`, and pairs with the single preload emitted by head.astro.
+import { imageUrl, largestRendition, srcset } from './picture.ts';
+
+export interface Props {
+  image: { hash: string; w: number; h: number };
+  alt: string;
+  imageBase: string;
+  sizes: string;
+  eager?: boolean; // skip lazy loading (above the fold)
+  priority?: boolean; // the LCP element — at most one per page; implies eager
+}
+
+const { image, alt, imageBase, sizes, eager = false, priority = false } = Astro.props;
+const load = eager || priority;
+// Never request or advertise more pixels than the source has (see renditions() in picture.ts).
+const best = largestRendition(image);
+---
+<picture>
+  <source type="image/avif" srcset={srcset(imageBase, image, 'avif')} sizes={sizes}>
+  <source type="image/webp" srcset={srcset(imageBase, image, 'webp')} sizes={sizes}>
+  <img src={imageUrl(imageBase, image.hash, best.name, 'webp')} width={best.actual} height={best.height} alt={alt} loading={load ? 'eager' : 'lazy'} decoding={load ? undefined : 'async'} fetchpriority={priority ? 'high' : undefined}>
+</picture>

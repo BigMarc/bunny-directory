@@ -1,0 +1,13 @@
+---
+// Text must match the FAQPage JSON-LD exactly — build both from the same items array.
+export interface Props {
+  heading: string;
+  items: { q: string; a: string }[];
+}
+
+const { heading, items } = Astro.props;
+---
+<section class="faq">
+  <h2>{heading}</h2>
+  {items.map((it) => <details><summary>{it.q}</summary><p>{it.a}</p></details>)}
+</section>

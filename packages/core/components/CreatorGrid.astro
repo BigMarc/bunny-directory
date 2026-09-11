@@ -1,0 +1,16 @@
+---
+import CreatorCard from './CreatorCard.astro';
+import type { Props as CardProps } from './CreatorCard.astro';
+
+export interface Props {
+  items: CardProps[];
+  eagerCount?: number; // above-the-fold cards that skip lazy loading; the first is the LCP candidate
+  heading?: string;
+}
+
+const { items, eagerCount = 4, heading } = Astro.props;
+---
+{heading && <h2>{heading}</h2>}
+<ul class="grid" data-nocopy>
+  {items.map((item, i) => <CreatorCard {...item} eager={i < eagerCount} priority={i === 0 && eagerCount > 0} />)}
+</ul>

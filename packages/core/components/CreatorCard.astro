@@ -1,0 +1,32 @@
+---
+import type { LinkType } from '@directory/data/types.ts';
+import Picture from '../images/Picture.astro';
+
+export interface Props {
+  href: string;
+  name: string;
+  handle: string;
+  city?: string;
+  tags: string[]; // localised labels
+  links: LinkType[];
+  image?: { hash: string; w: number; h: number };
+  imageBase: string;
+  alt: string;
+  eager?: boolean;
+  priority?: boolean;
+  labels: Record<LinkType, string>;
+}
+
+const { href, name, handle, city, tags, links, image, imageBase, alt, eager = false, priority = false, labels } = Astro.props;
+const sizes = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
+---
+<li class="card">
+  <a href={href}>
+    {image ? <Picture image={image} alt={alt} imageBase={imageBase} sizes={sizes} eager={eager} priority={priority} /> : <div class="ph" aria-hidden="true"></div>}
+    <span class="card-name">{name}</span>
+    <span class="card-handle">@{handle}</span>
+    {city && <span class="card-city">{city}</span>}
+    {tags.length > 0 && <span class="card-tags">{tags.join(' · ')}</span>}
+    {links.length > 0 && <span class="card-links">{links.map((l) => <b class={`tag tag-${l}`}>{labels[l]}</b>)}</span>}
+  </a>
+</li>

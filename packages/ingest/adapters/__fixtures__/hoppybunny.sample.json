@@ -1,0 +1,54 @@
+[
+  {
+    "handle": "eelisabeth",
+    "platform": "onlyfans",
+    "name": "Elisabeth",
+    "city": "Washington",
+    "country": "US",
+    "languages": ["en"],
+    "tags": ["curvy"],
+    "links": {
+      "trial": "https://onlyfans.com/eelisabeth/trial/icqbpli8wtrkwcfpfepfzjkghvwzhfzp",
+      "vip": "https://onlyfans.com/eelisabeth/c7"
+    },
+    "images": ["https://creator.bink.bio/api/images/694ad062-e617-49d3-abd5-f04034e283da/full"],
+    "verified_adult": true,
+    "verification_source": "agency-roster",
+    "activity": "recent",
+    "first_seen": "2026-06-01",
+    "last_verified": "2026-09-01",
+    "global": true
+  },
+  {
+    "handle": "fixture_hanna",
+    "platform": "onlyfans",
+    "name": "Fixture Hanna",
+    "bio": "Synthetic roster record used by pnpm ingest --dry-run. Not a real creator.",
+    "city": "Budapest",
+    "country": "HU",
+    "languages": ["hu", "en"],
+    "tags": ["brunette", "fit"],
+    "links": {
+      "free": "https://onlyfans.com/fixture_hanna",
+      "socials": [{ "platform": "instagram", "url": "https://instagram.com/fixture_hanna" }]
+    },
+    "images": ["https://example.invalid/fixture_hanna.jpg"],
+    "verified_adult": true,
+    "verification_source": "agency-roster",
+    "activity": "online",
+    "first_seen": "2026-05-01",
+    "last_verified": "2026-09-01",
+    "global": false
+  },
+  {
+    "handle": "fixture_unverified",
+    "platform": "onlyfans",
+    "name": "Fixture Unverified",
+    "country": "CZ",
+    "links": { "free": "https://onlyfans.com/fixture_unverified" },
+    "images": [],
+    "first_seen": "2026-08-01",
+    "last_verified": "2026-09-01",
+    "global": false
+  }
+]

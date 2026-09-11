@@ -1,0 +1,16 @@
+---
+// Page chrome for every template: Base layout fed from the site's chrome + the page's head.
+import Base from '../layouts/Base.astro';
+import type { Head, MainData, Site } from '../site/types.ts';
+
+export interface Props {
+  site: Site;
+  head: Head;
+  main: MainData;
+}
+
+const { site, head, main } = Astro.props;
+---
+<Base lang={site.config.hreflang} head={head} skipLabel={site.chrome.skip} header={site.chrome.header} footer={site.chrome.footer} age={site.chrome.age} main={main}>
+  <slot />
+</Base>

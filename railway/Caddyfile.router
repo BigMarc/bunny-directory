@@ -1,0 +1,87 @@
+# Caddyfile — router service
+#
+# APEX_HOST is set on the router service in Railway (see .env.example).
+#
+# Attach the apex domain + www to THIS service in Railway. Each locale
+# service stays private and is reached over railway.internal. TLS is handled by
+# Railway's edge.
+#
+# The secondary "best" domain does NOT point here — it 301s to the apex at the
+# registrar/edge. See docs/06-brand-and-domains.md §A.
+
+{
+	auto_https off
+	admin off
+	servers {
+		trusted_proxies static 0.0.0.0/0
+	}
+}
+
+:{$PORT} {
+	encode zstd gzip
+
+	# --- canonical host: strip www -------------------------------------
+	@www header_regexp Host ^www\.(.+)$
+	redir @www https://{$APEX_HOST}{uri} 301
+
+	# --- images: ONE origin path for all six locales ---------------------
+	# Renditions are named by a hash of their bytes (packages/ingest/images.ts), so the same
+	# image is byte-identical in every locale and must have exactly one URL. Serving them here,
+	# ahead of the locale routes, keeps /de/img/... and /fr/img/... from ever existing: one CDN
+	# cache entry per image instead of six.
+	#
+	# IMAGE_ROOT is a Railway volume the ingest writes to. If images live in object storage
+	# instead (R2/S3 — docs/01 §Images), delete this block and set IMAGE_BASE_URL on every
+	# web-* service to the bucket's public URL; nothing else changes.
+	handle /img/* {
+		root * {$IMAGE_ROOT:/data/images}
+		uri strip_prefix /img
+		# hashed filenames are immutable: a changed image is a new name, so never revalidate
+		header Cache-Control "public, max-age=31536000, immutable"
+		header Access-Control-Allow-Origin "*"
+		file_server
+	}
+
+	# --- locale routing -------------------------------------------------
+	# handle_path (NOT handle) strips the prefix: each locale service builds a FLAT dist/, so
+	# web-hu must receive /varos/, never /hu/varos/. With plain `handle` the prefix survives and
+	# every non-EN URL 404s at the service.
+	#
+	# `/hu` with no trailing slash does not match `/hu/*`, so it would fall through to the EN
+	# service and 404 there. Redirect the bare form first.
+	@barelocale path_regexp barelocale ^/(de|fr|es|hu|cs)$
+	redir @barelocale /{re.barelocale.1}/ 301
+
+	handle_path /de/* {
+		reverse_proxy web-de.railway.internal:8080
+	}
+	handle_path /fr/* {
+		reverse_proxy web-fr.railway.internal:8080
+	}
+	handle_path /es/* {
+		reverse_proxy web-es.railway.internal:8080
+	}
+	handle_path /hu/* {
+		reverse_proxy web-hu.railway.internal:8080
+	}
+	handle_path /cs/* {
+		reverse_proxy web-cs.railway.internal:8080
+	}
+
+	# --- English at the root (x-default) --------------------------------
+	handle {
+		reverse_proxy web-en.railway.internal:8080
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

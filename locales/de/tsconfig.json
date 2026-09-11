@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["*.ts", "src/**/*", "../../packages/core/astro-modules.d.ts"],
+  "exclude": ["dist", "node_modules"]
+}

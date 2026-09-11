@@ -1,0 +1,12 @@
+---
+// Legal, method and removal pages (prompts/10 §Legal) — content in ../../legal.ts.
+import Article from '@directory/core/templates/Article.astro';
+import { staticPaths } from '@directory/core/site/routes.ts';
+import { site } from '../site.ts';
+
+export function getStaticPaths() {
+  return staticPaths(site.statics, 'slug');
+}
+const { view } = Astro.props;
+---
+<Article site={site} view={view} />

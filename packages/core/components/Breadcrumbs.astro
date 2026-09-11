@@ -1,0 +1,13 @@
+---
+export interface Props {
+  label: string;
+  items: { href?: string; label: string }[]; // last item is the current page
+}
+
+const { label, items } = Astro.props;
+---
+<nav class="crumbs" aria-label={label}>
+  <ol>
+    {items.map((it) => <li>{it.href ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}</li>)}
+  </ol>
+</nav>
