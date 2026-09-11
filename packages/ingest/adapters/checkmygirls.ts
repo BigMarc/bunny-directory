@@ -89,11 +89,12 @@ export function toCreator(raw: unknown, env: Env): Draft | null {
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((i, idx) => ({ url: `${ORIGIN}/api/images/${i.id}/full`, primary: idx === 0 }));
 
+  const platform = platformOf(free ?? paid);
   return {
     name: str(r.name),
     handle,
-    platform: platformOf(free ?? paid),
-    ...adultVerification(r.verified, env),
+    platform,
+    ...adultVerification(r.verified, platform, env),
     bio: cleanText(r.bio),
     city: str(r.city),
     country: isoCountry(r.country),

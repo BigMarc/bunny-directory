@@ -273,6 +273,19 @@ describe('hoppybunny adapter (verified bink-sync schema)', () => {
     expect(hoppybunny.toCreator({ ...(HB[0] as object), verified: false }, ADULT)!.verified_adult).toBeUndefined();
   });
 
+  it('will not extend the platform ID check to a record that leaves the platform', () => {
+    quiet();
+    const elsewhere = { ...(HB[0] as object), destinations: [{ type: 'external', url: 'https://example.com/x', isPrimary: true, sortOrder: 0, sourceKey: 'paid' }] };
+    const d = hoppybunny.toCreator(elsewhere, ADULT)!;
+    expect(d.platform).toBe('other');
+    expect(d.verified_adult).toBeUndefined();
+  });
+
+  it('takes the taxonomy columns once the export carries them', () => {
+    const d = hoppybunny.toCreator({ ...(HB[0] as object), hairColor: 'blonde', vibe: '', build: 'petite' }, ADULT)!;
+    expect(d.tags).toEqual(['blonde', 'petite']);
+  });
+
   it('yields [] and logs when credentials are missing', async () => {
     const err = quiet();
     const fetchFn = vi.fn<Fetch>();

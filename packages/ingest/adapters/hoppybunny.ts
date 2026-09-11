@@ -25,7 +25,10 @@ export type BinkSyncRecord = {
   country: string;
   city: string;
   languages: string[]; // display names: "English"
-  tags: string[]; // creator_tags only; hair/vibe/build never leave the app
+  tags: string[]; // creator_tags
+  hairColor?: string; // added to the export 2026-09-11; absent on older payloads
+  vibe?: string;
+  build?: string;
   priority: number;
   verified: boolean; // a site badge, NOT an age check — see adultVerification()
   featured: boolean;
@@ -83,16 +86,19 @@ export function toCreator(raw: unknown, env: Env): Draft | null {
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((i, idx) => ({ url: i.url, primary: idx === 0 }));
 
+  const platform = platformOf(links.vip ?? links.trial ?? links.free);
   return {
     name: str(r.displayName),
     handle,
-    platform: platformOf(links.vip ?? links.trial ?? links.free),
-    ...adultVerification(r.verified, env),
+    platform,
+    ...adultVerification(r.verified, platform, env),
     bio: cleanText(r.bio),
     city: str(r.city),
     country: isoCountry(r.country),
     languages: languageCodes(r.languages, `hoppybunny @${handle}`),
-    tags: canonicalTags(strings(r.tags)),
+    // hair/vibe/build are separate columns on the roster, not tags. Older payloads omit them entirely and
+    // the taxonomy then has to come from checkmygirls.ts via merge(); canonicalTags drops the blanks.
+    tags: canonicalTags([...strings(r.tags), r.hairColor, r.vibe, r.build]),
     links,
     image_sources: images,
     activity: activityOf(r.activityStatus),

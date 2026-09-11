@@ -9,6 +9,8 @@ export type Draft = Partial<Omit<Creator, 'images'>> & { image_sources?: ImageSo
 export type ValidDraft = Draft & Required<Pick<Draft, 'platform' | 'handle' | 'name'>>;
 
 const PLATFORMS = new Set<string>(['onlyfans', 'fansly', 'other']);
+/** Platforms that run their own mandatory government-ID check on every creator before payout. */
+const VERIFYING_PLATFORMS = new Set<Creator['platform']>(['onlyfans', 'fansly']);
 
 // --- field helpers shared by adapters ----------------------------------------
 export const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined);
@@ -76,9 +78,16 @@ export function handleFromUrl(url: string | undefined): string | undefined {
  * recorded on every record it admits. Until it is set, nothing from these sources renders. The payload
  * is never allowed to assert this on its own.
  */
-export function adultVerification(verified: unknown, env: Env): Pick<Creator, 'verified_adult' | 'verification_source'> | undefined {
+export function adultVerification(verified: unknown, platform: Creator['platform'], env: Env): Pick<Creator, 'verified_adult' | 'verification_source'> | undefined {
   const source = str(env.ADULT_VERIFICATION_SOURCE);
   if (verified !== true || source === undefined) return undefined;
+  // The operator's basis is the destination platform's own mandatory ID check (decision 2026-09-11), so it
+  // holds only for a record that actually points at such a platform. A record whose links resolve to
+  // `other` has no basis behind it and is dropped rather than inheriting someone else's.
+  if (!VERIFYING_PLATFORMS.has(platform)) {
+    log.error(`${platform} record not admitted: ${source} rests on the destination platform's ID check, which does not cover "${platform}"`);
+    return undefined;
+  }
   return { verified_adult: true, verification_source: source };
 }
 
