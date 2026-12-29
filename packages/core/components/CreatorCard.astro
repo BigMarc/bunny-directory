@@ -1,5 +1,6 @@
 ---
 import type { LinkType } from '@directory/data/types.ts';
+import { CARD_SIZES } from '../images/picture.ts';
 import Picture from '../images/Picture.astro';
 import LinkButtons from './LinkButtons.astro';
 
@@ -17,19 +18,19 @@ export interface Props {
   priority?: boolean;
   labels: Record<LinkType, string>;
   meta?: string;
+  example?: boolean;
 }
 
 const { href, name, handle, city, tags, links, image, imageBase, alt, eager = false, priority = false, labels, meta } = Astro.props;
-const sizes = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
 ---
 <li class="card">
   <a href={href}>
-    {image ? <Picture image={image} alt={alt} imageBase={imageBase} sizes={sizes} eager={eager} priority={priority} /> : <div class="ph" aria-hidden="true">{[...name][0]}</div>}
+    {image ? <Picture image={image} alt={alt} imageBase={imageBase} sizes={CARD_SIZES} eager={eager} priority={priority} /> : <div class="ph" aria-hidden="true">{[...name][0]}</div>}
     <span class="card-name">{name}</span>
     <span class="card-handle">@{handle}</span>
     {city && <span class="card-city">{city}</span>}
     {meta && <span class="card-meta">{meta}</span>}
     {tags.length > 0 && <span class="card-tags">{tags.join(' · ')}</span>}
   </a>
-  <LinkButtons links={links} labels={labels} wrapClass="card-links" itemClass="tag" />
+  <LinkButtons example={Astro.props.example} links={links} labels={labels} wrapClass="card-links" itemClass="tag" />
 </li>

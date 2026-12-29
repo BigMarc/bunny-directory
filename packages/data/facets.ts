@@ -22,7 +22,11 @@ export function sortCreators(list: Creator[]): Creator[] {
 
 function group(list: Creator[], keysOf: (c: Creator) => string[]): Map<string, Creator[]> {
   const map = new Map<string, Creator[]>();
-  for (const c of list) for (const k of keysOf(c)) map.set(k, [...(map.get(k) ?? []), c]);
+  for (const c of list) for (const k of new Set(keysOf(c))) {
+    const group = map.get(k);
+    if (group) group.push(c);
+    else map.set(k, [c]);
+  }
   return map;
 }
 

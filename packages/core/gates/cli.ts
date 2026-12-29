@@ -77,10 +77,7 @@ for (const code of built) {
   else if (ambientSiteUrl === undefined) delete process.env.SITE_URL;
   else process.env.SITE_URL = ambientSiteUrl;
   const cfg = (await import(pathToFileURL(join(localesDir, code, 'site.config.ts')).href)) as { locale: Locale; siteUrl: string; siteName: string; requiredPages: string[]; forbiddenPatterns?: ForbiddenPattern[]; config: { open?: boolean; noindex?: string[] } };
-  const snapshotFile = join(root, 'data', `creators.${code}.json`);
-  if (!existsSync(snapshotFile)) throw new Error(`${code}: dist exists but ${relative(root, snapshotFile)} does not`);
-  const { snapshot } = loadSnapshot(code as Locale, join(root, 'data'));
-  const suppression = new Set(JSON.parse(read(join(root, 'data/suppression.json'))) as string[]);
+  const { snapshot, suppression } = loadSnapshot(code as Locale);
   const files = walk(dist);
   const pages = files.filter((f) => f.endsWith('.html')).map((f) => extractPage(read(f), relative(dist, f), cfg.siteUrl));
   // Precondition: a dist built with a different SITE_URL cannot be checked. Skip it rather than emit

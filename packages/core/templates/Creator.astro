@@ -2,6 +2,7 @@
 // docs/03 §2 — the entity page: image, link buttons, data table, socials, prose, related, removal notice.
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CreatorGrid from '../components/CreatorGrid.astro';
+import FacetNav from '../components/FacetNav.astro';
 import DataTable from '../components/DataTable.astro';
 import LinkButtons from '../components/LinkButtons.astro';
 import Picture from '../images/Picture.astro';
@@ -18,10 +19,12 @@ const { site, view } = Astro.props;
 <Shell site={site} head={view.head} main={view.main}>
   <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
   <h1>{view.h1}</h1>
+  {view.accessSummary && <p class="lead">{view.accessSummary}</p>}
+  {site.copy.offerHelp && <p class="note" set:html={site.copy.offerHelp} />}
   <div class="profile">
-    {view.image ? <Picture image={view.image} alt={view.alt} imageBase={view.imageBase} sizes={view.sizes} eager /> : <div class="ph" aria-hidden="true">{[...view.h1][0]}</div>}
+    {view.image ? <Picture image={view.image} alt={view.alt} imageBase={view.imageBase} sizes={view.sizes} priority /> : <div class="ph" aria-hidden="true">{[...view.h1][0]}</div>}
     <div>
-      <LinkButtons links={view.links} labels={view.linkLabels} />
+      <LinkButtons example={Boolean(site.preview)} links={view.links} labels={view.linkLabels} />
       <DataTable caption={view.dataCaption} rows={view.rows} />
       {view.socials.length > 0 && (
         <section>
@@ -32,6 +35,7 @@ const { site, view } = Astro.props;
     </div>
   </div>
   {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => <p>{p}</p>)}</div>}
+  {view.byDate && <FacetNav {...view.byDate} />}
   {view.related.length > 0 && <CreatorGrid heading={view.relatedHeading} items={view.related} eagerCount={0} />}
   <p class="removal">{view.removal.text} <a href={view.removal.href}>{view.removal.label}</a></p>
 </Shell>

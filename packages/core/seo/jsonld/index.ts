@@ -71,18 +71,19 @@ export function faqPage(items: { q: string; a: string }[]) {
 
 export function article(o: {
   url: string; headline: string; description?: string; image?: string; datePublished: string; dateModified: string;
-  authorName: string; publisherId: string; inLanguage: string;
+  authorName: string; authorUrl?: string; publisherId: string; inLanguage: string;
 }) {
   return compact({
     '@type': 'Article' as const,
-    '@id': o.url,
+    '@id': `${o.url}#article`,
+    url: o.url,
     mainEntityOfPage: o.url,
     headline: o.headline,
     description: o.description,
     image: o.image,
     datePublished: o.datePublished,
     dateModified: o.dateModified,
-    author: { '@type': 'Person', name: o.authorName },
+    author: compact({ '@type': o.authorName.startsWith('Editorial team, ') ? 'Organization' : 'Person', name: o.authorName, '@id': o.authorUrl, url: o.authorUrl }),
     publisher: { '@id': o.publisherId },
     inLanguage: o.inLanguage,
   });
@@ -96,6 +97,7 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
 const REQUIRED: Record<string, string[]> = {
   WebSite: ['name', 'url', 'inLanguage'],
+  WebPage: ['name', 'url', 'inLanguage'],
   Organization: ['name', 'url'],
   CollectionPage: ['name', 'url'],
   ProfilePage: ['dateModified', 'mainEntity'],

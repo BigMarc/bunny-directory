@@ -1,0 +1,32 @@
+---
+// Keep the directory's filters and table styles off the other static pages.
+import 'creator-directory-data/software/style.css';
+import Article from '@directory/core/templates/Article.astro';
+import { site } from '../site.ts';
+
+const view = site.statics.find((page) => page.segment === 'software')!;
+---
+<Article site={site} view={view} />
+<script>
+  import 'creator-directory-data/software/filters.js';
+
+  // The shared filter updates its output on load, sort, search and reset. Only the original
+  // visible order describes the canonical ItemList. Restore it when that order returns.
+  const directory = document.querySelector('software-directory')!;
+  const schema = directory.querySelector('script[type="application/ld+json"]')!;
+  const rows = [...directory.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+  new MutationObserver(() => {
+    if (rows.some((row, i) => row.hidden || row.sectionRowIndex !== i)) schema.remove();
+    else if (!schema.isConnected) directory.append(schema);
+  }).observe(directory.querySelector('output')!, { childList: true });
+</script>
+<style is:global>
+  .prose:has(software-directory) { max-width: none; }
+  .prose:has(software-directory) > p { max-width: 68ch; }
+  .prose software-directory { padding-inline: 0; }
+  software-directory :is(th, td) a { display: inline-block; padding-block: .35rem; }
+  @media (max-width: 30rem) {
+    software-directory .sd-controls { grid-template-columns: 1fr; }
+    software-directory .sd-controls button { width: 100%; }
+  }
+</style>

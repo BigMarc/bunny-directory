@@ -1,5 +1,5 @@
 ---
-// City, category, combo, free, trials, new and best hubs (docs/03 §3–7, §9): cards first, prose, facets, FAQ.
+// City, category, combo, free, trials, new and best hubs (docs/03 §3–7, §9): keep offer checks ahead of any outbound links.
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CreatorGrid from '../components/CreatorGrid.astro';
 import FacetNav from '../components/FacetNav.astro';
@@ -14,15 +14,18 @@ export interface Props {
 }
 
 const { site, view } = Astro.props;
+const guide = Boolean(site.copy.offerHelp) && (view.kind === 'free' || view.kind === 'trials');
 ---
 <Shell site={site} head={view.head} main={view.main}>
   <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
   <h1>{view.h1}</h1>
   {view.lead && <p class="lead">{view.lead}</p>}
-  {view.note && <p class="note" set:html={view.note} />}
-  {view.cards.length > 0 && <CreatorGrid heading={view.cardsHeading} items={view.cards} />}
+  {view.note && <p class="note"><Fragment set:html={view.note} />{guide && site.copy.listDate && <span class="src"> {site.copy.listDate(site.config.today)}</span>}</p>}
+  {guide && view.prose.length > 0 && <div class="prose" set:html={view.prose.join('')} />}
+  {(!guide || (view.pager?.current ?? 1) > 1) && site.copy.offerHelp && <p set:html={site.copy.offerHelp} />}
+  {view.cards.length > 0 && <div id="listings"><CreatorGrid heading={view.cardsHeading} items={view.cards} eagerCount={view.head.lcp ? undefined : 0} /></div>}
   {view.pager && <Pagination {...view.pager} />}
-  {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => (/^<(h2|p|ul|ol|div)\b/.test(p) ? <Fragment set:html={p} /> : <p set:html={p} />))}</div>}
+  {!guide && view.prose.length > 0 && <div class="prose">{view.prose.map((p) => (/^<(h2|p|ul|ol|div)\b/.test(p) ? <Fragment set:html={p} /> : <p set:html={p} />))}</div>}
   {view.facets.filter((f) => f.items.length > 0).map((f) => <FacetNav heading={f.heading} items={f.items} />)}
   {view.faq && <Faq heading={view.faq.heading} items={view.faq.items} />}
 </Shell>

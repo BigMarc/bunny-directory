@@ -3,8 +3,8 @@ import { score } from './completeness.ts';
 import type { Creator } from './types.ts';
 
 const full: Partial<Creator> = {
-  name: 'Elisabeth',
-  handle: 'eelisabeth',
+  name: 'Sample',
+  handle: 'sample_test',
   images: [{ hash: 'abc', w: 640, h: 853, primary: true }],
   links: { free: 'https://example.com/free', socials: [{ platform: 'instagram', url: 'https://example.com/i' }] },
   city: 'Berlin',

@@ -4,7 +4,7 @@ import { buildRobotsTxt, buildSitemapFiles, resolveLastmod } from './index.ts';
 const e = (loc: string, lastmod = '2026-08-01', indexable = true) => ({ loc, lastmod, indexable });
 
 describe('buildSitemapFiles', () => {
-  it('writes one child per group and an index referencing them with the newest child lastmod', () => {
+  it('dates the URLs but never uses a page date for its containing sitemap file', () => {
     const files = buildSitemapFiles({
       siteUrl: 'https://x.test/de',
       groups: { creators: [e('https://x.test/de/models/a/', '2026-08-02'), e('https://x.test/de/models/b/', '2026-07-01')], cities: [e('https://x.test/de/stadt/berlin/')] },
@@ -17,8 +17,8 @@ describe('buildSitemapFiles', () => {
     );
     expect(files[2]!.xml).toBe(
       '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        '<sitemap><loc>https://x.test/de/sitemap-creators-1.xml</loc><lastmod>2026-08-02</lastmod></sitemap>\n' +
-        '<sitemap><loc>https://x.test/de/sitemap-cities-1.xml</loc><lastmod>2026-08-01</lastmod></sitemap>\n</sitemapindex>\n',
+        '<sitemap><loc>https://x.test/de/sitemap-creators-1.xml</loc></sitemap>\n' +
+        '<sitemap><loc>https://x.test/de/sitemap-cities-1.xml</loc></sitemap>\n</sitemapindex>\n',
     );
   });
 
@@ -42,11 +42,21 @@ describe('buildSitemapFiles', () => {
 });
 
 describe('resolveLastmod', () => {
-  it('keeps the previous lastmod when the content hash is unchanged, otherwise uses today', () => {
+  it('uses today only for a change since a previous observation', () => {
     const prev = { 'https://x.test/a/': { hash: 'h1', lastmod: '2026-05-01' } };
     expect(resolveLastmod(prev, 'https://x.test/a/', 'h1', '2026-08-10')).toBe('2026-05-01');
     expect(resolveLastmod(prev, 'https://x.test/a/', 'h2', '2026-08-10')).toBe('2026-08-10');
-    expect(resolveLastmod(prev, 'https://x.test/new/', 'h1', '2026-08-10')).toBe('2026-08-10');
+    expect(resolveLastmod(prev, 'https://x.test/new/', 'h1', '2026-08-10')).toBeUndefined();
+    expect(resolveLastmod(prev, 'https://x.test/a/', 'h2', 'invalid')).toBeUndefined();
+  });
+
+  it('rejects invalid and future dates in both the manifest and the article', () => {
+    const url = 'https://x.test/article/';
+    for (const lastmod of ['unknown', '2026-2-1', '2026-02-29', '2026-13-01', '2026-12-31']) {
+      const prev = { [url]: { hash: 'same', lastmod } };
+      expect(resolveLastmod(prev, url, 'same', '2026-12-30', lastmod)).toBeUndefined();
+      expect(resolveLastmod(prev, url, 'same', '2026-12-30', '2026-12-29')).toBe('2026-12-29');
+    }
   });
 });
 

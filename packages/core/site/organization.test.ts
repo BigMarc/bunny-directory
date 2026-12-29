@@ -23,7 +23,10 @@ describe('organizationConfig', () => {
     expect(() => organizationConfig(host, {})).toThrow(/ORG_NAME and CONTACT_EMAIL missing/);
     expect(() => organizationConfig(host, { ORG_NAME: ' ', CONTACT_EMAIL: 'a@b.test' })).toThrow(/^ORG_NAME missing/);
     expect(() => organizationConfig(host, { ORG_NAME: 'Operator LLC' })).toThrow(/^CONTACT_EMAIL missing/);
-    expect(organizationConfig(host, { ORG_NAME: 'Operator LLC', CONTACT_EMAIL: 'a@b.test' }).name).toBe('Operator LLC');
+    const named = { ORG_NAME: 'Operator LLC', CONTACT_EMAIL: 'a@b.test' };
+    expect(() => organizationConfig(host, named)).toThrow(/ORG_ADDRESS/);
+    expect(() => organizationConfig(host, { ...named, ORG_ADDRESS: 'Sample' })).toThrow(/CREATOR_RELATIONSHIP/);
+    expect(organizationConfig(host, { ...named, ORG_ADDRESS: 'Sample', CREATOR_RELATIONSHIP: 'Test only' }).name).toBe('Operator LLC');
     expect(organizationConfig('http://localhost:4321', {}).name).toBe('Operator not named yet');
   });
 });

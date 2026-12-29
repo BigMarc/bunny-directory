@@ -12,4 +12,6 @@ import { slugs } from '../slugs.ts';
 
 const { snapshot, suppression } = loadSnapshot(config.locale);
 
+if (config.open && snapshot.some(c => c.verification_source.startsWith('fixture:'))) throw new Error('Cannot open a synthetic preview to indexing');
+
 export const site = createSite({ config, copy, keywords, slugs, cities, categories, articles, statics, snapshot, suppression });

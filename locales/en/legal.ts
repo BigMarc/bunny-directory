@@ -1,19 +1,20 @@
 // Trust and legal pages, the safety guide and the pages for creators. Authored HTML, ≥150 words each (gate 10), linked from every footer.
-// Only SITE_URL, ORG_NAME, ORG_ADDRESS and CONTACT_EMAIL are read from env. A public build without a name and an address stops
+// A public build without operator and contact details or a relationship disclosure stops
 // in organization.ts, so the "preview" sentences below can only appear on this computer.
+import { directory } from 'creator-directory-data/software/index.js';
 import type { Site, StaticPage } from '@directory/core/site/types.ts';
 import { agencies, managementBody, weights } from './management.ts';
 import { slugs } from './slugs.ts';
-import { CHECKED_ON, ext, fanslyHelp, h, onlyfansHelp, src } from './sources.ts';
+import { CHECKED_ON, editorialNote, ext, fanslyHelp, h, onlyfansTerms, src, termsSource } from './sources.ts';
 
 const email = process.env.CONTACT_EMAIL?.trim();
 const orgName = process.env.ORG_NAME?.trim();
 const orgAddress = process.env.ORG_ADDRESS?.trim();
-const contact = email ? `<a href="mailto:${email}">${email}</a>` : `the address on the <a href="${h('contact')}">contact page</a>`;
-const contactLine = email ? `<p>Email: <a href="mailto:${email}">${email}</a></p>` : '<p>This is a preview. The contact address is printed here before the site opens.</p>';
+
+const contactLine = email ? `<p>Email: <a href="mailto:${email}">${email}</a></p>` : '<p>Contact is unavailable in this preview. No request can be sent here. For a payment or account issue, use the platform’s own support.</p>';
 const operatorLine = orgName ? `<p>${orgName}${orgAddress ? `, ${orgAddress}` : ''}</p>` : '<p>This is a preview. The name and address of the operator are printed here before the site opens.</p>';
-const OURS = 'Bunny Agency and Bambi Agency are our own agencies.';
-const changed = `<p class="src">Last changed: ${CHECKED_ON}</p>`;
+const interest = 'We run Bunny Agency and Bambi Agency and can earn commission when a creator signs with either.';
+const scamAdvice = src('FTC recovery steps', 'https://consumer.ftc.gov/articles/what-do-if-you-were-scammed');
 
 const WEIGHT_LABELS: Record<string, string> = {
   account_control: 'Account control: who holds the login, the email address and the payout',
@@ -29,19 +30,54 @@ const WEIGHT_LABELS: Record<string, string> = {
 };
 
 /** One text for people (/facts/) and for tools (/llms.txt), so the two cannot disagree. */
-const FACTS: [string, string][] = [
+const FACTS: [string, string, (readonly [string, string])?][] = [
   ['What is this site?', 'A directory of creators with links to their own official pages, and guides that explain what is free on OnlyFans and what is not. It is for adults aged 18 and over.'],
   ['What does “free OnlyFans” mean?', 'Either a free page, which has no monthly price, or a free trial, which opens a paid page for a limited time. Locked posts and paid messages can cost money on both.'],
-  ['What does a paid OnlyFans page cost?', 'Between $4.99 and $50 a month, set by the creator (OnlyFans help, checked 29 December 2026). A paid message costs between $3 and $100 (OnlyFans help, checked 29 December 2026).'],
-  ['Does a subscription renew?', 'Yes, on OnlyFans, Fansly and Fanvue it renews until you switch that off (help pages of each platform, checked 29 December 2026).'],
-  ['Who is listed?', 'Only creators who agreed. A city or a photo is shown only with permission, and a trial link only if it was opened in the last 30 days.'],
-  ['Does this site check the ID of creators?', 'No. The platforms do that. OnlyFans asks for an ID document and photos before someone can earn there (OnlyFans terms, checked 29 December 2026).'],
+  ['What does a paid subscription include?', 'Check the period and total on the offer. OnlyFans treats pay-per-view purchases separately from the subscription.', termsSource],
+  ['How can I tell when a trial ends?', 'Check the end date, renewal price and cancellation deadline in your account. The date on a directory card only records a link check. We cannot confirm your personal offer.'],
+  ['Who is listed?', 'Only creators who agreed. A city or a photo is shown only with permission, and a trial link only with a recorded check within 30 days of the build.'],
+  ['Does this site check the ID of creators?', 'No. We require a recorded source for adult verification. OnlyFans requires a valid ID and two photos from creators.', termsSource],
   ['Does this site host content?', 'No videos, no galleries and no leaked content. At most one photo per creator, never an explicit one.'],
-  ['Who is behind it?', 'The operator is named on the about page. Bunny Agency and Bambi Agency are our own agencies.'],
+  ['Who is behind it?', `${orgName || 'The operator has not been named in this preview.'} ${interest}`],
   ['How are agencies ranked?', `With one fixed formula for all ${agencies.length} agencies in the dataset, ours included. The weights are on the page “How we verify”.`],
 ];
 
+// PLAN Q10 holds the publisher’s Bink entry until its relationship is confirmed.
+const software = directory('en', ['bink-bio'], {
+  heading: "Can a visitor tell which offer stays free?",
+  example: "A free subscription and a trial can sit side by side in a creator’s bio. Give each a separate button. On the trial button, state what happens when the offer ends. Open the public page while signed out and follow both paths. If the landing page shows a different offer, correct the label or remove the shortcut before sharing it.",
+  sample: [
+    "Button wording for a page with optional paid posts",
+    "Use “Follow free · paid posts optional” if that matches the page. Suppose a promotion can be claimed until 8 May. Set yourself a reminder to remove only the trial button on that date. A visitor who joined earlier should still check their own renewal date in their account. Test that the free link still works.",
+  ],
+  tools: {
+    "getallmylinks": "Start with the free plan. Can you edit each button separately? Check that a feature you need will still work after the trial. Check whether you’ve selected monthly or annual billing before upgrading.",
+    "link-me": "Compare the free plan with the monthly plan you’re trying. Before the trial ends, check which buttons will remain editable if you stay on the free plan.",
+    "bruqi": "For a copied preview image, compare the time needed to file your own report with the likely cost of a paid service. Keep the original post address handy.",
+  },
+  next: [h(slugs.trials), "See how fans check a trial offer"],
+});
+
 export const statics: StaticPage[] = [
+  {
+    slug: 'software',
+    footerLabel: 'Creator software',
+    title: 'Software for creators with free pages',
+    h1: 'Software for creators with free pages',
+    description: 'Compare bio links, post scheduling and content protection for a free creator page. Check which plans stay free after a trial ends.',
+    body: `<p>For a short promotion, test whether you can remove the trial button and keep the free page working. A free software plan and a trial of paid features can appear on the same price list.</p>
+<p><a href="#tools">Jump to the tool comparison</a></p>
+<details><summary>How much could the link tool cost after a trial?</summary>
+<p>GetAllMyLinks lists a free plan, a 14-day trial and a $9 monthly Creator plan${src('GetAllMyLinks pricing', 'https://try.getallmylinks.com/')}. Link.me lists a free plan, a seven-day trial on monthly plans and Plus at $9.99 a month${src('Link.me pricing', 'https://link.me/')}.</p>
+<p>For two full paid months at those prices, double each fee. That gives $18 for Creator and $19.98 for Plus, a difference of $1.98 before tax if the currencies match. The features may differ. Check the currency, billing period and first payment date at checkout. Neither trial sets the end date of a fan’s offer.</p>
+</details>
+${editorialNote}` + software
+      .replace('<div class="sd-controls"', `<p id="tools">Search by tool name. Your search and filters appear in the address, so leave out personal details.</p>
+<noscript><p>Filters need JavaScript. All tools are shown. Use Find on page to search by name.</p></noscript>
+<div class="sd-controls"`)
+      .replace('type="search"', 'type="search" aria-describedby="tools"')
+      .replaceAll('rel="nofollow"', 'rel="nofollow noopener"'),
+  },
   {
     slug: 'safety-for-fans',
     title: 'Free OnlyFans Scams: How to Spot Them and What to Do',
@@ -50,83 +86,34 @@ export const statics: StaticPage[] = [
     h1: 'Free OnlyFans scams: how to spot them',
     description: 'Fake “free OnlyFans” sites want your card, your login or a download. How to spot them, how to pay safely, and what to do if it happened.',
     body: `
-<p>A site that offers paid OnlyFans content for nothing almost always wants something else: your card number, your password or a download. The safe rule is short. Only log in and pay on the platform’s own site, and close everything else.</p>
-<p>This guide shows the common tricks, how to check a link, how to pay without surprises, and what to do if you already gave something away.</p>
-<h2>The common tricks</h2>
-<h3>“Unlock any page for free”</h3>
-<p>These sites ask for a creator’s name, show a progress bar and then want you to prove that you are a person. The proof is a survey, an app or a card number. There is no content behind it. A creator’s paid posts are on the platform, and only the creator can open them for you.</p>
-<h3>A login page that looks right</h3>
-<p>A message or an ad sends you to a page that looks like the platform. It takes your email address and password and passes them on. The US cyber security agency CISA lists the usual signs: urgent language, requests for personal or financial details, shortened links you do not know, and misspelled addresses${src('CISA', 'https://www.cisa.gov/audiences/individuals-and-families/recognize-and-report-phishing')}.</p>
-<h3>An “OnlyFans app”</h3>
-<p>OnlyFans says that it does not have an app. You can add the website to your home screen instead${onlyfansHelp('179/180/182')}. So an app that carries the name is not from the platform, wherever you found it. Do not type your login into it.</p>
-<h3>Leak sites</h3>
-<p>They collect copied content, or only claim to. Either way you lose: the pages can lead to unsafe downloads, and what is really there was taken from someone without permission. The UK’s cyber security centre warns that a scam website can download a virus onto your device or steal your bank details${src('NCSC', 'https://www.ncsc.gov.uk/collection/phishing-scams')}.</p>
-<h3>Copycat accounts</h3>
-<p>Someone copies the photos and name of a creator, opens an account with a similar handle and asks for money in a chat. Compare the handle with the one on the creator’s other profiles, letter by letter. If the person wants to be paid outside the platform, stop.</p>
-<h3>Blackmail</h3>
-<p>The FBI describes a pattern it calls sextortion. Someone gets in touch, moves the chat to another app, asks for intimate pictures or a video call, and then demands money${src('FBI, 2021', 'https://www.ic3.gov/PSA/2021/PSA210902')}. It often starts on a dating site or app, and it can start anywhere you chat with strangers.</p>
-<h2>How to check a link in one minute</h2>
-<ol>
-<li><strong>Read the address from the end.</strong> The name directly before the last dot and the ending is the real site. In “onlyfans.example.com”, the site is example.com.</li>
-<li><strong>Do not trust the look.</strong> A copied page looks the same as the real one.</li>
-<li><strong>Type the address yourself.</strong> If a message says that there is a problem with your account, open the platform in a new tab instead of using the link.</li>
-<li><strong>Look for the price.</strong> A real subscription button shows an amount or says that it is free. A page that asks for your card “only to check your age” and hides the price is a warning.</li>
-<li><strong>Ask who gains.</strong> If a stranger gives away something that others pay for, find out what they get.</li>
-</ol>
-<h2>How to pay safely</h2>
-<p>Pay only inside the platform. A creator who asks for a bank transfer, a gift card or crypto in a private chat may be a copycat, and you lose the support of the platform.</p>
-<ul>
-<li><strong>Know the price range.</strong> A monthly price on OnlyFans is between $4.99 and $50${onlyfansHelp('196/217/218')}, and a paid message is between $3 and $100${onlyfansHelp('196/217/220')}. An amount outside of that is not a normal subscription or message.</li>
-<li><strong>Expect US dollars.</strong> OnlyFans charges in dollars, and your bank may add a currency fee${onlyfansHelp('258/272/275')}. A few cents or euros more on the statement can come from that.</li>
-<li><strong>Use a limit.</strong> A card with a small balance or a spending limit at your bank caps the damage if something goes wrong. You can also add money to the OnlyFans wallet first and pay from there${onlyfansHelp('258/272/277')}.</li>
-<li><strong>Switch off the renewal</strong> on the day you subscribe if you only want one month. You keep access until the paid period ends${onlyfansHelp('258/263/267')}. The <a href="${h(slugs.trials)}">free trials page</a> shows where the switch is on three platforms.</li>
-</ul>
-<h2>How to protect your account</h2>
-<p>Use a password that you use nowhere else, and switch on two-factor authentication where the platform has it. On Fansly you do that in the settings with an authenticator app, and Fansly warns you not to share the QR code${fanslyHelp('12328802-securing-account-with-2fa')}. Nobody from a platform needs your password or a code from your phone. A person who asks for it in a chat is not from support.</p>
-<p>Think about your email address as well. If somebody gets into your mailbox, they can reset the password of every account behind it.</p>
-<h2>What to do if it already happened</h2>
-<h3>You typed your password into a fake page</h3>
-<ol>
-<li>Open the real site, change the password and log out of all other devices if you can.</li>
-<li>Change it everywhere else you used it, starting with your email account.</li>
-<li>Switch on two-factor authentication.</li>
-</ol>
-<h3>You gave away your card details</h3>
-<ol>
-<li>Call your bank or card issuer at once and use the number on the back of the card. Ask them to block the card.</li>
-<li>Check the statement for small test payments.</li>
-<li>If you signed up for something that keeps charging you, ask the issuer to stop the next payment. In England, you can do that until the end of the business day before it is due${src('Citizens Advice', 'https://www.citizensadvice.org.uk/debt-and-money/banking/stopping-a-future-payment-on-your-debit-or-credit-card/')}.</li>
-</ol>
-<h3>You were charged after a “free” offer</h3>
-<p>Complain to the company first. If that does not help, talk to your bank or card issuer. The UK’s competition authority gives the same advice${src('CMA', 'https://competitionandmarkets.blog.gov.uk/2020/05/13/how-free-is-this-trial-tips-for-avoiding-unexpected-charges/')}. Keep a screenshot of the offer, because it shows what you were promised.</p>
-<h3>You installed something</h3>
-<p>Take the device offline, remove the app or file, and run the security scan of your system. Change your important passwords from another device.</p>
-<h3>Someone is blackmailing you</h3>
-<ol>
-<li>Stop answering, and do not be ashamed. The FBI’s advice is to end all contact and to go to the police${src('FBI, 2021', 'https://www.ic3.gov/PSA/2021/PSA210902')}.</li>
-<li>Keep the messages, the user names and the payment details they gave you. They are evidence.</li>
-<li>In the United States, you can report it at ${ext('ic3.gov', 'https://www.ic3.gov/')}. Elsewhere, go to your local police.</li>
-<li>Do not pay a company that promises to solve it. The FBI warns that some of them charge high fees and use threats themselves, while the police and non-profit groups help for free${src('FBI, 2023', 'https://www.ic3.gov/PSA/2023/PSA230407')}.</li>
-</ol>
-<h2>Where to report a fake site</h2>
-<ul>
-<li><strong>To the platform</strong> whose name is being used, through its own support page.</li>
-<li><strong>In the UK</strong>, to the National Cyber Security Centre, which takes reports about emails, texts, websites and adverts${src('NCSC', 'https://www.ncsc.gov.uk/collection/phishing-scams')}.</li>
-<li><strong>In the United States</strong>, to the FBI’s ${ext('Internet Crime Complaint Center', 'https://www.ic3.gov/')}.</li>
-</ul>
+<p>If a “free” offer asks for your password, card details or a download on another site, stop. Open the platform yourself and look for the creator’s handle there.</p>
+<p><a href="#check-link">Check an address</a> · <a href="#unexpected-charge">Check a charge</a> · <a href="${h('contact')}">Report a directory link</a></p>
+<h2 id="check-link">Is this the official page?</h2>
+<p>On a phone, tap the address bar to see the full address. For OnlyFans, look for <strong>onlyfans.com</strong>. In <strong>onlyfans.com.example.org</strong> the platform name is just part of another site’s address.</p>
+<p>If a message asks you to sign in, close it. Open the site from a bookmark you trust or type the address yourself${src('FTC phishing advice', 'https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams')}. Then compare the creator’s exact handle. Even on the right site, you could be looking at a different account. If several names look alike, <a href="${h(`${slugs.magazine}/onlyfans-search-not-working`)}">check the profile address and handle</a>.</p>
+<p>If a listing here sends you somewhere unexpected, <a href="${h('contact')}">report the page on this directory</a>. Send only the public page address and what looked wrong. Leave out personal details, private messages and trial codes.</p>
+<h2>Before you pay</h2>
+<p>Check the amount due now, currency, any repeat payment and the cancellation deadline. Skip a paid unlock if you only wanted a free subscription. Use the <a href="${h(slugs.trials)}#check-offer">offer checklist</a> if a trial or discount appears.</p>
+<h2 id="unexpected-charge">You were charged after a “free” offer</h2>
+<p>If you didn’t authorise the payment or gave card details to a fake site, contact the card issuer immediately using a trusted number, such as the one on the card. Explain what happened and ask about reversing the charge${scamAdvice}.</p>
+<p>If you recognise the account, compare the amount and date with your payment history. Look for an individual purchase or renewal. To stop future renewals, <a href="${h(slugs.trials)}#renewal">check the subscription status</a> and save your cancellation confirmation. Ask the platform about a charge you can’t explain. We can’t reverse it or promise a refund.</p>
+<h2>You entered a password or installed something</h2>
+<p>From a trusted device, change a compromised password on the real site and anywhere else you reused it. If you downloaded something suspicious, update your security software and run a scan${scamAdvice}.</p>
+<h2>Someone is threatening to share private photos</h2>
+<p>Stop responding and contact local law enforcement. In the US you can report threats to the FBI through ${ext('IC3', 'https://www.ic3.gov/')}${src('FBI guidance on sextortion', 'https://www.ic3.gov/PSA/2021/PSA210902')}. Don’t send private material to this directory.</p>
 <h2>The safe way to see something for free</h2>
-<p>Creators do offer free things themselves. A <a href="${h(slugs.free)}">free page</a> has no monthly price, and a <a href="${h(slugs.trials)}">free trial</a> opens a paid page for a limited time. Both are on the platform, and both show you the price of anything extra before you press the button. If you wonder who can see that you subscribed, read <a href="${h(`${slugs.magazine}/is-onlyfans-anonymous-billing-privacy`)}">is OnlyFans anonymous</a>.</p>
-${changed}`,
+<p>Creators do offer free things themselves. A <a href="${h(slugs.free)}">free page</a> has no monthly price, and a <a href="${h(slugs.trials)}">free trial</a> opens a paid page for a limited time. Look for the price of each optional extra before you agree. If you wonder who can see that you subscribed, read <a href="${h(`${slugs.magazine}/is-onlyfans-anonymous-billing-privacy`)}">is OnlyFans anonymous</a>.</p>
+${editorialNote}`,
   },
   {
     slug: 'creators',
-    title: 'Get Listed for Free: Information for Creators',
+    title: 'Listing Permissions and Corrections',
     footerLabel: 'For creators',
     nav: 'For creators',
     h1: 'For creators: how a free listing works',
     description: 'A listing costs nothing and needs your permission. What we show, what we never do, how you change or remove your entry, and how to reach us.',
     body: `
-<p>A listing here is free, and we only add you if you agree. Your entry links straight to your official page. You decide what it shows, and you can take it down at any time.</p>
+<p>A listing here is free, and we only add you if you agree. You can request its removal at any time, even if you still want your account listed elsewhere.</p>
 <h2>What your entry shows</h2>
 <ul>
 <li>Your creator name, your handle and the platform.</li>
@@ -135,39 +122,35 @@ ${changed}`,
 <li>Your city, only if you allow it. We never show a district, an address or a map.</li>
 <li>One photo, only if you allow it. It must not be explicit. Without a photo, we show a plain tile.</li>
 </ul>
-<h2>How to get listed</h2>
-<ol>
-<li>Write to ${contact} with your handle and the links you want to show.</li>
-<li>Show us that the page is yours, for example with a short note in your bio or a message from the account.</li>
-<li>Tell us whether we may show your city and a photo. If you say nothing about it, we show neither.</li>
-<li>We save the day you agreed, open the links and add your entry.</li>
-</ol>
+<h2>Where listing details come from</h2>
+<p>CheckMyGirls handles creator submissions. A listing there alone does not give us permission to show a profile here. Our entry needs a dated consent record covering this directory. City and photo permissions are separate. We have no application form on this site.</p>
 <h2>What we never do</h2>
 <ul>
 <li>We never ask for your password, your two-factor codes or your payout details.</li>
 <li>We never copy posts from your page, free or paid.</li>
-<li>We never ask for your ID. The platform has checked that already.</li>
-<li>We never show your legal name.</li>
+<li>We never ask you to send us an ID document.</li>
+<li>We use the public creator name on the entry. Keep private details out of it.</li>
 </ul>
 <h2>How to change or remove your entry</h2>
-<p>Send us a message and tell us what to change. For a removal, see the <a href="${h(slugs.removal)}">removal page</a>. We remove your entry within 7 days and do not add it again unless you ask us to.</p>
+<p>Use the <a href="${h('contact')}">contact page</a> to request a change. For a removal, see the <a href="${h(slugs.removal)}">removal page</a>. We remove your entry within seven days of confirming your request and block it from returning.</p>
 <h2>How to get more out of a free page</h2>
 <ul>
 <li><strong>Say what is free.</strong> Put one clear sentence into your bio: what people see without paying, and what costs extra.</li>
-<li><strong>Use the same handle everywhere.</strong> The search on OnlyFans needs your exact username${onlyfansHelp('258/263/264')}, so people must be able to find it on your other profiles.</li>
-<li><strong>Put an end date on a trial.</strong> People trust an offer more when it says how long it lasts.</li>
-<li><strong>Keep your links current.</strong> We hide a trial link that was not opened in the last 30 days, so tell us when you have a new one.</li>
+<li><strong>Check the destination.</strong> Match the handle in each public link with the account you want fans to reach.</li>
+<li><strong>Put an end date on a trial.</strong> Distinguish the claim deadline from the length of access.</li>
+<li><strong>Keep your links current.</strong> We hide trial links without a recorded check within 30 days of the build, so tell us when you have a new one.</li>
 </ul>
+<p>Before sharing a promotion, <a href="${h('software')}">test the two buttons on your bio page</a> and check what the link service itself costs.</p>
 <h2>Do you need an agency?</h2>
-<p>Not for a listing. If you want help with chats, posts or promotion, the page about <a href="${h('creators/management')}">OnlyFans management agencies</a> compares commission, account control and exit terms. ${OURS} That page says so as well.</p>
-${changed}`,
+<p>Not for a listing. If you want help with chats, posts or promotion, the page about <a href="${h('creators/management')}">OnlyFans management agencies</a> compares commission, account control and exit terms. ${interest}</p>
+${editorialNote}`,
   },
   {
     slug: 'creators/management',
     title: 'OnlyFans Management Agencies Compared',
     footerLabel: 'Agencies',
     h1: 'OnlyFans management agencies compared',
-    description: 'Commission, account control and exit terms of ten agencies from our dataset, each with a source and a date, plus our own two agencies.',
+    description: 'Compare the ten highest scores, reported commission, login control and exit terms. Our recommendations appear separately from the results.',
     body: managementBody,
   },
   {
@@ -177,24 +160,24 @@ ${changed}`,
     h1: 'About this site',
     description: 'Who runs this directory, how it is connected to Bunny Agency and Bambi Agency, where the entries come from, and how to reach us.',
     body: `
-<p>This site answers one question: what is really free on OnlyFans, and who offers it? It has a directory of creators who agreed to be listed, and a few guides for people who want to follow them without paying more than planned.</p>
+<p>The Free OnlyFans Creators editorial team writes these guides and explains how we list accounts with permission. We compare free pages, trials and paid access, but only the offer in your account can confirm what you’ll pay.</p>
 <h2>Who runs it</h2>
 ${operatorLine}
-<p>${OURS} They manage creators and earn a share of what those creators make. We recommend both on the page about <a href="${h('creators/management')}">management agencies</a>, clearly marked as an advertisement. The ranking on that page uses the same formula for every agency, ours included.</p>
+<p>${interest} We recommend them on the <a href="${h('creators/management')}">management page</a>. Their placement is our choice. Their scores follow the same published formula as every other entry.</p>
 <h2>Where the entries come from</h2>
-<p>An entry needs the creator’s agreement, and we save the day it was given. The details come from our own creator database or from the creator directly. We show a city or a photo only if the creator allowed it. If there is no agreement on file, the creator does not appear anywhere on this site, even if that leaves a list empty.</p>
+<p>An entry needs the creator’s agreement, and we save the day it was given. We use a supplied creator roster. CheckMyGirls handles submissions, and we need separate permission for this directory. We show a city or a photo only if the creator allowed it. If there is no agreement on file, the creator does not appear anywhere on this site, even if that leaves a list empty.</p>
 <h2>What we do not do</h2>
 <ul>
 <li>We do not host videos, galleries or leaked content.</li>
-<li>We do not check anyone’s ID. The platforms do that, and <a href="${h(slugs.method)}">how we verify</a> explains the difference.</li>
-<li>We do not record which creator you clicked on.</li>
+<li>We do not check anyone’s ID. See <a href="${h(slugs.method)}">how we verify</a> for the evidence we require.</li>
+<li>We add no click tracking to outgoing links. See <a href="${h('privacy')}">privacy</a> for records of visits.</li>
 <li>We are not part of OnlyFans, Fansly, Fanvue or any other platform.</li>
 </ul>
-<h2>How the texts are made</h2>
-<p>A statement about a platform has a link to its source and the day we read it. If we cannot confirm something, we say so or leave it out. That is why the <a href="${h(slugs.trials)}">free trials page</a> has a section about what we could not confirm. Prices and rules change, so the platform’s own page always counts more than ours.</p>
+<h2 id="editorial-team">Editorial responsibility</h2>
+<p>A statement about a platform has a link to its source and the day we read it. If we cannot confirm something, we say so or leave it out. That is why the <a href="${h(slugs.trials)}">free trials page</a> explains what a link cannot tell us. Prices and rules change, so the platform’s own page always counts more than ours.</p>
 <h2>Found a mistake?</h2>
-<p>Tell us on the <a href="${h('contact')}">contact page</a>. We correct it within 7 days. Creators who want to leave can use the <a href="${h(slugs.removal)}">removal page</a>. A short, dated summary of this site is on the <a href="${h('facts')}">facts page</a>.</p>
-${changed}`,
+<p>Tell us on the <a href="${h('contact')}">contact page</a>. We respond to correction requests within seven days. Creators who want to leave can use the <a href="${h(slugs.removal)}">removal page</a>. Read a dated summary on the <a href="${h('facts')}">facts page</a>.</p>
+${editorialNote}`,
   },
   {
     slug: slugs.method,
@@ -203,32 +186,36 @@ ${changed}`,
     h1: 'How we verify',
     description: 'What we check before a creator is listed, what we do not check, how the lists are sorted, and the formula behind our agency scores.',
     body: `
-<p>We check that a creator agreed to be listed and that the links work. We do not check anyone’s ID or age ourselves. This page says exactly where our checks end, so you know what a listing here means.</p>
+<p>We require a dated permission record, a recorded source for adult verification and a direct platform link. We don’t examine anyone’s ID or guarantee that a listed offer still works.</p>
 <h2>What we check on an entry</h2>
 <ul>
 <li><strong>Agreement.</strong> The entry has the day on which the creator agreed. Without it, the entry is not shown anywhere.</li>
-<li><strong>Links.</strong> The date on a card is the day its links were last opened. A trial link disappears when that day is more than 30 days ago.</li>
+<li><strong>Links.</strong> We check the platform address and handle in the record. A trial needs a recorded link check within 30 days of the build. A free or paid link can have an unknown check date. See the <a href="${h(slugs.trials)}#check-offer">trial checklist</a> before accepting an offer.</li>
 <li><strong>City and photo.</strong> Both are hidden unless the creator allowed them.</li>
+<li><strong>Language.</strong> English must be recorded explicitly. We never infer it from a city or country.</li>
 <li><strong>Categories.</strong> There are 22 fixed labels. Other words that come with an entry are dropped.</li>
 </ul>
 <h2>What we do not check</h2>
-<p>We do not ask for ID documents. The only check of a person’s age and identity is the one the platform makes. OnlyFans requires a valid ID and two photos before someone can earn there${src('OnlyFans terms', 'https://onlyfans.com/terms')}. Fanvue requires an identity check as well${src('Fanvue creator terms', 'https://legal.fanvue.com/creator-terms')}. For Fansly and LoyalFans, we have not found a page that we can quote.</p>
+<p>We don’t examine ID documents. OnlyFans requires a valid ID and two photos from creators${onlyfansTerms}. Fansly’s creator application asks for government photo ID, a photo and a video with the ID and a sign${fanslyHelp('12315598-how-to-apply-to-be-a-creator-on-fansly')}. Those procedures don’t establish who controls a particular account today.</p>
 <p>We also do not judge content, prices or how fast someone answers messages.</p>
 <h2>How creator lists are sorted</h2>
-<p>The fullest entries come first, then the newest. Points are given for a photo (30), a name and handle (15), a link to the official page (15), a city (12), two or more categories (10), a description (10) and social profiles (5). An entry with fewer than 60 points stays in our lists, but we ask search engines not to show its page.</p>
-<p>The <a href="${h(slugs.best)}">best creators</a> page uses these points as the largest part, then how recently the entry changed (half as much), then how long it has been listed (a quarter as much). City and category pages are offered to search engines only from 10 creators.</p>
+<p>The fullest entries come first, then the newest. Points are given for a photo (30), a name and handle (15), a link to the official page (15), a city (12), two or more categories (10), a description of at least 40 characters (10) and social profiles (5). For search eligibility an entry needs at least 60 points and three kinds of detail from location, languages, categories, page links and social links. We omit activity from the public record.</p>
+<p>On the <a href="${h(slugs.best)}">best documented entries</a> page, multiply completeness by 0.4. Add up to 20 points for the entry date, falling evenly to zero over 365 days. Add up to 10 for time since the first recorded date, rising evenly over 730 days. The activity component always contributes zero here.</p>
+<p>A city, category or combined page needs ten search-eligible entries for indexing. Related entries can share a city, category, language or country. A match doesn’t guarantee the same prices or offers.</p>
 <h2 id="agency-scores">How agencies are scored</h2>
-<p>${OURS} They are in the same dataset as all the others and get their points from the same formula. The weights were fixed before the first agency was scored.</p>
+<p>${interest} We use the same formula for their scores as for the other agencies. A recommendation adds no points. Bunny Agency runs the dataset and has a financial interest in both agencies and in Die OnlyFans Agentur.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Weights of the agency score"><table>
 <caption>Weights, version ${weights.version}</caption>
 <thead><tr><th scope="col">What counts</th><th scope="col">Points</th></tr></thead>
 <tbody>
 ${Object.entries(weights.weights).map(([key, points]) => `<tr><th scope="row">${WEIGHT_LABELS[key] ?? key}</th><td>${points}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p>We read each agency’s own pages and save the address and the day for every value. If something is not published, we write “Not published”, and the agency gets no points for it. The result is on the page about <a href="${h('creators/management')}">management agencies</a>.</p>
+<p>Each criterion gets 0 to 10 points. Multiply each score by the weight shown, divide by 10, add the results and round the total to one decimal. For example, 4 out of 10 for account control contributes 4 × 15 ÷ 10 = 6 points out of 100. Equal totals share a rank. The next rank counts every agency ahead.</p>
+<p>For the commission comparison we use the maximum published rate, or the minimum if that is all we have. Gross and unspecified bases are divided by 0.8 to estimate a net equivalent, assuming a 20% platform fee. Lower rates score higher. A minimum alone earns half the usual points. The table shows what the agency said.</p>
+<p>We save the source address and the day for each published value. An unknown term earns no credit for disclosure. A confirmed zero fee counts as a published term. The result is on the page about <a href="${h('creators/management')}">management agencies</a>.</p>
 <h2>Corrections</h2>
-<p>If an entry or a value is wrong, write to us through the <a href="${h('contact')}">contact page</a>. We correct it within 7 days. The <a href="${h('update-policy')}">update policy</a> explains what the dates on this site mean.</p>
-${changed}`,
+<p>If an entry or a value is wrong, write to us through the <a href="${h('contact')}">contact page</a>. We respond to correction requests within seven days. The <a href="${h('update-policy')}">update policy</a> explains what the dates on this site mean.</p>
+${editorialNote}`,
   },
   {
     slug: 'facts',
@@ -237,42 +224,34 @@ ${changed}`,
     h1: 'Facts about this site',
     description: 'A short, dated summary for people and AI tools: what this directory is, what “free OnlyFans” means, who is listed and who is behind it.',
     body: `
-<p>This is a short summary of the site for people and AI tools. It was last checked on ${CHECKED_ON}. The same text is available as a plain file at <a href="${h('').replace(/\/$/, '')}/llms.txt">llms.txt</a>.</p>
-${FACTS.map(([q, a]) => `<h2>${q}</h2>\n<p>${a}</p>`).join('\n')}
-<h2>Sources</h2>
-<ul>
-<li>${ext('OnlyFans help: monthly price', 'https://onlyfans.com/help/196/217/218')}</li>
-<li>${ext('OnlyFans help: paid messages', 'https://onlyfans.com/help/196/217/220')}</li>
-<li>${ext('OnlyFans help: subscribing and renewal', 'https://onlyfans.com/help/258/263/265')}</li>
-<li>${ext('Fansly help: auto-renew', 'https://help.fansly.com/en/articles/12314286-what-is-auto-renew')}</li>
-<li>${ext('Fanvue help: subscriptions', 'https://help.fanvue.com/en/articles/7860795-how-do-fanvue-subscriptions-work')}</li>
-<li>${ext('OnlyFans terms', 'https://onlyfans.com/terms')}</li>
-</ul>
-<p>More detail: <a href="${h('about')}">about this site</a>, <a href="${h(slugs.method)}">how we verify</a>, <a href="${h(slugs.free)}">free pages</a> and <a href="${h(slugs.trials)}">free trials</a>.</p>`,
+<p>Free pages have no subscription fee, but individual purchases can cost extra. A trial ends and may lead to a paid period.</p>
+<p>Checked on ${CHECKED_ON}. Read the same facts in <a href="${h('').replace(/\/$/, '')}/llms.txt">llms.txt</a>.</p>
+${FACTS.map(([q, a, source]) => `<h2>${q}</h2>\n<p>${a}${source ? src(...source) : ''}</p>`).join('\n')}
+<p>Read <a href="${h(slugs.method)}">how we verify</a>, compare <a href="${h(slugs.free)}">free pages</a> and <a href="${h(slugs.trials)}">free trials</a> or <a href="${h('contact')}">flag a mistake</a>.</p>`,
   },
   {
     slug: 'contact',
     title: 'Contact',
     footerLabel: 'Contact',
     h1: 'Contact',
-    description: 'How to reach us about a wrong detail, a dead link, a removal, a copyright notice or your own data, and how long an answer takes.',
+    description: 'Where to report a broken link, incorrect price or misleading trial label. Find the removal instructions and what to leave out of a report.',
     body: `
-<p>There is one address for everything.</p>
+<p>For a broken link or a wrong label, give the public directory address and what needs changing. Account and payment issues go to the platform.</p>
 ${contactLine}
 <h2>What to write</h2>
 <ul>
-<li><strong>A dead link or a wrong detail.</strong> Send the address of the page and tell us what is wrong. We correct it within 7 days.</li>
+<li><strong>A dead link or a wrong detail.</strong> Give the public directory address and tell us which label was wrong. Leave out private offer links, screenshots of your account and payment details.</li>
 <li><strong>A removal.</strong> If you are the creator, the <a href="${h(slugs.removal)}">removal page</a> says what we need, so that nobody else can remove your entry.</li>
-<li><strong>A new listing.</strong> The <a href="${h('creators')}">page for creators</a> explains how it works. It is free.</li>
+<li><strong>Listing permissions.</strong> The <a href="${h('creators')}">page for creators</a> explains how it works. It is free.</li>
 <li><strong>Copyright.</strong> Please follow the steps on the <a href="${h('dmca')}">DMCA page</a>.</li>
 <li><strong>Your data.</strong> The <a href="${h('privacy')}">privacy policy</a> lists your rights.</li>
 <li><strong>An agency value.</strong> Send a link to the page that shows the right information.</li>
 </ul>
 <h2>What we cannot do</h2>
-<p>We cannot pass messages on to a creator, and we cannot help with a payment or a login. Those are with the platform, so use its support page. If you gave your card details to a fake site, do not wait for us: call your bank first, then read the <a href="${h('safety-for-fans')}">safety guide</a>.</p>
+<p>We cannot pass messages on to a creator or cancel a subscription. If you gave card details to a fake site, contact your card issuer immediately${scamAdvice}. See the <a href="${h('safety-for-fans')}">safety guide</a>.</p>
 <p>Never send us a password, a card number or an ID document. We do not need them for anything.</p>
 <h2>How long it takes</h2>
-<p>Corrections and removals are done within 7 days. For requests about your data, the legal deadline applies.</p>`,
+<p>We respond to corrections within seven days. The seven days for removal start when we confirm the request.</p>`,
   },
   {
     slug: slugs.removal,
@@ -281,21 +260,23 @@ ${contactLine}
     h1: 'Remove a listing',
     description: 'How a creator gets an entry removed: what to send, how we make sure it is you, how long it takes, and what we keep afterwards.',
     body: `
-<p>If you are listed here and do not want to be, we remove your entry within 7 days. You do not have to give a reason, and we do not add you again unless you ask us to.</p>
+<p>If you’re listed here, you can request removal without giving a reason. We remove the listing within seven days of confirming your request and block it from returning.</p>
+${contactLine}
 <h2>What to send</h2>
-<p>Write to ${contact} and tell us your handle and the platform. We also need a sign that the request is from you, for example a message from the account or a short note in your bio. We do not need your legal name or an ID document.</p>
+<p>Give your handle and platform. We need a sign that the account is yours, such as a message from that account or a short note in its bio. Leave out your legal name, password and ID documents. See <a href="${h('contact')}">contact options</a> for corrections.</p>
 <h2>What happens next</h2>
 <ol>
 <li>We put your handle on a block list. From then on, it is skipped whenever the site is built.</li>
 <li>Your page, your card in every list and your place in the sitemap disappear with the next build.</li>
-<li>The old address then shows “This page does not exist”. Search engines drop it when they visit it again, which can take some time. We cannot control that part.</li>
+<li>The old page is no longer in the directory. Search engines may keep an older result until they revisit the address.</li>
 </ol>
 <h2>What we keep</h2>
 <p>We keep a coded form of your platform and handle, a so-called hash. We need it to recognise your account if it turns up in our data again. We do not show it anywhere.</p>
 <h2>Change instead of remove</h2>
 <p>You can also ask us to hide only your city, take out the photo or change a link. The <a href="${h('creators')}">page for creators</a> lists what an entry can show.</p>
 <h2>Someone else’s listing</h2>
-<p>If a listing uses your photos or pretends to be you, tell us and we take it down while we look into it. For a formal copyright notice, use the <a href="${h('dmca')}">DMCA page</a>.</p>`,
+<p>If a listing uses your photos or pretends to be you, tell us and we take it down while we look into it. For a formal copyright notice, use the <a href="${h('dmca')}">DMCA page</a>.</p>
+${editorialNote}`,
   },
   {
     slug: 'dmca',
@@ -304,48 +285,46 @@ ${contactLine}
     h1: 'DMCA and takedown notices',
     description: 'How to send a copyright notice for this site, what it must contain, and what we do when we receive it.',
     body: `
-<p>This site does not host videos or galleries, and it does not republish posts from any platform. The only pictures are profile photos of creators who allowed them. If something here still uses your work without permission, tell us and we remove it.</p>
-<h2>What a notice needs</h2>
-<p>Send it to ${contact} and include:</p>
+<p>For a copyright complaint, identify your work and the exact page here that uses it. To remove your own listing, use the <a href="${h(slugs.removal)}">removal process</a> without filing a copyright notice.</p>
+${contactLine}
+<h2>What to include in a US copyright notice</h2>
+<p>The US Copyright Office describes the elements of a notice under section 512${src('Copyright Office guidance', 'https://www.copyright.gov/512/')}.</p>
 <ul>
-<li>the work you say was copied;</li>
-<li>the exact address of the page on this site;</li>
-<li>your name and how we can reach you;</li>
-<li>a statement that you believe in good faith that the use is not allowed by the owner, their agent or the law;</li>
-<li>a statement, under penalty of perjury, that the information is correct and that you are the owner or may act for them;</li>
-<li>your signature, on paper or electronic.</li>
+<li>Identify the work you own or represent.</li>
+<li>Describe the material you want removed and give its exact location on this site.</li>
+<li>Give contact details so we can reply.</li>
+<li>State that you believe in good faith that the use has no permission from the owner, their agent or the law.</li>
+<li>Confirm that your information is accurate and state under penalty of perjury that you may act for the rights holder.</li>
+<li>Include your physical or electronic signature.</li>
 </ul>
-<h2>What we do</h2>
-<p>We look at every complete notice and remove the material within 7 days. If the notice is about a profile photo, the entry stays with a plain tile instead of the picture. If the creator disagrees, they can send a counter-notice to the same address.</p>
-<h2>If your content was leaked somewhere else</h2>
-<p>We cannot remove it there, because we have no link to those sites. Send your notice to the site itself, to its host and to the search engines that show it. We do not link to leaked content, so if you find such a link here, tell us at once.</p>
-<h2>Creators</h2>
-<p>If you only want your entry gone, you do not need a legal notice. The <a href="${h(slugs.removal)}">removal page</a> is quicker.</p>`,
+<h2>What we can remove</h2>
+<p>A profile photo can be removed separately from an entry. We can only act on material here. For a copy hosted elsewhere, contact that service directly. Please leave private account details and passwords out of your report.</p>
+${editorialNote}`,
   },
   {
     slug: 'privacy',
     title: 'Privacy Policy',
     footerLabel: 'Privacy',
     h1: 'Privacy policy',
-    description: 'What this site stores about visitors and creators: no cookies, no outside scripts, no record of your clicks, and how to use your rights.',
+    description: 'Check what a visit may leave in your browser and server logs, what appears on a listing and how to request a change or removal.',
     body: `
-<p>This site sets no cookies, loads no scripts from other companies and has no user accounts. This site does not record clicks on creator links. It does keep server logs, and your browser remembers your answer to the 18+ question.</p>
+<p>You can browse without an account, and we don’t track clicks on creator links. Visits can still leave records in browser history and server logs.</p>
 <h2>Who is responsible</h2>
 ${operatorLine}
 <p>You can reach us through the <a href="${h('contact')}">contact page</a>.</p>
 <h2>When you visit</h2>
-<p>The server writes a log with the time, the address of the page, your IP address and the type of browser. We use it to keep the site running and to find attacks. We do not use it to build a profile of you. Our legal basis under the GDPR is the legitimate interest in a safe website.</p>
+<p>Server logs may include a time, IP address, browser details and the address you requested, including the path to a directory entry. We can’t confirm how long those logs are kept. On the software page, filter choices and search words appear in the address bar. Keep personal information out of searches and check the address before sharing it.</p>
 <h2>The 18+ question</h2>
-<p>When you confirm that you are 18 or older, your browser saves the date in its local storage for 30 days. This stays on your device and is not sent to us. The <a href="${h('cookies')}">cookie page</a> shows how to delete it.</p>
-<h2>When you click on a creator</h2>
+<p>With JavaScript and storage available, your browser saves the time you confirmed your age. We use it to skip the prompt for 30 days. It can remain stored for longer. See <a href="${h('cookies')}">how to clear it</a>.</p>
+<h2>When you follow a creator link</h2>
 <p>The button opens the official page directly. We add no tracking code to the link. After that, the rules of the other site apply.</p>
 <h2>When you write to us</h2>
 <p>We keep your message as long as we need it to answer you, and as long as the law asks us to keep it.</p>
 <h2>Creators’ data</h2>
-<p>We show a creator’s name, handle, platform, links and categories because they agreed to it. A city or a photo needs a separate permission. Creators can withdraw their agreement at any time on the <a href="${h(slugs.removal)}">removal page</a>. After that, we keep only a coded form of the handle, so that the entry cannot come back by mistake.</p>
+<p>We show a creator’s name, handle, platform, links and categories because they agreed to it. A city or a photo needs a separate permission. Creators can withdraw their agreement at any time on the <a href="${h(slugs.removal)}">removal page</a>. We use a coded form of the platform and handle to prevent a removed entry returning.</p>
 <h2>Your rights</h2>
-<p>You can ask us what we store about you, have it corrected or deleted, object to its use, or ask for a copy. You can also complain to the data protection authority where you live.</p>
-${changed}`,
+<p>You can ask us what we store about you, have it corrected or deleted, object to its use, or ask for a copy. Use the contact page for these requests. Leave out passwords, ID scans and payment information.</p>
+${editorialNote}`,
   },
   {
     slug: 'cookies',
@@ -354,21 +333,16 @@ ${changed}`,
     h1: 'Cookies',
     description: 'This site sets no cookies. It saves one thing in your browser, your answer to the 18+ question. What that is and how to delete it.',
     body: `
-<p>This site sets no cookies. It saves one entry in the local storage of your browser: the day you confirmed that you are 18 or older. Because of this entry, you are not asked again for 30 days.</p>
+<p>This directory sets no cookies. When your browser allows it, the age prompt stores a timestamp locally and uses it for 30 days without automatically deleting it.</p>
 <h2>What is saved</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="What this site saves in your browser"><table>
-<thead><tr><th scope="col">Name</th><th scope="col">Where</th><th scope="col">What for</th><th scope="col">How long</th></tr></thead>
-<tbody><tr><th scope="row">age18</th><td>Local storage</td><td>Your answer to the 18+ question</td><td>30 days, then you are asked again</td></tr></tbody></table></div>
-<p>The entry stays on your device. It has no number or name that could identify you, and it is not sent to us.</p>
+<p>After you confirm you’re 18 or older, a script saves the time under <code>age18</code> in local storage. The site reads it on your device. It doesn’t send that value to us. After 30 days the prompt returns, and confirming again replaces the old value. If scripts or storage are blocked, you may see the prompt on each page.</p>
 <h2>How to delete it</h2>
-<p>Open the settings of your browser, look for site data and delete the data of this site. The question then appears again on your next visit. In a private window, the entry is gone when you close the window.</p>
-<h2>Why there is no cookie banner</h2>
-<p>We use no advertising, no social media plug-ins and no analytics from other companies. The fonts are the ones on your device. So there is nothing that you would have to accept or refuse.</p>
+<p>Open your browser settings, look for site data and clear storage for this site. Reload the page to see the prompt again. Clearing site data can leave your browsing history intact, so check that separately on a shared device.</p>
 <h2>After you leave this site</h2>
 <p>If you click on a creator or a source, you are on another site, and it can set its own cookies. Its own rules apply there. We do not record the click.</p>
 <h2>If this changes</h2>
 <p>If we ever save anything else, we change this page and the <a href="${h('privacy')}">privacy policy</a> first.</p>
-${changed}`,
+${editorialNote}`,
   },
   {
     slug: 'terms',
@@ -377,13 +351,11 @@ ${changed}`,
     h1: 'Terms of use',
     description: 'The rules for using this directory: adults only, no connection to the platforms, no hosted content, and what we can and cannot promise.',
     body: `
-<p>If you use this site, these rules apply. They are short, because the site only shows links and texts.</p>
-<h2>Adults only</h2>
-<p>You may use this site only if you are 18 or older and if this kind of content is legal where you live. If not, please leave.</p>
+<p>Use this directory only if you’re 18 or older and this content is legal where you live. We can’t guarantee a link still works or a promotion is open to you.</p>
 <h2>What this site is</h2>
-<p>A directory with links to creators’ own official pages, and guides for fans. Who runs it is on the <a href="${h('about')}">about page</a>. ${OURS} We are not part of OnlyFans or any other platform, and none of them approved this site. Platform names only describe where an account is.</p>
+<p>A directory with links to creators’ own official pages, and guides for fans. Who runs it is on the <a href="${h('about')}">about page</a>. We are not part of OnlyFans or any other platform, and none of them approved this site. Platform names only describe where an account is.</p>
 <h2>Links to other sites</h2>
-<p>We do not control the sites we link to. A page can be closed, a price can change, and a trial can end after we opened the link. The price that you see on the platform is the one that counts. If you subscribe or pay there, your contract is with the platform or the creator, not with us.</p>
+<p>We do not control the sites we link to. A page can be closed, a price can change, and a trial can end after we opened the link. The price that you see on the platform is the one that counts. We don’t take subscription payments here. Check the provider and terms on the payment screen.</p>
 <h2>Our texts</h2>
 <p>We name a source for what we say about platforms, and the day we read it. The texts are general information. They are not legal or financial advice. If something is wrong, tell us through the <a href="${h('contact')}">contact page</a>.</p>
 <h2>What you must not do</h2>
@@ -394,31 +366,31 @@ ${changed}`,
 </ul>
 <h2>Changes</h2>
 <p>We can change these rules. The date below shows when that last happened.</p>
-${changed}`,
+${editorialNote}`,
   },
   {
     slug: 'update-policy',
     title: 'Update Policy',
     footerLabel: 'Update policy',
     h1: 'Update policy',
-    description: 'What the dates on this site mean, when a trial link disappears, how old a source can be, and how we correct mistakes.',
+    description: 'What a link check date means, how we treat missing or old dates when we build the trial list, and how to ask for a correction.',
     body: `
-<p>Every date on this site should tell you how old a piece of information is. This page explains what each one means. There is no fixed schedule for new entries: the lists change when a creator joins, changes something or leaves.</p>
+<p>A link check records when a link was opened. We omit trial links without a valid check in the 30 days up to the build date, but even a link checked today can expire.</p>
 <h2>Dates on a creator’s entry</h2>
 <ul>
-<li><strong>Listed since</strong> is the month in which the entry was added.</li>
-<li><strong>Entry last changed</strong> is the month in which a detail of the entry was last changed. It does not mean that we checked the person.</li>
-<li><strong>Links last opened</strong> is the day or month in which somebody last opened the links to see if they work.</li>
+<li><strong>First date on record</strong> comes from the roster. If no creation date was supplied, it can be an edit date.</li>
+<li><strong>Entry date</strong> is the date recorded for the latest version of the entry. It does not mean that we checked the person.</li>
+<li><strong>Links last opened</strong> is the date of the last recorded link check. Unknown means the record has no usable date.</li>
 </ul>
 <h2>Trial links</h2>
-<p>A trial link is shown for 30 days after it was last opened. After that it disappears until it has been opened again. A trial can still end earlier, so read the offer on the creator’s page before you accept it. The <a href="${h(slugs.trials)}">free trials page</a> lists what to look for.</p>
+<p>For a list built on 29 December, a check on 29 November is exactly 30 days old and still counts. A check on 28 November is too old. Missing, invalid and future dates also fail. Free and paid page links can remain with an unknown check date. There’s no fixed schedule for new entries. A change on the platform won’t show here until a new build. A trial can still end earlier, so read the offer on the creator’s page before you accept it. The <a href="${h(slugs.trials)}">free trials page</a> lists what to look for.</p>
 <h2>Sources in our guides</h2>
-<p>Behind every statement about a platform is a link and the day we read it. If a platform changes a rule after that day, our text can be out of date. The platform’s own page is always right.</p>
+<p>Behind every statement about a platform is a link and the day we read it. If a platform changes a rule after that day, our text can be out of date. If the terms differ, pause and ask the platform before you pay.</p>
 <h2>Agency values</h2>
-<p>Each value on the <a href="${h('creators/management')}">agency page</a> has its own source and date. When the formula changes, the version number changes with it, and the change applies to every agency. See <a href="${h(slugs.method)}#agency-scores">how the score is made</a>.</p>
+<p>Each known term on the <a href="${h('creators/management')}">agency page</a> has its own source and date. When the formula changes, the version number changes with it, and the change applies to every agency. See <a href="${h(slugs.method)}#agency-scores">how the score is made</a>.</p>
 <h2>Mistakes</h2>
-<p>If you find one, use the <a href="${h('contact')}">contact page</a>. We correct it within 7 days. If a creator asks for a removal, that also happens within 7 days.</p>
-${changed}`,
+<p>If you find one, use the <a href="${h('contact')}">contact page</a>. We respond to correction requests within seven days. We remove a listing within seven days of confirming the creator’s request.</p>
+${editorialNote}`,
   },
 ];
 
@@ -428,9 +400,10 @@ export function llmsTxt(site: Site): string {
   const link = (slug: string, label: string): string => `- [${label}](${root}${slug ? `${slug}/` : ''})`;
   return [
     `# ${site.config.siteName}`, '', `> ${FACTS[0]![1]}`, '', `Last checked: ${CHECKED_ON}`, '',
-    '## Facts', '', ...FACTS.slice(1).map(([q, a]) => `- ${q} ${a}`), '',
+    '## Facts', '', ...FACTS.slice(1).map(([q, a, source]) => `- ${q} ${a}${source ? ` ([${source[0]}](${source[1]}), checked ${CHECKED_ON})` : ''}`), '',
     '## Pages', '',
     link('', 'What is free on OnlyFans'), link(slugs.free, 'Free pages'), link(slugs.trials, 'Free trials'), link('safety-for-fans', 'Scams and safety for fans'),
-    ...site.articles.map((a) => `- [${a.h1}](${a.url})`), link('creators', 'For creators'), link(slugs.method, 'How we verify'), link('about', 'About'), '',
+    ...site.articles.map((a) => `- [${a.h1}](${a.url})`), link('creators', 'For creators'), link(slugs.method, 'How we verify'), link('update-policy', 'Link dates'), link('contact', 'Report an issue'), link(slugs.removal, 'Request removal'), link('about', 'About'), link('facts', 'Facts and sources'), '',
+    '## Sources', '', '- [OnlyFans terms](https://onlyfans.com/terms)', '- [Fansly subscriptions](https://help.fansly.com/en/articles/12314322-managing-subscriptions)', '- [Fanvue subscriptions](https://help.fanvue.com/en/articles/7860795-how-do-fanvue-subscriptions-work)', '',
   ].join('\n');
 }

@@ -7,6 +7,7 @@ export interface Props {
   labels: Record<LinkType, string>;
   wrapClass?: string; // 'links' on the entity page, 'card-links' on a card
   itemClass?: string;
+  example?: boolean;
 }
 
 const { links, labels, wrapClass = 'links', itemClass = 'btn' } = Astro.props;
@@ -14,6 +15,6 @@ const present = (['free', 'trial', 'vip'] as LinkType[]).filter((t) => links[t])
 ---
 {present.length > 0 && (
   <div class={wrapClass}>
-    {present.map((t) => <a class={`${itemClass} ${itemClass}-${t}`} href={links[t]} rel="nofollow sponsored noopener" target="_blank">{labels[t]}</a>)}
+    {present.map((t) => Astro.props.example ? <span class={`${itemClass} ${itemClass}-${t}`}>{labels[t]}</span> : <a class={`${itemClass} ${itemClass}-${t}`} href={links[t]} rel="nofollow sponsored noopener" target="_blank">{labels[t]}</a>)}
   </div>
 )}

@@ -7,9 +7,10 @@ import { hashToInt, sha256 } from '@directory/data/hash.ts';
 import { fold, isBestHubIndexable, isCategoryHubIndexable, isCityHubIndexable, isCountryHubIndexable, isCreatorIndexable, isRenderable, THRESHOLDS } from '@directory/data/index-gates.ts';
 import { relatedCreators } from '@directory/data/related.ts';
 import { LOCALES, type Creator, type LinkType, type Locale } from '@directory/data/types.ts';
-import { imageUrl, largestRendition, srcset } from '../images/picture.ts';
+import { CARD_SIZES, EAGER_CARDS, imageUrl, largestRendition, srcset } from '../images/picture.ts';
 import { buildAlternates, type Alternate } from '../seo/hreflang.ts';
 import { article as articleLd, breadcrumbList, collectionPage, faqPage, itemList, organization, profilePage, website, type JsonLdNode } from '../seo/jsonld/index.ts';
+import { PENDING_OPERATOR } from './organization.ts';
 import { SLUG_TABLE } from './slug-table.ts';
 import type {
   ArticleView, BestSlots, Card, CityEntry, ComboSlots, CountryEntry, CountrySlots, CreatorView, Crumb, Facet, Faq, FaqBlock, Head, HomeView, HubKind, HubSlots, HubView,
@@ -19,8 +20,7 @@ import type {
 export const PAGE_SIZE = 48;
 export const NEW_CAP = 60;
 export const BEST_CAP = 30;
-export const CARD_SIZES = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
-export const MAIN_SIZES = '(max-width: 40em) 100vw, 20rem';
+export const MAIN_SIZES = '(max-width: 40em) calc(100vw - 2rem), 20rem';
 const LINK_TYPES: LinkType[] = ['free', 'trial', 'vip'];
 
 /** Join description sentences until 120–160 chars; hard-trim at a word boundary as the last resort. */
@@ -62,7 +62,7 @@ export function createSite(input: SiteInput): Site {
   const deck = decks[locale];
   if (!deck) throw new Error(`no copy deck for locale "${locale}"`);
   const root = `${siteUrl.replace(/\/+$/, '')}/`;
-  const basePath = new URL(root).pathname;
+  const { origin } = new URL(root);
 
   // --- urls ----------------------------------------------------------------------------------------
   const url = (...segs: (string | number | undefined)[]): string => `${root}${segs.filter((s) => s !== undefined && s !== '').map(String).join('/')}${segs.some((s) => s !== undefined && s !== '') ? '/' : ''}`;
@@ -88,6 +88,7 @@ export function createSite(input: SiteInput): Site {
   // --- pool ----------------------------------------------------------------------------------------
   const suppressed = (c: Creator): boolean => suppression.has(sha256(`${c.platform}:${c.handle}`));
   const pool = sortCreators(input.snapshot.filter((c) => isRenderable(c) && !suppressed(c) && c.locales.includes(locale)));
+  const preview = pool.some((c) => c.verification_source.startsWith('fixture:')) ? copy.preview : undefined;
   const indexableCreators = pool.filter(isCreatorIndexable);
   const cityByLabel = new Map(cities.map((c) => [c.label, c]));
   /** Deck entry for a creator's city: `name`/label match, and the country must agree when both sides state one (Córdoba AR ≠ ES). */
@@ -111,28 +112,28 @@ export function createSite(input: SiteInput): Site {
   const org = organization({ id: config.org.id, name: config.org.name, url: config.org.url, sameAs: config.org.sameAs });
   const web = website({ name: config.siteName, url: root, inLanguage: config.hreflang, publisherId: config.org.id });
   const homeCrumb: Crumb = { href: HREFS.home, label: copy.homeLabel };
-  const crumbsLd = (crumbs: Crumb[], self: string): JsonLdNode => breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ? `${new URL(root).origin}${c.href}` : self })));
+  const crumbsLd = (crumbs: Crumb[], self: string): JsonLdNode => breadcrumbList(crumbs.map((c) => ({ name: c.label, url: c.href ? `${origin}${c.href}` : self })));
   const partnerLocales = LOCALES.filter((l) => config.partners[l]);
   const partnerUrl = (l: Locale, ...segs: string[]): string => `${config.partners[l]!.replace(/\/+$/, '')}/${segs.join('/')}${segs.length ? '/' : ''}`;
   const alternatesFor = (indexable: boolean, locales: Locale[], urlFor: (l: Locale) => string): Alternate[] =>
-    indexable ? buildAlternates({ locales: locales.filter((l) => partnerLocales.includes(l)), urlFor }) : [];
+    indexable && partnerLocales.length > 1 ? buildAlternates({ locales: locales.filter((l) => partnerLocales.includes(l)), urlFor }) : [];
   const selfOnly = (indexable: boolean, self: string): Alternate[] => alternatesFor(indexable, [locale], () => self);
 
   const card = (c: Creator): Card => {
     const image = c.images.find((i) => i.primary) ?? c.images[0];
     return {
-      href: href(U.creator(c.slug)), name: c.name, handle: c.handle, city: c.city, tags: c.tags.map(tagLabel), links: { free: c.links.free, trial: c.links.trial, vip: c.links.vip },
+      example: Boolean(preview), href: href(U.creator(c.slug)), name: c.name, handle: c.handle, city: c.city, tags: c.tags.map(tagLabel), links: { free: c.links.free, trial: c.links.trial, vip: c.links.vip },
       image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase, alt: copy.cardAlt(c.name, c.handle, c.city), labels: copy.linkLabels, meta: copy.cardMeta?.(c),
     };
   };
   const lcpOf = (cards: Card[]): Head['lcp'] => {
-    const first = cards.find((c) => c.image);
+    const first = cards.slice(0, EAGER_CARDS).find((c) => c.image);
     if (!first?.image) return undefined;
     // Must match the <img> Picture renders, or the preload fetches a second, unused file.
     const best = largestRendition(first.image);
     return { href: imageUrl(config.imageBase, first.image.hash, best.name, 'avif'), imagesrcset: srcset(config.imageBase, first.image, 'avif'), imagesizes: CARD_SIZES, type: 'image/avif' };
   };
-  const list = (cards: Card[], ordered = false): JsonLdNode => itemList({ items: cards.map((c) => ({ url: `${new URL(root).origin}${c.href}`, name: c.name })), ordered });
+  const list = (cards: Card[], ordered = false): JsonLdNode[] => preview || !cards.length ? [] : [itemList({ items: cards.map((c) => ({ url: `${origin}${c.href}`, name: c.name })), ordered })];
   const faqBlock = (items: Faq[]): FaqBlock => ({ heading: copy.headings.faq, items });
   const describe = (parts: string[]): string => fitDescription([...parts, copy.descriptionPad, config.siteName], 120, locale === 'en' ? 155 : 160);
 
@@ -142,6 +143,7 @@ export function createSite(input: SiteInput): Site {
     indexableCount: creators.filter(isCreatorIndexable).length,
     freeCount: creators.filter((c) => c.links.free).length,
     trialCount: creators.filter((c) => c.links.trial).length,
+    bothCount: creators.filter((c) => c.links.free && c.links.trial).length,
     topTags: top(countBy(creators, (c) => c.tags), 3).map(tagLabel),
     topCities: top(countBy(creators, (c) => { const e = cityOf(c); return e ? [e.label] : []; }), 6),
     year,
@@ -176,19 +178,27 @@ export function createSite(input: SiteInput): Site {
       const self = pageUrl(n);
       const cards = all.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE).map(card);
       const indexable = spec.indexable && n === 1;
+      const pageLabel = copy.pager.current(n, total);
+      const description = n === 1 ? spec.description : describe([pageLabel + '.', spec.description]);
       const faq = n === 1 && spec.faq && spec.faq.length > 0 ? faqBlock(spec.faq) : undefined;
-      const jsonld: JsonLdNode[] = [org, web, collectionPage({ url: self, name: spec.h1, inLanguage: config.hreflang, description: spec.description }), list(cards, spec.ordered), crumbsLd(spec.crumbs, self)];
-      if (faq) jsonld.push(faqPage(faq.items));
+      const h1 = n === 1 ? spec.h1 : `${spec.h1} – ${pageLabel}`;
+      const crumbs = n === 1 ? spec.crumbs : [
+        ...spec.crumbs.slice(0, -1), { label: spec.crumbs.at(-1)!.label, href: href(spec.base) }, { label: pageLabel },
+      ];
+      const jsonld: JsonLdNode[] = [org, web, collectionPage({ url: self, name: h1, inLanguage: config.hreflang, description }), ...list(cards, spec.ordered), crumbsLd(crumbs, self)];
+      if (faq && !preview && locale !== 'en') jsonld.push(faqPage(faq.items));
       const pager: Pager | undefined = total > 1 ? { current: n, total, hrefFor: (p) => href(pageUrl(p)), labels: { nav: copy.pager.nav, prev: copy.pager.prev, next: copy.pager.next, current: copy.pager.current(n, total) } } : undefined;
+      // The English offer guides put several screens of checks ahead of their first grid.
+      const guide = copy.offerHelp && n === 1 && (spec.kind === 'free' || spec.kind === 'trials');
       const main: MainData = { template: spec.kind, count: spec.count, page: total > 1 ? n : undefined, parents: spec.parents };
       views.push({
         kind: spec.kind, path: pathOf(self), url: self, segment: n > 1 ? [spec.segment, n].filter((x) => x !== undefined).join('/') : spec.segment, indexable,
         head: {
-          title: n > 1 ? `${spec.title} – ${copy.pager.current(n, total)}` : spec.title, description: spec.description, canonical: self, alternates: spec.alternates(indexable, self),
-          robots: indexable ? 'index' : 'noindex', jsonld, og: { siteName: config.siteName, locale: config.ogLocale }, lcp: lcpOf(cards),
+          title: n > 1 ? `${spec.title} – ${pageLabel}` : spec.title, description, canonical: self, alternates: spec.alternates(indexable, self),
+          robots: indexable ? 'index' : 'noindex', jsonld, og: { siteName: config.siteName, locale: config.ogLocale }, lcp: guide ? undefined : lcpOf(cards),
           prev: n > 1 ? pageUrl(n - 1) : undefined, next: n < total ? pageUrl(n + 1) : undefined,
         },
-        main, crumbs: spec.crumbs, h1: spec.h1, lead: spec.lead, note: n === 1 ? spec.note : undefined, prose: n === 1 ? spec.prose : [], cardsHeading: spec.cardsHeading ?? copy.headings.creators,
+        main, crumbs, h1, lead: spec.lead, note: n === 1 ? spec.note : undefined, prose: n === 1 ? spec.prose : [], cardsHeading: spec.cardsHeading ?? copy.headings.creators,
         cards, facets: spec.facets, faq, pager,
       });
     }
@@ -275,7 +285,7 @@ export function createSite(input: SiteInput): Site {
     const slots = slotsFor(creators, kind);
     hubs.push(...hubPages({
       kind, base: U[kind], segment: undefined, title: keywords[kind].title(creators.length, year), description: describe(keywords[kind].description(slots)),
-      h1: copy[kind].h1, lead: copy[kind].lead(slots), prose: copy[kind].prose(slots), creators, indexable: kind === 'trials' || creators.length >= THRESHOLDS.hub, count: creators.length,
+      h1: copy[kind].h1, lead: copy[kind].lead(slots), note: copy[kind].note?.(slots), prose: copy[kind].prose(slots), creators, indexable: kind === 'trials' || creators.length >= THRESHOLDS.hub, count: creators.length,
       facets: [...countryFacetsFor(copy.country?.headings.all ?? ''), cityFacet(byCount(cityFacets, 6), copy.headings.cities), categoryFacet(byCount(categoryFacets, 6), copy.headings.categories)], faq: copy[kind].faq(slots),
       crumbs: [homeCrumb, { label: copy.nav[kind] }], alternates: staticAlternates(kind),
     }));
@@ -288,7 +298,7 @@ export function createSite(input: SiteInput): Site {
     hubs.push(...hubPages({
       kind: 'new', base: U.new, segment: undefined, title: keywords.new.title(creators.length, year), description: describe(keywords.new.description(slots)),
       h1: copy.new.h1, lead: copy.new.lead(slots), prose: copy.new.prose(slots), creators, indexable: creators.length >= THRESHOLDS.hub, count: creators.length, cardsHeading: copy.headings.newest,
-      facets: [...countryFacetsFor(copy.country?.headings.all ?? ''), cityFacet(byCount(cityFacets, 6), copy.headings.cities), categoryFacet(byCount(categoryFacets, 6), copy.headings.categories)],
+      facets: [...countryFacetsFor(copy.country?.headings.all ?? ''), cityFacet(byCount(cityFacets, locale === 'en' ? cityFacets.length : 6), copy.headings.cities), categoryFacet(byCount(categoryFacets, 6), copy.headings.categories)],
       crumbs: [homeCrumb, { label: copy.nav.new }], alternates: staticAlternates('new'),
     }));
   }
@@ -306,6 +316,33 @@ export function createSite(input: SiteInput): Site {
     }));
   }
 
+  // A paid-only listing can fall outside both capped lists and have no public city or category.
+  // Provide a route from New without mixing older entries into the dated results or their ItemList.
+  const homeCards = pool.slice(0, 24).map(card);
+  if (copy.headings.otherEntries && pool.length > NEW_CAP) {
+    const linked = new Set(homeCards.map((item) => item.href));
+    for (const hub of hubs) for (const item of hub.cards) linked.add(item.href);
+    const items = pool.filter((c) => !linked.has(href(U.creator(c.slug)))).map((c) => ({
+      href: href(U.creator(c.slug)), label: `${c.name} (@${c.handle}) · ${copy.platform[c.platform]}`,
+    }));
+    if (items.length) hubs.find((h) => h.kind === 'new')!.facets.push({ heading: copy.headings.otherEntries, items });
+  }
+
+  // Keep the first-seen order across page boundaries. These links are separate from related matches.
+  const byDate = new Map<string, Facet>();
+  if (copy.headings.byDate) {
+    const latest = hubs.filter((h) => h.kind === 'new').flatMap((h) => h.cards.map((item) => ({ item, page: href(h.url) })));
+    for (const [i, { item, page }] of latest.entries()) {
+      const previous = latest[i - 1]?.item;
+      const next = latest[i + 1]?.item;
+      byDate.set(item.href, { heading: copy.headings.byDate.heading, items: [
+        ...(previous ? [{ href: previous.href, label: `${copy.headings.byDate.previous} · @${previous.handle}` }] : []),
+        { href: `${page}#listings`, label: copy.headings.newest },
+        ...(next ? [{ href: next.href, label: `${copy.headings.byDate.next} · @${next.handle}` }] : []),
+      ] });
+    }
+  }
+
   // --- creators --------------------------------------------------------------------------------------
   const creators: CreatorView[] = pool.map((c) => {
     const self = U.creator(c.slug);
@@ -316,8 +353,11 @@ export function createSite(input: SiteInput): Site {
     const place = c.city ?? (c.country ? (region.of(c.country) as string) : undefined);
     const image = c.images.find((i) => i.primary) ?? c.images[0];
     const links = LINK_TYPES.filter((t) => c.links[t]);
-    const socials = (c.links.socials ?? []).map((s) => ({ label: deck.socialLabels[s.platform] ?? s.platform.charAt(0).toUpperCase() + s.platform.slice(1), href: s.url }));
-    const crumbs: Crumb[] = [homeCrumb, ...countryCrumb(c.country), ...(city ? [{ href: href(U.city(city.slug)), label: city.label }] : []), { label: c.name }];
+    const socials = preview ? [] : (c.links.socials ?? []).map((s) => ({ label: deck.socialLabels[s.platform] ?? s.platform.charAt(0).toUpperCase() + s.platform.slice(1), href: s.url }));
+    const access = c.links.free ? 'free' : c.links.trial ? 'trials' : undefined;
+    const parent = city ? { href: href(U.city(city.slug)), label: city.label }
+      : locale === 'en' && access ? { href: href(U[access]), label: copy.nav[access] } : undefined;
+    const crumbs: Crumb[] = [homeCrumb, ...countryCrumb(c.country), ...(parent ? [parent] : []), { label: c.name }];
     const rows: Row[] = [
       { label: copy.rows.platform, value: copy.platform[c.platform] },
       { label: copy.rows.city, value: city ? undefined : c.city, items: city ? [{ label: city.label, href: href(U.city(city.slug)) }] : undefined },
@@ -326,24 +366,28 @@ export function createSite(input: SiteInput): Site {
       { label: copy.rows.tags, items: c.tags.filter((t) => categoryById.has(t)).map((t) => ({ label: tagLabel(t), href: href(U.category(categoryById.get(t)!.slug)) })) },
       { label: copy.rows.activity, value: c.activity && c.activity !== 'unknown' ? copy.activity[c.activity] : undefined },
       { label: copy.rows.firstSeen, value: copy.monthYear(c.first_seen) },
-      { label: copy.rows.lastVerified, value: copy.monthYear(c.last_verified) },
-      ...(copy.rows.linksChecked && c.links_checked ? [{ label: copy.rows.linksChecked, value: copy.monthYear(c.links_checked) }] : []),
+      { label: copy.rows.lastVerified, value: (copy.linkDate ?? copy.monthYear)(c.last_verified) },
+      ...(copy.rows.linksChecked && copy.linkDate ? [{ label: copy.rows.linksChecked, value: copy.linkDate(c.links_checked) }] : []),
     ];
-    const jsonld: JsonLdNode[] = [
-      org, web,
-      profilePage({ url: self, name: c.name, handle: c.handle, sameAs: (c.links.socials ?? []).map((s) => s.url), addressLocality: c.city, dateModified: c.last_verified, image: image ? imageUrl(config.imageBase, image.hash, 640, 'webp') : undefined }),
-      crumbsLd(crumbs, self),
-    ];
+    const h1 = `${c.name} (@${c.handle})`;
+    const photo = image ? imageUrl(config.imageBase, image.hash, largestRendition(image).name, 'webp') : undefined;
+    const jsonld: JsonLdNode[] = [org, web];
+    // Permission to list an account doesn't establish authorship, affiliation or even a single person.
+    if (!preview) jsonld.push(locale === 'en'
+      ? { '@type': 'WebPage', '@id': self, url: self, name: h1, inLanguage: config.hreflang, ...(photo && { image: photo }) }
+      : profilePage({ url: self, name: c.name, handle: c.handle, sameAs: socials.map((s) => s.href), addressLocality: c.city, dateModified: c.last_verified, image: photo }));
+    jsonld.push(crumbsLd(crumbs, self));
     return {
       path: pathOf(self), url: self, segment: c.slug, indexable,
       head: {
         title: keywords.creator.title({ name: c.name, handle: c.handle, platform: c.platform === 'onlyfans' ? null : copy.platform[c.platform], place }),
-        description: describe(keywords.creator.description({ name: c.name, platform: c.platform, place, tags: c.tags.map(tagLabel), links, verified: copy.monthYear(c.last_verified) })),
+        description: describe(keywords.creator.description({ name: c.name, handle: c.handle, platform: c.platform, place, tags: c.tags.map(tagLabel), links, verified: copy.monthYear(c.last_verified) })),
         canonical: self, alternates: alternatesFor(indexable, c.locales as Locale[], (l) => partnerUrl(l, SLUG_TABLE[l].creator, c.slug)), robots: indexable ? 'index' : 'noindex', jsonld,
-        og: { siteName: config.siteName, locale: config.ogLocale, type: 'profile', image: image ? imageUrl(config.imageBase, image.hash, largestRendition(image).name, 'webp') : undefined },
+        og: { siteName: config.siteName, locale: config.ogLocale, type: 'profile', image: photo },
         lcp: image ? { href: imageUrl(config.imageBase, image.hash, largestRendition(image).name, 'avif'), imagesrcset: srcset(config.imageBase, image, 'avif'), imagesizes: MAIN_SIZES, type: 'image/avif' } : undefined,
       },
-      main: { template: 'creator' }, crumbs, h1: `${c.name} (@${c.handle})`, name: c.name, image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase,
+      main: { template: 'creator' }, crumbs, h1, name: c.name, image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase,
+      accessSummary: copy.accessSummary?.(c), byDate: byDate.get(href(self)),
       alt: copy.mainAlt(c.name, c.handle), sizes: MAIN_SIZES, links: c.links, linkLabels: copy.linkLabels, socials, socialsHeading: copy.headings.socials, rows, dataCaption: copy.headings.data,
       prose: prose ? prose.split('\n\n') : [], related: relatedCreators(c, pool).map(card), relatedHeading: copy.headings.related,
       removal: { text: copy.removal.text, href: href(U.page(slugs.removal)), label: copy.removal.label },
@@ -352,14 +396,13 @@ export function createSite(input: SiteInput): Site {
 
   // --- home ------------------------------------------------------------------------------------------
   const homeSlots = { ...slotsFor(pool, 'home'), cities: cityFacets.length, categories: categoryFacets.length, countries: countryFacets.length };
-  const homeCards = pool.slice(0, 24).map(card);
   const homeFaq = faqBlock(copy.home.faq(homeSlots));
   const home: HomeView = {
     path: 'index.html', url: U.home, segment: undefined, indexable: true,
     head: {
       title: keywords.home.title(pool.length, year), description: describe(keywords.home.description(pool.length)), canonical: U.home,
       alternates: alternatesFor(true, partnerLocales, (l) => partnerUrl(l)), robots: 'index',
-      jsonld: [web, org, list(homeCards), faqPage(homeFaq.items)], og: { siteName: config.siteName, locale: config.ogLocale }, lcp: lcpOf(homeCards),
+      jsonld: [web, org, ...list(homeCards), ...(preview || locale === 'en' ? [] : [faqPage(homeFaq.items)])], og: { siteName: config.siteName, locale: config.ogLocale }, lcp: locale === 'en' ? undefined : lcpOf(homeCards),
     },
     main: { template: 'home' }, crumbs: [], h1: copy.home.h1, lead: copy.home.lead(homeSlots), intro: copy.home.intro(homeSlots), cardsHeading: copy.headings.creators, cards: homeCards,
     sections: copy.home.sections(homeSlots), facets: [...(countryFacets.length ? [countryFacet(byCount(countryFacets, countryFacets.length), copy.country!.headings.all)] : []), cityFacet(cityFacets, copy.headings.cities), categoryFacet(categoryFacets, copy.headings.categories)], faq: homeFaq,
@@ -374,10 +417,12 @@ export function createSite(input: SiteInput): Site {
       path: pathOf(self), url: self, segment: a.slug, indexable: true,
       head: {
         title: keywords.brand(a.title), description: describe([a.description]), canonical: self, alternates: selfOnly(true, self), robots: 'index',
-        jsonld: [org, web, articleLd({ url: self, headline: a.title, description: a.description, datePublished: a.published, dateModified: a.modified, authorName: a.author, publisherId: config.org.id, inLanguage: config.hreflang }), crumbsLd(crumbs, self)],
+        jsonld: [org, web, articleLd({ url: self, headline: a.title, description: a.description, datePublished: a.published, dateModified: a.modified, authorName: a.author, authorUrl: a.authorHref && new URL(a.authorHref, root).href, publisherId: config.org.id, inLanguage: config.hreflang }), crumbsLd(crumbs, self)],
         og: { siteName: config.siteName, locale: config.ogLocale, type: 'article' },
       },
-      main: { template: 'article' }, crumbs, h1: a.title, dateline: `${a.author} · ${copy.monthYear(a.modified)}`, body: a.body,
+      byline: copy.magazine.published && copy.magazine.updated
+        ? { author: a.author, authorHref: a.authorHref, published: a.published, modified: a.modified } : undefined,
+      main: { template: 'article' }, crumbs, h1: a.title, dateline: `${a.author} · ${(copy.linkDate ?? copy.monthYear)(a.modified)}`, body: a.body,
     };
   });
   const magazine: MagazineView = {
@@ -388,7 +433,7 @@ export function createSite(input: SiteInput): Site {
       og: { siteName: config.siteName, locale: config.ogLocale },
     },
     main: { template: 'magazine' }, crumbs: [homeCrumb, { label: copy.nav.magazine }], h1: copy.magazine.h1, intro: copy.magazine.intro,
-    items: articleViews.map((a, i) => ({ href: href(a.url), title: a.h1, excerpt: articles[i]!.excerpt, date: copy.monthYear(articles[i]!.modified) })),
+    items: articleViews.map((a, i) => ({ href: href(a.url), title: a.h1, excerpt: articles[i]!.excerpt, date: (copy.linkDate ?? copy.monthYear)(articles[i]!.modified) })),
   };
   const staticViews: ArticleView[] = statics.map((p) => {
     const self = U.page(p.slug);
@@ -419,10 +464,15 @@ export function createSite(input: SiteInput): Site {
   };
 
   // --- closed site: nothing is offered to search engines, whatever the data gates above decided -----------
-  for (const p of [home, ...hubs, ...creators, magazine, ...articleViews, ...staticViews]) {
+  for (const p of [home, ...hubs, ...creators, magazine, ...articleViews, ...staticViews, notFound]) {
+    if (config.org.name === PENDING_OPERATOR) {
+      p.head.jsonld = p.head.jsonld.filter((node) => node !== org);
+      for (const node of p.head.jsonld) delete node.publisher;
+    }
     if (config.open === false || config.noindex?.some((dir) => p.path === `${dir}/index.html`)) {
       p.indexable = false;
       p.head.robots = 'noindex';
+      if (config.open === false) p.head.nofollow = true;
       p.head.alternates = [];
     }
   }
@@ -430,14 +480,14 @@ export function createSite(input: SiteInput): Site {
   // --- sitemap inventory + stats -------------------------------------------------------------------------
   const strip = (view: { head: Head }) => ({ ...view, head: { ...view.head, lcp: undefined } });
   const sitemap: SitemapItem[] = [];
-  const add = (group: string, view: { url: string; indexable: boolean; head: Head }, hashSource: unknown = view): void => {
-    if (view.indexable) sitemap.push({ group, loc: view.url, hash: hashOf(hashSource) });
+  const add = (group: string, view: { url: string; indexable: boolean; head: Head }, hashSource: unknown = view, modified?: string): void => {
+    if (view.indexable) sitemap.push({ group, loc: view.url, hash: hashOf(hashSource), modified });
   };
   add('static', home, strip(home));
   for (const h of hubs) add(h.kind === 'city' ? 'cities' : h.kind === 'category' ? 'categories' : h.kind === 'combo' ? 'combos' : h.kind === 'country' ? 'countries' : 'static', h, strip(h));
   for (const c of creators) add('creators', c, strip(c));
   add('magazine', magazine);
-  for (const a of articleViews) add('magazine', a);
+  articleViews.forEach((view, i) => add('magazine', view, view, articles[i]!.modified));
   for (const s of staticViews) add('static', s);
 
   const stats: Site['stats'] = {};
@@ -453,8 +503,7 @@ export function createSite(input: SiteInput): Site {
   for (const a of articleViews) tally('article', a.indexable);
   for (const s of staticViews) tally('page', s.indexable);
 
-  void basePath;
-  return { config, copy, chrome, home, creators, hubs, magazine, articles: articleViews, statics: staticViews, notFound, sitemap, stats };
+  return { config, copy, preview, chrome, home, creators, hubs, magazine, articles: articleViews, statics: staticViews, notFound, sitemap, stats };
 }
 
 /** Deterministic variant choice for hub prose, seeded by the page's own key (same engine as creator prose). */

@@ -52,7 +52,7 @@ describe('builders', () => {
     });
     expect(faqPage([{ q: 'Q?', a: 'A.' }])).toEqual({ '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Q?', acceptedAnswer: { '@type': 'Answer', text: 'A.' } }] });
     expect(article({ url: 'https://x.test/magazine/a/', headline: 'H', datePublished: '2026-01-01', dateModified: '2026-02-01', authorName: 'Ed', publisherId: ORG, inLanguage: 'en', description: 'd', image: 'i' })).toEqual({
-      '@type': 'Article', '@id': 'https://x.test/magazine/a/', mainEntityOfPage: 'https://x.test/magazine/a/', headline: 'H', description: 'd', image: 'i',
+      '@type': 'Article', '@id': 'https://x.test/magazine/a/#article', url: 'https://x.test/magazine/a/', mainEntityOfPage: 'https://x.test/magazine/a/', headline: 'H', description: 'd', image: 'i',
       datePublished: '2026-01-01', dateModified: '2026-02-01', author: { '@type': 'Person', name: 'Ed' }, publisher: { '@id': ORG }, inLanguage: 'en',
     });
     const bare = article({ url: 'u', headline: 'h', datePublished: 'p', dateModified: 'm', authorName: 'a', publisherId: ORG, inLanguage: 'en' });

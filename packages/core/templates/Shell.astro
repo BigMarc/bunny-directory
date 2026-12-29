@@ -12,5 +12,7 @@ export interface Props {
 const { site, head, main } = Astro.props;
 ---
 <Base lang={site.config.hreflang} head={head} skipLabel={site.chrome.skip} header={site.chrome.header} footer={site.chrome.footer} age={site.chrome.age} main={main}>
+  {site.preview && <p class="note">{site.preview}</p>}
+  {site.copy.relationship && <p class="note">{site.copy.relationship}</p>}
   <slot />
 </Base>

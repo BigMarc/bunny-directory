@@ -19,10 +19,14 @@ const { text, confirm, leave } = Astro.props;
 <script is:inline>
   (() => {
     const d = document.getElementById('age');
-    try { if (Date.now() - Number(localStorage.getItem('age18')) < 2592e6) return d.remove(); } catch {}
+    try {
+      const elapsed = Date.now() - Number(localStorage.getItem('age18'));
+      if (elapsed >= 0 && elapsed < 2592e6) return d.remove();
+    } catch {}
+    d.addEventListener('cancel', (event) => event.preventDefault());
     const ask = () => { d.open = false; d.showModal(); };
     d.addEventListener('submit', () => { try { localStorage.setItem('age18', String(Date.now())); } catch {} });
-    d.addEventListener('close', () => { if (d.returnValue !== 'yes') ask(); }); // Escape is not an answer
+    d.addEventListener('close', () => { if (d.returnValue !== 'yes') ask(); }); // Only confirmation dismisses the prompt
     ask();
   })();
 </script>

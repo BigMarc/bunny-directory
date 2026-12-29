@@ -5,7 +5,7 @@ import { staticPaths } from '@directory/core/site/routes.ts';
 import { site } from '../site.ts';
 
 export function getStaticPaths() {
-  return staticPaths(site.statics, 'slug');
+  return staticPaths(site.statics.filter((page) => page.segment !== 'software'), 'slug');
 }
 const { view } = Astro.props;
 ---

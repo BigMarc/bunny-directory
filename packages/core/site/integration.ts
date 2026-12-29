@@ -15,7 +15,7 @@ export function buildOutputs(o: { items: SitemapItem[]; prev: Manifest; siteUrl:
   const changed: string[] = [];
   const groups: Record<string, SitemapEntry[]> = {};
   for (const it of o.items) {
-    const lastmod = resolveLastmod(o.prev, it.loc, it.hash, o.today);
+    const lastmod = resolveLastmod(o.prev, it.loc, it.hash, o.today, it.modified);
     manifest[it.loc] = { hash: it.hash, lastmod };
     if (o.prev[it.loc]?.hash !== it.hash) changed.push(it.loc);
     (groups[it.group] ??= []).push({ loc: it.loc, lastmod, indexable: true });
@@ -30,9 +30,7 @@ export function buildOutputs(o: { items: SitemapItem[]; prev: Manifest; siteUrl:
  * Where to read the PREVIOUS build's manifest from.
  *
  * It must outlive the container. A Railway build is a fresh clone, so `dist/` is always empty at
- * config time; reading the manifest from there makes every URL look new and rewrites every
- * `<lastmod>` on every deploy. docs/00 §C6: "a rebuild with no data change must not bump lastmod,
- * or the signal becomes noise" — and freshness is one of the nine ranking levers.
+ * config time. Without a persisted manifest we can only date pages with an editorial date.
  *
  * MANIFEST_DIR is the explicit knob; SNAPSHOT_DIR is where the ingest already writes, so it is the
  * natural default. Falling back to `dist/` preserves the local-run behaviour where dist survives.
@@ -50,7 +48,7 @@ export function directoryIntegration(o: { items: SitemapItem[]; siteUrl: string;
       'astro:config:setup': ({ config, logger }) => {
         const file = previousManifestPath(fileURLToPath(config.outDir), process.env, o.locale);
         if (existsSync(file)) prev = JSON.parse(readFileSync(file, 'utf8')) as Manifest;
-        else logger.warn(`no previous manifest at ${file} — every lastmod will be ${o.today}. Set MANIFEST_DIR to a durable path (docs/00 §C6).`);
+        else logger.warn(`no previous manifest at ${file} — omitting unknown lastmod dates. Set MANIFEST_DIR to a durable path (docs/00 §C6).`);
       },
       'astro:build:done': ({ dir, logger }) => {
         const out = fileURLToPath(dir);
