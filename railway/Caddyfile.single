@@ -23,6 +23,18 @@
 	@www header_regexp Host ^www\.(.+)$
 	redir @www https://{$APEX_HOST}{uri} 301
 
+	# --- pages that moved or went away (PLAN.md section 5) -----------------
+	@trials_article path /magazine/free-onlyfans-vs-free-trials /magazine/free-onlyfans-vs-free-trials/
+	redir @trials_article /free-trials/ 301
+	@old_articles path /magazine/how-to-find-onlyfans-creators /magazine/how-to-find-onlyfans-creators/ /magazine/onlyfans-creators-by-city-guide /magazine/onlyfans-creators-by-city-guide/
+	redir @old_articles / 301
+
+	# The Spanish edition is offline (PLAN.md question 27). Remove this block before it comes back.
+	@es path /es /es/*
+	handle @es {
+		respond "Gone" 410
+	}
+
 	# --- images: ONE origin path for all six locales ---------------------
 	# Renditions are named by a hash of their bytes (packages/ingest/images.ts), so the same image
 	# is byte-identical in every locale and must have exactly one URL. Serving them ahead of the
