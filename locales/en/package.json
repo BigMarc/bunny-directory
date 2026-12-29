@@ -9,8 +9,8 @@
     "check": "astro check && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@directory/core": "workspace:*",
-    "@directory/data": "workspace:*",
+    "@directory/core": "*",
+    "@directory/data": "*",
     "astro": "^5.13.0"
   }
 }
