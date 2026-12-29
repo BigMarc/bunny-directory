@@ -12,7 +12,7 @@ Read BRIEF.md completely first and follow its session flow (section 11).
 
 ## Fix first
 
-- Replace "ORG_NAME not set" with the real operator on every page and add /about with the OwnershipNote. A visible template placeholder destroys trust and tells Google the site is unfinished.
+- Replace "ORG_NAME not set" with the real operator on every page and add /about. A visible template placeholder destroys trust and tells Google the site is unfinished.
 - 18+ age gate.
 - With 5 creators, city and category pages are thin. Noindex every city/category page with fewer than 10 creators, and remove them from the sitemap until they qualify. The title "Search 5 Creators" undersells the site: show the count only once it is meaningful.
 - Every listed creator has consented (record kept), links only to official profiles, never leaked content.
@@ -24,7 +24,7 @@ Read BRIEF.md completely first and follow its session flow (section 11).
 2. /free-pages: free vs paid pages explained for fans; listed free pages.
 3. /platforms and /platforms/[slug]: fan-oriented platform guide (how to subscribe, billing privacy where sourced, messaging, refunds policy), facts from the dataset, link to only-creators.com.
 4. /safety-for-fans: avoiding scams (fake "free OnlyFans" sites, leaked-content sites with malware), paying safely, privacy.
-5. /creators: get listed for free (form, consent, verification via a code in the creator's bio); /creators/grow: short guides linking to creatortraffic.co and onlyfans-traffic.com; /creators/management: OwnershipNote, "Our agencies" box, short agency table.
+5. /creators: get listed for free (form, consent, verification via a code in the creator's bio); /creators/grow: short guides linking to creatortraffic.co and onlyfans-traffic.com; /creators/management: recommendations for Bunny Agency and Bambi Agency, short agency table.
 6. /magazine: keep only articles with a real purpose for fans or creators; noindex or remove thin ones.
 
 ## Design

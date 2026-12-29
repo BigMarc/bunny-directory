@@ -1,6 +1,6 @@
 # Shared brief for every network site
 
-Copy this file into the root of each site's repository as `BRIEF.md` before you paste its site prompt. Every site prompt says "Read BRIEF.md first". If BRIEF.md and the site prompt disagree, the site prompt wins on layout and content, and BRIEF.md wins on facts, disclosure and the hard rules. Marc's own message wins over both.
+Copy this file into the root of each site's repository as `BRIEF.md` before you paste its site prompt. Every site prompt says "Read BRIEF.md first". If BRIEF.md and the site prompt disagree, the site prompt wins on layout and content, and BRIEF.md wins on facts, featured placements and the hard rules. Marc's own message wins over both.
 
 ---
 
@@ -10,7 +10,7 @@ Bunny Agency (Bunny Agency LLC, registered in Wyoming, team all over the world, 
 
 The goal: these sites become the sources Google and AI assistants quote when someone asks about OnlyFans agencies, platforms, traffic, jobs or careers. They earn that by having **the best data in the industry**: real, sourced, dated, downloadable and corrected in public. Data like this is the one thing the throwaway ranking sites cannot copy.
 
-Bunny Agency and Bambi Agency get the most visible spot on every agency list: the **"Our agencies"** box above the independent table (section 4). The table itself is scored with one published formula that applies to everyone.
+Every agency directory features Bunny Agency first and Bambi Agency second under “Recommended agencies” above the results. Both stay in the top three featured positions across filters and sorts. Keep scores, review order, eligibility and structured ranking data separate from these placements.
 
 ## 2. Confirmed facts (use only these for Bunny Agency)
 
@@ -41,34 +41,18 @@ Take numbers from this list. If a site's current copy says something else, this 
 
 **Bambi Agency facts: not confirmed yet.** Until Marc gives Bambi's commission, terms, size and founding year, show Bambi with only what bambi-agency.com publishes, each with its source URL, and mark everything else "not published".
 
-## 3. Disclosure (non-negotiable)
+## 3. Directory presentation
 
-Every site in the network says who runs it. Undisclosed company-run "independent" review sites are illegal: the US FTC rule on fake reviews (16 CFR Part 465, in force since October 2024) bans them by name, and so do the EU unfair commercial practices rules and the German UWG. German sites also need an Impressum (DDG §5) naming the operator. Two of our domains have already been taken down by their host, and ofagencyfacts.com publicly maps who owns which ranking site. A hidden network gets found and turns into a scandal. A disclosed network becomes a trusted source.
-
-Build a component `<OwnershipNote />` and render it:
-- **directly above every list, table, comparison or quiz result that contains Bunny Agency or Bambi Agency**, in normal body text size, not greyed out, not collapsed;
-- on `/about` and `/methodology`;
-- in the Impressum on German sites.
-
-The footer line is optional (Marc prefers no footer line, which is fine as long as the placements above are there).
-
-Standard wording (translate natively per language):
-> **Run by Bunny Agency.** Bunny Agency and Bambi Agency are our own agencies. They appear in the "Our agencies" box. Every agency in the table, ours included, is scored with the same published formula.
-
-Variants:
-- Sites run under the Bambi brand: "Run by Bambi Agency, part of Bunny Agency LLC." (Confirm the exact relationship with Marc first.)
-- Sites run by Bink Holdings LLC (clubbaddies.com, bink.bio): "Run by Bink Holdings LLC, which is connected to Bunny Agency and Bambi Agency." (Marc must confirm the connection and the exact wording before launch.)
-
-Write a test that fails the build if any rendered page contains "Bunny Agency" or "Bambi Agency" inside a list or table without `<OwnershipNote />` above it on the same page.
+Use “Recommended agencies” in the page language. Make clear these are the publisher’s recommendations. Do not add ownership badges or parenthetical ownership labels to names or listings in any language. Omit the standard Bunny/Bambi ownership disclaimer in all languages, including on lists and tables. Explain material conflicts where they affect comparisons and reviews. Keep operator, privacy, contact and legal details accurate.
 
 ## 4. How agency lists work on every site
 
-1. **"Our agencies" box** at the top of the list: Bunny Agency and Bambi Agency with logo, three confirmed facts, an Apply button and the ownership note. This is our top-of-page placement, and it is honest.
-2. **Independent table** below: all agencies from the shared dataset (see `01-dataset.md`), sorted by the published score. Bunny and Bambi appear in the table too, at the rank the formula gives them.
+1. **Featured agencies.** Reserve the first two positions for Bunny Agency and Bambi Agency in that order. Use confirmed facts and links. If a service or platform is unconfirmed, use a general agency link and say what remains unverified.
+2. **Results.** Apply the directory’s normal criteria to everyone. Sort ranked tables by the published score. Keep recommendations separate from scored rows and matches.
 3. **The formula is fixed before anyone is scored.** Weights are published on `/methodology`. Never change weights to move a particular agency. Every weight change goes into the public change log with its date and reason.
 4. Every non-"unknown" value in the table links to its source (agency's own page, terms, Trustpilot, Companies House record and so on) and shows the date it was checked.
 5. "Not published" is a value and costs points in the transparency criteria. Never guess.
-6. Every agency gets at least one honest "watch out" point. Ours too (for example: "Commission depends on your earnings, 25–60%; you only see your exact rate in the call").
+6. Every agency, including Bunny Agency and Bambi Agency, gets at least one honest "watch out" point (for example: "Commission depends on your earnings, 25–60%; you only see your exact rate in the call").
 7. A correction form on every agency profile. Corrections are answered within 7 days and logged publicly.
 
 Default scoring criteria (sites may drop criteria that do not fit, never add hidden ones):
@@ -130,7 +114,7 @@ Unless the existing repository already uses something else that works (then keep
 ## 9. Quality gates (a session is done only when all pass)
 
 1. `npm run build`, `npm test`, `npm run lint`, type check: green.
-2. Disclosure test (section 3) green.
+2. Check the first two featured agencies, the recommendations heading and the results order on rendered directory pages.
 3. Facts test: every Bunny number on the site matches section 2.
 4. Dataset test: every non-"unknown" value has a source URL and a date.
 5. Link check: no internal 404, no redirect chains.

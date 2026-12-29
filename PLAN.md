@@ -1,5 +1,7 @@
 # Plan: freeonlyfanscreator.com
 
+**Agency directories.** Reserve the first two featured slots for Bunny Agency and Bambi Agency, in that order. Use the heading “Recommended agencies” in the site language and keep results separate. BRIEF.md sections 3–4 supersede earlier placement instructions.
+
 Phase 1, 2026-12-29. Nothing is built until Marc approves this. The findings behind it are in AUDIT.md.
 
 ## 1. Main search intent
@@ -34,14 +36,14 @@ All in English and static. Existing addresses stay as they are. Word counts are 
 | URL | Content | Words | Indexed |
 |---|---|---|---|
 | `/creators/` | How a free listing works, what we never do, removal, and growth links | 500 | Yes, without a target keyword |
-| `/creators/management/` | Ownership note, "Our agencies" box, top 10 from the dataset | 400 + table | No |
+| `/creators/management/` | Featured section, top 10 from the dataset | 400 + table | No |
 
 ### Trust pages
 
 | URL | Content | Words |
 |---|---|---|
-| `/about/` (new) | Operator with address, ownership note, where the creators come from, contact | 400 |
-| `/how-we-verify/` | Rewritten to what we really check. Also serves as the methodology page, with agency score weights and ownership note | 600 |
+| `/about/` (new) | Operator with address, where the creators come from, contact | 400 |
+| `/how-we-verify/` | Rewritten to what we really check. Also serves as the methodology page, with agency score weights | 600 |
 | `/facts/`, `/llms.txt` (new) | Dated summary for people and AI tools | 300 |
 | `/contact/`, `/removal/`, `/dmca/`, `/privacy/`, `/terms/`, `/cookies/`, `/update-policy/` | Kept, false promises removed | as today |
 
@@ -69,7 +71,7 @@ Two articles stay, once every platform statement has a source: "OnlyFans search 
 1. **Operator:** the real name in the footer and structured data. A production build without a name or contact address fails, so the placeholder can never return.
 2. **Age gate:** covers the page before any creator content, with "I am 18 or older" and "Leave". The answer is stored on the device only. The text stays in the page source. The cookie and privacy pages are updated to match.
 3. **Consent:** only creators whose consent covers this site are shown. The record lives in the CheckMyGirls roster, not in a second copy here.
-4. **Ownership note:** above every agency list, and above creator lists if they are our clients (question 5).
+4. **Conflicts of interest.** Identify relevant client relationships on creator lists (question 5).
 5. **Claims:** all changes from AUDIT.md section 4.
 6. **Trial links:** each needs a date when a person last opened it. Links older than 30 days are hidden.
 7. **City:** hidden unless the creator agreed to it.
@@ -95,7 +97,7 @@ Two articles stay, once every platform statement has a source: "OnlyFans search 
 
 1. Import the code into this folder, keeping its history: `git fetch https://github.com/BigMarc/bunny-directory.git main`, then `git merge --allow-unrelated-histories FETCH_HEAD`. Tested in a temporary copy.
 2. Operator, contact, placeholder check, claims, Spanish edition off
-3. `/about/`, `/how-we-verify/`, `/facts/`, `/llms.txt`, ownership note
+3. `/about/`, `/how-we-verify/`, `/facts/`, `/llms.txt`
 4. Age gate, consent filter, city setting, limit of 10
 5. `/free-trials/`, `/free-onlyfans/`, `/safety-for-fans/`, the two articles
 6. `/creators/`, then `/creators/management/` (needs the dataset)
@@ -105,7 +107,7 @@ Two articles stay, once every platform statement has a source: "OnlyFans search 
 - No "not set", "lorem", "TODO" or "ORG_NAME" on any page.
 - City and category pages are noindex and out of the sitemap at 9 creators, and indexed at 10.
 - No creator appears without consent.
-- No agency name in a list without the ownership note above it.
+- Check that agency directories feature Bunny Agency and Bambi Agency first, under “Recommended agencies”.
 - The page source contains the text even though the age gate covers it.
 
 ## 8. Launch steps only Marc can start
