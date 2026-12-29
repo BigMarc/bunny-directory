@@ -1,7 +1,7 @@
 // The only I/O in the site layer: read the ingest snapshot and the suppression list for one locale.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { sha256 } from '@directory/data/hash.ts';
+import { isSuppressed } from '@directory/data/hash.ts';
 import { containsBannedPattern } from '@directory/data/index-gates.ts';
 import { publicRecord } from '@directory/data/public-record.ts';
 import type { Creator, Locale } from '@directory/data/types.ts';
@@ -47,7 +47,7 @@ export function loadSnapshot(locale: Locale, dataDir = process.env.SNAPSHOT_DIR 
     }
     if (locale === 'en' && c.slug === 'management') throw new Error('Creator slug conflicts with the management page');
     if (!Array.isArray(c.locales) || !c.locales.includes(locale) || !Array.isArray(c.languages) || (locale === 'en' && !c.languages.includes('en'))) continue;
-    if ([c.handle, c.handle.toLowerCase()].some((h) => suppression.has(sha256(`${c.platform}:${h}`)))) continue;
+    if (isSuppressed(suppression, c.platform, c.handle)) continue;
     const record = publicRecord(c, today);
     if (!record) continue;
     if (process.env.FIXTURES === '1' && !record.verification_source.startsWith('fixture:')) throw new Error('Expected only synthetic listings in fixture mode');

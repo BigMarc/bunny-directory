@@ -40,7 +40,7 @@ describe('publicRecord', () => {
   it('rejects invalid permission records, prohibited fields and broken identifiers', () => {
     for (const patch of [
       { consent: undefined }, { consent: '2026-02-31' }, { consent: '2027-01-01' }, { consent: true },
-      { verified_adult: false }, { verification_source: undefined }, { verification_source: ' ' }, { suppressed: true },
+      { age: 17 }, { age: '18' }, { age: 18.5 }, { verified_adult: false }, { verification_source: undefined }, { verification_source: ' ' }, { suppressed: true },
       { first_seen: '' }, { last_verified: 'bad' }, { name: 'Student' }, { tags: ['teen'] }, { bio: 'jung' },
       { platform: 'other' }, { slug: '../test' }, { handle: 'bad name' },
     ]) expect(publicRecord(c(patch as Partial<Creator>), TODAY)).toBeNull();
@@ -49,14 +49,17 @@ describe('publicRecord', () => {
     for (const bad of [
       'example', 'javascript:void(0)', 'http://onlyfans.com/anna', 'https://onlyfans.com.invalid/anna',
       'https://x@onlyfans.com/anna', 'https://onlyfans.com:444/anna', 'https://fansly.com/anna',
-      'https://onlyfans.com/', 'https://onlyfans.com/elsewhere', trial,
+      'https://onlyfans.com/', 'https://onlyfans.com/elsewhere', trial, free + '?private=1', free + '#token',
     ]) expect(publicRecord(c({ links: { free: bad } }), TODAY)).toBeNull();
     expect(publicRecord(c({ links: { trial: free } }), TODAY)).toBeNull();
-    expect(publicRecord(c({ links: { free, vip: free } }), TODAY)).toBeNull();
+    for (const same of [free, free + '/', free + '#offer', 'https://www.onlyfans.com/ANNA/?x=1']) {
+      expect(publicRecord(c({ links: { free, vip: same } }), TODAY)).toBeNull();
+    }
+    expect(publicRecord(c({ links: { free, vip }, country: 'UK?' }), TODAY)).toMatchObject({ links: { free, vip }, country: undefined });
     expect(publicRecord(c({ platform: 'fansly', links: { free: 'https://www.fansly.com/anna/' } }), TODAY)).not.toBeNull();
     const social = { platform: 'instagram', url: 'https://instagram.com/anna' };
     const r = publicRecord(c({
-      links: { free, socials: [social, { ...social, url: 'javascript:void(0)' }, { ...social, url: 'https://other.invalid/anna' }] },
+      links: { free, socials: [social, { ...social, url: social.url + '?private=1' }, { ...social, url: 'javascript:void(0)' }, { ...social, url: 'https://other.invalid/anna' }] },
       tags: ['fit', 'fit', 'unknown'], languages: ['en', 'en', 'unknown'],
     }), TODAY)!;
     expect(r.links.socials).toEqual([social]);

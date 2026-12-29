@@ -12,7 +12,8 @@ function recorded(value: string | undefined, day: string): value is string {
 
 // Exact hosts only. A trial in a free or paid slot must never bypass the date check.
 function destination(value?: string): URL | null {
-  const url = value && URL.parse(value);
+  if (typeof value !== 'string' || !/^https:\/\/[^/?#\\\s@]+\/[^\\\s]*$/i.test(value)) return null;
+  const url = URL.parse(value);
   return url && url.protocol === 'https:' && !url.username && !url.password && !url.port ? url : null;
 }
 
@@ -27,6 +28,7 @@ const socialHosts: Record<string, string> = {
  */
 export function publicRecord(c: Creator, today: string): Creator | null {
   const day = today.slice(0, 10);
+  if ('age' in c && c.age != null && (typeof c.age !== 'number' || !Number.isInteger(c.age) || c.age < 18)) return null;
   if (!recorded(day, day) || typeof c.verification_source !== 'string' || !isRenderable(c) || !recorded(c.consent, day) ||
       !recorded(c.first_seen, day) || !recorded(c.last_verified, day)) return null;
   if (!['onlyfans', 'fansly'].includes(c.platform) || !/^[a-z0-9._-]+$/i.test(c.handle) || !/^[a-z0-9-]+$/.test(c.slug)) return null;
@@ -36,6 +38,7 @@ export function publicRecord(c: Creator, today: string): Creator | null {
 
   const links_checked = recorded(c.links_checked, day) ? c.links_checked : undefined;
   const links: Creator['links'] = {};
+  let freePath: string | undefined;
   for (const kind of ['free', 'trial', 'vip'] as const) {
     const url = destination(c.links[kind]);
     if (!url || url.hostname.replace(/^www\./, '') !== `${c.platform}.com`) continue;
@@ -43,18 +46,24 @@ export function publicRecord(c: Creator, today: string): Creator | null {
     if (handle?.toLowerCase() !== c.handle.toLowerCase()) continue;
     if (kind === 'trial') {
       if (!links_checked || Date.parse(day) - Date.parse(links_checked) > TRIAL_MAX_AGE_DAYS * 86_400_000 || !/^trial\/[\w.-]+$/.test(tail.join('/'))) continue;
-    } else if (tail.length && !/^c\d+$/.test(tail.join('/'))) continue;
-    links[kind] = url.href;
+    } else {
+      if (tail.length && !/^c\d+$/.test(tail.join('/'))) continue;
+      const path = url.pathname.toLowerCase().replace(/\/$/, '');
+      if (kind === 'free') freePath = path;
+      else if (path === freePath) return null;
+    }
+    // Never carry private parameters or guess whether removing them changes an offer.
+    if (!/[?#]/.test(url.href)) links[kind] = url.href;
   }
-  if ((!links.free && !links.trial && !links.vip) || (links.free && links.free === links.vip)) return null;
+  if (!links.free && !links.trial && !links.vip) return null;
   const socials = c.links.socials?.filter((s) => {
     const url = destination(s.url);
-    return url && url.pathname !== '/' && url.hostname.replace(/^www\./, '') === socialHosts[s.platform];
+    return url && !/[?#]/.test(url.href) && url.pathname !== '/' && url.hostname.replace(/^www\./, '') === socialHosts[s.platform];
   });
   if (socials?.length) links.socials = socials;
   const images = c.photo_ok === true ? c.images.filter((i) => /^[a-f0-9]{16}$/.test(i.hash) && i.w > 0 && i.h > 0) : [];
   const out: Creator = {
-    ...c, city: c.city_ok === true ? c.city : undefined, images, links, links_checked, activity: undefined,
+    ...c, country: c.country && /^[A-Z]{2}$/.test(c.country) ? c.country : undefined, city: c.city_ok === true ? c.city : undefined, images, links, links_checked, activity: undefined,
     tags: [...new Set(c.tags.filter(isTag))], languages: [...new Set(c.languages.filter((l) => /^[a-z]{2}$/.test(l)))],
   };
   out.completeness = score(out);

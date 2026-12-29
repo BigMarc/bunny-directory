@@ -76,6 +76,17 @@ function linksOf(destinations: OutDestination[]): Creator['links'] {
   return links;
 }
 
+// A deliberate takedown is evidence the account is gone, even if a duplicate row still says active.
+export function inactiveKey(raw: unknown): string | undefined {
+  const r = raw as Partial<BinkSyncRecord> | null;
+  if (r?.active !== false || !Array.isArray(r.destinations)) return undefined;
+  const links = linksOf(r.destinations);
+  const url = links.vip ?? links.trial ?? links.free;
+  const handle = handleFromUrl(url);
+  const platform = platformOf(url);
+  return handle && platform !== 'other' ? `${platform}:${handle}` : undefined;
+}
+
 export function toCreator(raw: unknown, env: Env): Draft | null {
   const r = (raw ?? {}) as Partial<BinkSyncRecord>;
   // `active` is the roster's own published-and-not-offline flag. Drafts are never sent at all, so a

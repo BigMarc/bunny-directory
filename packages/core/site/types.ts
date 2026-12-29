@@ -168,6 +168,7 @@ export type SiteCopy = {
 };
 
 export type Keywords = {
+  previewTitle?: (title: string, page?: number) => string;
   brand: (title: string) => string; // appends " | siteName" unless a ≥4-char site-name token already appears (gate 21)
   home: { title: (n: number, year: number) => string; description: (n: number) => string[] };
   creator: { title: (s: { name: string; handle: string; platform: string | null; place?: string }) => string; description: (s: { name: string; handle?: string; platform: Creator['platform']; place?: string; tags: string[]; links: LinkType[]; verified: string }) => string[] };

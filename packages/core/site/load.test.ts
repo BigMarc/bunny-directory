@@ -35,6 +35,8 @@ it('projects only eligible English records and rejects unsafe snapshots before r
     const file = join(dir, 'suppression.json');
     writeFileSync(file, JSON.stringify([sha256(`${a!.platform}:${a!.handle}`)]));
     expect(snapshot([{ ...a, handle: a!.handle.toUpperCase() }])).toEqual([]);
+    writeFileSync(file, JSON.stringify([sha256(`${a!.platform}:${a!.handle.toUpperCase()}`)]));
+    expect(snapshot([a])).toEqual([]);
     writeFileSync(file, '["invalid"]');
     expect(() => snapshot([a])).toThrow('Invalid suppression list');
     vi.stubEnv('SITE_URL', 'https://directory.example');

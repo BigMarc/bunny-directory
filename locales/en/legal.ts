@@ -72,7 +72,7 @@ export const statics: StaticPage[] = [
 <p>For two full paid months at those prices, double each fee. That gives $18 for Creator and $19.98 for Plus, a difference of $1.98 before tax if the currencies match. The features may differ. Check the currency, billing period and first payment date at checkout. Neither trial sets the end date of a fan’s offer.</p>
 </details>
 ${editorialNote}` + software
-      .replace('<div class="sd-controls"', `<p id="tools">Search by tool name. Your search and filters appear in the address, so leave out personal details.</p>
+      .replace('<div class="sd-controls"', `<p id="tools">Search by tool name. Leave the platform filter clear to include tools with unconfirmed support. Your search and filters appear in the address, so leave out personal details.</p>
 <noscript><p>Filters need JavaScript. All tools are shown. Use Find on page to search by name.</p></noscript>
 <div class="sd-controls"`)
       .replace('type="search"', 'type="search" aria-describedby="tools"')

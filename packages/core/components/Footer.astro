@@ -11,6 +11,7 @@ const { navLabel, links, disclaimer, copyright } = Astro.props;
 <footer class="site-footer">
   <nav aria-label={navLabel}>
     <ul>
+      <li><a href="/agency-comparison/">Agency rankings</a></li>
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </nav>

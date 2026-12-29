@@ -3,7 +3,7 @@
 import { bestRanking } from '@directory/data/best.ts';
 import { buildCreatorProse, decks, pickVariant } from '@directory/data/copy/index.ts';
 import { buildFacets, sortCreators, type FacetEntry } from '@directory/data/facets.ts';
-import { hashToInt, sha256 } from '@directory/data/hash.ts';
+import { hashToInt, isSuppressed, sha256 } from '@directory/data/hash.ts';
 import { fold, isBestHubIndexable, isCategoryHubIndexable, isCityHubIndexable, isCountryHubIndexable, isCreatorIndexable, isRenderable, THRESHOLDS } from '@directory/data/index-gates.ts';
 import { relatedCreators } from '@directory/data/related.ts';
 import { LOCALES, type Creator, type LinkType, type Locale } from '@directory/data/types.ts';
@@ -86,9 +86,10 @@ export function createSite(input: SiteInput): Site {
   const HREFS = { method: href(U.page(slugs.method)), free: href(U.free), trials: href(U.trials), best: href(U.best), new: href(U.new), home: href(U.home) };
 
   // --- pool ----------------------------------------------------------------------------------------
-  const suppressed = (c: Creator): boolean => suppression.has(sha256(`${c.platform}:${c.handle}`));
+  const suppressed = (c: Creator): boolean => isSuppressed(suppression, c.platform, c.handle);
   const pool = sortCreators(input.snapshot.filter((c) => isRenderable(c) && !suppressed(c) && c.locales.includes(locale)));
   const preview = pool.some((c) => c.verification_source.startsWith('fixture:')) ? copy.preview : undefined;
+  const previewTitle = preview && keywords.previewTitle;
   const indexableCreators = pool.filter(isCreatorIndexable);
   const cityByLabel = new Map(cities.map((c) => [c.label, c]));
   /** Deck entry for a creator's city: `name`/label match, and the country must agree when both sides state one (Córdoba AR ≠ ES). */
@@ -179,7 +180,10 @@ export function createSite(input: SiteInput): Site {
       const cards = all.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE).map(card);
       const indexable = spec.indexable && n === 1;
       const pageLabel = copy.pager.current(n, total);
-      const description = n === 1 ? spec.description : describe([pageLabel + '.', spec.description]);
+      const title = previewTitle ? previewTitle(spec.title, n) : n > 1 ? `${spec.title} – ${pageLabel}` : spec.title;
+      const description = preview
+        ? describe(n === 1 ? [preview, spec.title + '.'] : [preview, pageLabel + '.', spec.title + '.'])
+        : n === 1 ? spec.description : describe([pageLabel + '.', spec.description]);
       const faq = n === 1 && spec.faq && spec.faq.length > 0 ? faqBlock(spec.faq) : undefined;
       const h1 = n === 1 ? spec.h1 : `${spec.h1} – ${pageLabel}`;
       const crumbs = n === 1 ? spec.crumbs : [
@@ -194,7 +198,7 @@ export function createSite(input: SiteInput): Site {
       views.push({
         kind: spec.kind, path: pathOf(self), url: self, segment: n > 1 ? [spec.segment, n].filter((x) => x !== undefined).join('/') : spec.segment, indexable,
         head: {
-          title: n > 1 ? `${spec.title} – ${pageLabel}` : spec.title, description, canonical: self, alternates: spec.alternates(indexable, self),
+          title, description, canonical: self, alternates: spec.alternates(indexable, self),
           robots: indexable ? 'index' : 'noindex', jsonld, og: { siteName: config.siteName, locale: config.ogLocale }, lcp: guide ? undefined : lcpOf(cards),
           prev: n > 1 ? pageUrl(n - 1) : undefined, next: n < total ? pageUrl(n + 1) : undefined,
         },
@@ -308,7 +312,7 @@ export function createSite(input: SiteInput): Site {
     const ranked = bestRanking(pool, today, BEST_CAP);
     const slots: BestSlots = { ...slotsFor(ranked, 'best'), shown: ranked.length, cities: top(countBy(ranked, (c) => (c.city ? [c.city] : [])), 6), categories: top(countBy(ranked, (c) => c.tags), 6).map(tagLabel) };
     hubs.push(...hubPages({
-      kind: 'best', base: U.best, segment: undefined, title: keywords.best.title(ranked.length, year), description: describe(keywords.best.description(slots)),
+      kind: 'best', base: U.best, segment: undefined, title: keywords.best.title(preview ? 0 : ranked.length, year), description: describe(keywords.best.description(slots)),
       h1: copy.best.h1, note: copy.best.note(slots), lead: copy.best.lead(slots), prose: copy.best.prose(slots), creators: ranked, indexable: isBestHubIndexable(indexableCreators.length), count: indexableCreators.length,
       cardsHeading: copy.headings.ranked, ordered: true,
       facets: [categoryFacet(categoryFacets, copy.headings.categories), ...countryFacetsFor(copy.country?.headings.all ?? ''), cityFacet(byCount(cityFacets, 6), copy.headings.cities)], faq: copy.best.faq(slots),
@@ -370,6 +374,7 @@ export function createSite(input: SiteInput): Site {
       ...(copy.rows.linksChecked && copy.linkDate ? [{ label: copy.rows.linksChecked, value: copy.linkDate(c.links_checked) }] : []),
     ];
     const h1 = `${c.name} (@${c.handle})`;
+    const account = `@${c.handle} · ${copy.platform[c.platform]}`;
     const photo = image ? imageUrl(config.imageBase, image.hash, largestRendition(image).name, 'webp') : undefined;
     const jsonld: JsonLdNode[] = [org, web];
     // Permission to list an account doesn't establish authorship, affiliation or even a single person.
@@ -380,10 +385,10 @@ export function createSite(input: SiteInput): Site {
     return {
       path: pathOf(self), url: self, segment: c.slug, indexable,
       head: {
-        title: keywords.creator.title({ name: c.name, handle: c.handle, platform: c.platform === 'onlyfans' ? null : copy.platform[c.platform], place }),
-        description: describe(keywords.creator.description({ name: c.name, handle: c.handle, platform: c.platform, place, tags: c.tags.map(tagLabel), links, verified: copy.monthYear(c.last_verified) })),
+        title: previewTitle ? previewTitle(account) : keywords.creator.title({ name: c.name, handle: c.handle, platform: c.platform === 'onlyfans' ? null : copy.platform[c.platform], place }),
+        description: preview ? describe([preview, account + '.']) : describe(keywords.creator.description({ name: c.name, handle: c.handle, platform: c.platform, place, tags: c.tags.map(tagLabel), links, verified: copy.monthYear(c.last_verified) })),
         canonical: self, alternates: alternatesFor(indexable, c.locales as Locale[], (l) => partnerUrl(l, SLUG_TABLE[l].creator, c.slug)), robots: indexable ? 'index' : 'noindex', jsonld,
-        og: { siteName: config.siteName, locale: config.ogLocale, type: 'profile', image: photo },
+        og: { siteName: config.siteName, locale: config.ogLocale, type: preview ? 'website' : 'profile', image: preview ? undefined : photo },
         lcp: image ? { href: imageUrl(config.imageBase, image.hash, largestRendition(image).name, 'avif'), imagesrcset: srcset(config.imageBase, image, 'avif'), imagesizes: MAIN_SIZES, type: 'image/avif' } : undefined,
       },
       main: { template: 'creator' }, crumbs, h1, name: c.name, image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase,
@@ -400,7 +405,8 @@ export function createSite(input: SiteInput): Site {
   const home: HomeView = {
     path: 'index.html', url: U.home, segment: undefined, indexable: true,
     head: {
-      title: keywords.home.title(pool.length, year), description: describe(keywords.home.description(pool.length)), canonical: U.home,
+      title: previewTitle ? previewTitle(keywords.home.title(0, year)) : keywords.home.title(pool.length, year),
+      description: preview ? describe([preview, keywords.home.title(0, year) + '.']) : describe(keywords.home.description(pool.length)), canonical: U.home,
       alternates: alternatesFor(true, partnerLocales, (l) => partnerUrl(l)), robots: 'index',
       jsonld: [web, org, ...list(homeCards), ...(preview || locale === 'en' ? [] : [faqPage(homeFaq.items)])], og: { siteName: config.siteName, locale: config.ogLocale }, lcp: locale === 'en' ? undefined : lcpOf(homeCards),
     },

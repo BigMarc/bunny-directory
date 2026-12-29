@@ -1,6 +1,7 @@
 // Fixture-only HTTP check, run via check-site.mjs. Never follow an external or redirected URL.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { WIDTHS } from '../packages/core/images/picture.ts';
 import { extractPage } from '../packages/core/gates/extract.ts';
 
 export async function crawl(base, chromium, redirects) {
@@ -10,8 +11,16 @@ export async function crawl(base, chromium, redirects) {
   assert.equal(site.config.siteUrl, base);
   assert.equal(site.config.open, false);
   const views = [site.home, ...site.hubs, ...site.creators, site.magazine, ...site.articles, ...site.statics];
-  const files = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('.html'));
-  assert.deepEqual(files.sort(), [...views, site.notFound].map((p) => p.path).sort());
+  const output = readdirSync('dist', { recursive: true });
+  const files = output.filter((f) => f.endsWith('.html'));
+  const images = new Set();
+  for (const { image } of site.creators) if (image) {
+    for (const w of WIDTHS) for (const ext of ['avif', 'webp']) images.add(`img/${image.hash}-${w}.${ext}`);
+  }
+  assert.deepEqual(new Set(output.filter((p) => p.startsWith('img/'))), images, 'Unexpected or missing creator assets');
+  const comparison = '/agency-comparison/';
+  const comparisonFile = 'agency-comparison/index.html';
+  assert.deepEqual(files.sort(), [...views.map((p) => p.path), site.notFound.path, comparisonFile].sort());
 
   async function get(path, status = 200, location) {
     const url = new URL(path, base);
@@ -43,10 +52,49 @@ export async function crawl(base, chromium, redirects) {
   let links = 0, graphs = 0;
   const browser = await chromium.launch();
   try {
+    for (const javaScriptEnabled of [false, true]) {
+      const tab = await browser.newPage({ javaScriptEnabled, viewport: { width: 375, height: 812 } });
+      await tab.route('**/*', (r) => new URL(r.request().url()).origin === base ? r.continue() : r.abort());
+      assert.equal((await tab.goto(base + comparison)).status(), 200);
+      await tab.locator('#age').waitFor({ state: 'visible' });
+      if (javaScriptEnabled) await tab.keyboard.press('Escape');
+      assert(await tab.locator('#age').isVisible());
+      assert(await tab.locator('main').isHidden());
+      await tab.locator('#age button[value=yes]').click();
+      await tab.locator('main').waitFor({ state: 'visible' });
+      assert(await tab.locator('#age').isHidden());
+      if (javaScriptEnabled) {
+        await tab.locator('#open').click();
+        assert(await tab.locator('dialog[aria-labelledby="compare-title"]').isVisible());
+        await tab.reload();
+        assert(await tab.locator('#age').isHidden());
+      }
+      await tab.close();
+    }
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.route('**/*', (r) => r.abort());
     for (const [path, depth] of queue) {
       const html = await get(path);
+      if (path === comparison) {
+        const info = extractPage(html, comparisonFile, base);
+        assert.equal(info.canonical, base + comparison);
+        assert.equal(info.robots, 'noindex,nofollow');
+        assert(html.includes(`property="og:url" content="${info.canonical}"`));
+        assert.match(html, /<meta name="rating" content="adult">/);
+        assert.match(html, /<meta name="rating" content="RTA-5042-1996-1400-1577-RTA">/);
+        assert.match(html, /<dialog class="age" id="age" open/);
+        assert.match(html, /<form method="dialog">/);
+        assert.match(html, /Recommended agencies[^]*?Bunny Agency[^]*?Bambi Agency[^]*?id="ranking"/);
+        ids.set(path, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+        for (const link of info.links) {
+          const u = new URL(link, info.canonical);
+          if (u.origin !== base) continue;
+          assert(u.pathname === path || views.some((v) => v.url === base + u.pathname));
+          if (u.hash) anchors.push([u.pathname, u.hash.slice(1)]);
+          links++;
+        }
+        continue;
+      }
       const view = views.find((v) => v.url === base + path);
       assert(view, 'Missing route in source');
       const p = extractPage(html, view.path, base);
@@ -55,6 +103,11 @@ export async function crawl(base, chromium, redirects) {
       assert.deepEqual(p.alternates, []);
       assert.equal(p.title, view.head.title);
       assert.equal(p.description, view.head.description);
+      if (site.preview && (view.cards || p.isCreatorPage)) {
+        assert.match(p.title, /^Preview: /);
+        assert.match(p.description, /^Preview only/);
+        assert.doesNotMatch(html, /property="og:(?:image"|type" content="profile")/);
+      }
       assert(!titles.has(p.title) && !descriptions.has(p.description), `Duplicate metadata on ${path}`);
       titles.add(p.title);
       descriptions.add(p.description);
@@ -133,7 +186,8 @@ export async function crawl(base, chromium, redirects) {
     }
   } finally { await browser.close(); }
   for (const [path, id] of anchors) assert(ids.get(path)?.has(id), `Broken fragment #${id}`);
-  assert.equal(queue.size, views.length, 'Orphan pages');
+  assert(queue.has(comparison), 'Missing link to agency comparison');
+  assert.equal(queue.size, views.length + 1, 'Orphan pages');
   assert(Math.max(...queue.values()) <= 3);
   assert.equal(redirects.size, 6);
   for (const [from, to] of redirects) {
@@ -144,7 +198,7 @@ export async function crawl(base, chromium, redirects) {
   for (const path of ['/api/', '/admin/', '/_manifest.json', '/_indexnow.json', '/creators/missing-example/', '/free-onlyfans/1/', '/free-trials/9999/', '/category/unknown/']) {
     assert.match(await get(path, 404), /href="\/removal\/"/);
   }
-  for (const path of ['/software/', '/free-onlyfans/', '/magazine/']) {
+  for (const path of ['/software/', '/free-onlyfans/', '/magazine/', comparison]) {
     await get(path.slice(0, -1), 301, path);
     for (const suffix of ['index.html', '?q=example&sort=desc']) {
       const variant = extractPage(await get(path + suffix), 'index.html', base);

@@ -68,7 +68,7 @@ const review = (a: Agency) => {
   const caution = known(notes) ? cell(notes.value, notes) : '';
   const advice = editorial[a.slug];
   if (!advice) return caution || escape(a.watch_out[0] ?? 'Check the terms in your contract.');
-  return `${caution}<details${caution ? '' : ' open'}><summary>Editorial review</summary><p>${escape(advice)}</p></details>`;
+  return `${caution}<details${caution ? '' : ' open'}><summary>What to check</summary><p>${escape(advice)}</p></details>`;
 };
 const card = (a: Agency, apply: string, lines: string): string => `<section>
 <h3>${escape(a.name)}</h3>
@@ -106,6 +106,7 @@ ${RECOMMENDED}
 <h2>The ten highest scores</h2>
 <p>Scores reflect published terms and cannot predict earnings or service quality. The comparison includes all ${agencies.length} agencies, including those with limited evidence. We could read ${research.readable_count} sites. Evidence checked ${research.checked_from === research.checked_to ? 'on' : 'from ' + longDate(research.checked_from) + ' to'} ${longDate(research.checked_to)}. ${(process.env.BUILD_DATE ?? new Date().toISOString().slice(0, 10)) > research.valid_through ? 'This snapshot is overdue for review. Treat the results as historical.' : ''}</p>
 <p>Across the full dataset, Bunny Agency ranks ${bunny.rank} (${bunny.score.toFixed(1)} points) and Bambi Agency ranks ${bambi.rank} (${bambi.score.toFixed(1)} points). Equal scores share a rank. <a href="${h('how-we-verify')}#agency-scores">How the score is made</a> lists every criterion and its weight.</p>
+<p>On a small screen, scroll the table sideways to compare commissions, login access and notice periods.</p>
 ${TABLE}
 <p>“Net” starts with the amount left after the platform fee. Check which other deductions the agency makes before calculating commission. “Not published” means we could not confirm a term from the available sources. Never treat a missing fee as zero.</p>
 <h2>What to ask before you sign</h2>

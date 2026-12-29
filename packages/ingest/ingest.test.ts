@@ -97,13 +97,17 @@ function harness(opts: HarnessOptions = {}) {
     return base(url, init);
   };
   const adapters = { a: adapter(opts.a ?? []), b: adapter(opts.b ?? []) };
-  return { store, fetches, run: () => run({ env: opts.env ?? {}, fetchFn, store, suppressionFile, dryRun: false }, adapters) };
+  return { store, fetches, run: (sources = adapters) => run({ env: opts.env ?? {}, fetchFn, store, suppressionFile, dryRun: false }, sources) };
 }
 
 afterEach(() => vi.restoreAllMocks());
 const quiet = (): ReturnType<typeof vi.spyOn> => vi.spyOn(console, 'error').mockImplementation(() => {});
 
 describe('suppression', () => {
+  it('uses a stable removal key and rejects malformed suppression hashes', async () => {
+    expect(suppressionKey('onlyfans', 'aNna')).toBe(suppressionKey('onlyfans', 'anna'));
+    await expect(harness({ a: [draft()], suppression: ['invalid'] }).run()).rejects.toThrow(/sha256/);
+  });
   it('a suppressed handle present in both sources appears in no snapshot', async () => {
     const h = harness({ a: [draft()], b: [draft({ global: true })], suppression: [suppressionKey('onlyfans', 'anna')] });
     const { stats } = await h.run();
@@ -138,6 +142,36 @@ describe('adapter isolation', () => {
     const { stats } = await h.run();
     expect(stats['fetch.a.raw']).toBe(0);
     expect(json<Creator[]>(h.store, snapshotKey('hu')).map((c) => c.handle)).toEqual(['anna']);
+  });
+});
+
+describe('unprojected roster evidence', () => {
+  const row = { ...HB[0], listingConsentAt: '2026-12-01T10:00:00Z', linksCheckedAt: '2026-12-20', showPhoto: true };
+  const sources = (...rows: unknown[]) => ({ a: { fetchRaw: async () => rows, toCreator: hoppybunny.toCreator }, b: adapter([]) });
+  const env = { ...ADULT, BUILD_DATE: '2026-12-29' };
+
+  it('rejects contradictions before image work and never infers language from country', async () => {
+    const h = harness({ env });
+    for (const patch of [{ age: 17 }, { verified: false }, { listingConsentAt: '2026-12-01 revoked' },
+      { listingConsentAt: '2026-11-31' }, { tags: ['teen', 'fit'] }, { languages: [] }]) {
+      expect((await h.run(sources({ ...row, ...patch }))).creators).toEqual([]);
+    }
+    expect(h.fetches).toEqual([]);
+    const { creators } = await h.run(sources({ ...row, age: 18, linksCheckedAt: '2026-12-20-invalid' }));
+    expect(creators[0]?.locales).toEqual(['en']);
+    expect(creators[0]?.links).toEqual({ vip: CMG[0]!.paidOfUrl });
+    expect(json<Creator[]>(h.store, snapshotKey('es'))).toEqual([]);
+  });
+
+  it('honours an explicit deactivation alongside a duplicate and when the last account leaves', async () => {
+    const h = harness({ env });
+    const removed = { ...row, active: false };
+    expect((await h.run(sources(row))).creators[0]?.links.trial).toBe(CMG[0]!.freeOfUrl);
+    await h.run(sources(removed));
+    expect(json<Creator[]>(h.store, snapshotKey('en'))).toEqual([]);
+    expect((await h.run(sources(removed, row))).creators).toEqual([]);
+    expect((await h.run(sources(row, removed))).creators).toEqual([]);
+    await expect(h.run(sources())).rejects.toThrow(/shrank/);
   });
 });
 

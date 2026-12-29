@@ -109,6 +109,10 @@ describe('EN launch switch and limits', () => {
   it('does not publish synthetic offers as facts and only describes permitted profile fields', () => {
     expect(site.preview).toContain('examples');
     for (const p of [site.home, ...site.hubs, ...site.creators]) {
+      expect(p.head.title).toMatch(/^Preview: /);
+      expect(p.head.description).toMatch(/^Preview only/);
+      expect(p.head.og.image).toBeUndefined();
+      expect(p.head.og.type).not.toBe('profile');
       expect(p.head.jsonld.map((node) => node['@type'])).not.toContain('ProfilePage');
       expect(p.head.jsonld.map((node) => node['@type'])).not.toContain('ItemList');
       expect(p.head.jsonld.map((node) => node['@type'])).not.toContain('FAQPage');

@@ -24,6 +24,7 @@ const LINK_SENTENCE: Record<string, string> = {
 const from10 = (n: number, withCount: string, without: string): string => (n >= 10 ? withCount : without);
 
 export const keywords: Keywords = {
+  previewTitle: (title, page) => `Preview: ${title}${page && page > 1 ? ` · ${page}` : ''}`,
   brand: (title) => (tokens(title).some((t) => BRAND_TOKENS.has(t)) ? title : `${title} | ${SITE_NAME}`),
 
   home: {
