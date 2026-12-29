@@ -2,8 +2,9 @@
 
 The approved apex is the host in `SITE_URL` in `.env.example`.
 
-Checked 2026-12-29 (step 3.3). Branch `network/2027`, `origin` = `BigMarc/bunny-directory`. GitHub `main`
-(`c5ef0c1`) is an ancestor of the branch, so no merge was needed and the branch can go up as it is.
+Checked 2026-12-29 (step 3.3, second pass). Branch `network/2027` at `e934322` (27 commits ahead of `main`),
+`origin` = `BigMarc/bunny-directory`. GitHub `main` (`c5ef0c1`) is an ancestor of the branch, so no merge
+was needed and the branch can go up as it is.
 
 ## How the build sits in the repository
 
@@ -73,6 +74,7 @@ No database, no bindings, no secret changes beyond these. Build args (Coolify "b
 
 ## What this step changed
 
+First pass (step 3.3):
 - `package.json`, `pnpm-lock.yaml`, `vendor/creator-directory-data-1.1.0.tgz`: dataset vendored (RELEASE.md way a,
   verified 1.1.0 archive, SHA-256 `17ad7a7d…4bf79`). No test or script reads `../../creator-directory-data`.
   The Dockerfile copies the whole context before `pnpm install`, so `vendor/` is in.
@@ -80,9 +82,21 @@ No database, no bindings, no secret changes beyond these. Build args (Coolify "b
 - `Dockerfile`: passes `CREATOR_RELATIONSHIP`; no longer copies the raw `data/images` cache to `/srv/img`.
   `scripts/build-site.mjs`: removed the guard that refused exactly that copy (it made every public build fail).
 
+Second pass (step 3.3):
+- `vendor/creator-directory-data-1.1.0.tgz` → `vendor/creator-directory-data-1.2.0.tgz`: upgraded to dataset 1.2.0
+  (SHA-256 `9ff7ab8c…06995`). `package.json` and `pnpm-lock.yaml` updated. The old 1.1.0 tarball is removed.
+- Committed source changes left by an earlier step (SEO results, crawl script, ingest improvements, public-record
+  hash, comparison page, screenshots).
+
 ## Proof away from this Mac's folders
 
-Fresh clone in `/tmp`, branch `network/2027` at `35f311a`, colima Docker (arm64, not the host's amd64):
+**Second pass** — fresh clone in `/tmp/fofc-verify-*`, branch `network/2027` at `e934322`, dataset 1.2.0:
+
+- `pnpm install --frozen-lockfile`: passes with the vendored 1.2.0 tarball, no path outside the clone needed.
+- `pnpm test`: 348 tests in 36 files, all pass.
+- `LOCALES=en FIXTURES=1 pnpm build`: 111 pages built. Temp folder removed.
+
+**First pass** — fresh clone in `/tmp`, branch at `35f311a`, colima Docker (arm64):
 
 - `docker build` without roster or fixtures stops as designed (`data/creators.en.json missing`); `pnpm install
   --frozen-lockfile` inside the image passes with the vendored dataset.
@@ -90,7 +104,7 @@ Fresh clone in `/tmp`, branch `network/2027` at `35f311a`, colima Docker (arm64,
   `images/manifest.json`: passes, 22 pages, empty sitemap. Container: `/health` 200 with both headers inside
   (`wget`) and outside, `/img/manifest.json` 404, no `HEALTHCHECK`, CMD `caddy run`.
 - `docker build` with `FIXTURES=1` and a local URL: 111 pages; redirects, `/es/` 410 and `www` 301 answer as listed.
-- `pnpm install --frozen-lockfile`, `pnpm test` (345 tests, 36 files), `pnpm lint`: pass. Temp folders removed.
+- `pnpm install --frozen-lockfile`, `pnpm test` (345 tests, 36 files), `pnpm lint`: pass.
 
 ## Commands for Marc (not run)
 
