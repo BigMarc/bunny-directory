@@ -19,16 +19,17 @@ export const en: Deck = {
 
   platformLabels: { onlyfans: 'OnlyFans', fansly: 'Fansly', other: 'the creator platform' },
 
-  linkLabels: { free: 'a free page', trial: 'a trial', vip: 'a VIP page' },
+  properTags: ['asian', 'latina'],
+  linkLabels: { free: 'a free page', trial: 'a trial', vip: 'a paid page' },
 
   linkDetail: {
     free: 'Following the free page costs nothing, but single posts and messages on it can have a price.',
     trial: 'A trial opens a paid page for a limited time, so check on the platform what happens on the day it ends.',
-    vip: 'The VIP page is a paid subscription, and the entry has no free page for this creator.',
+    vip: 'The paid page has a monthly price, and the entry has no free page for this creator.',
     'free+trial': 'The free page costs nothing to follow, and the trial opens the paid page for a limited time.',
-    'free+vip': 'The free page costs nothing to follow, and the VIP page is a separate paid subscription.',
-    'trial+vip': 'The trial opens the paid page for a limited time, and the VIP link is the normal paid subscription.',
-    'free+trial+vip': 'The free page costs nothing to follow, the trial opens the paid page for a limited time, and the VIP page is a paid subscription.',
+    'free+vip': 'The free page costs nothing to follow, and the paid page is a separate subscription.',
+    'trial+vip': 'The trial opens the paid page for a limited time, and the other link is the normal paid subscription.',
+    'free+trial+vip': 'The free page costs nothing to follow, the trial opens the paid page for a limited time, and the paid page has a monthly price.',
   },
 
   socialLabels: {
@@ -134,7 +135,7 @@ export const en: Deck = {
       (s) => `The creator can also be reached on ${s.socialList}. Please keep in mind that messages there are private and public life at once, and that asking for free content in the comments is a quick way to get blocked.`,
       (s) => `@${s.handle} is linked with ${s.socialList} in this entry. When the handle on another network is a little different, look for the ${s.platform} link in that profile. It should lead to the same account as the button here.`,
       (s) => `There are also links to ${s.socialList}. They are normal outgoing links without any tracking. They open the public profile directly, and this site does not know whether you followed one, so use them as you like.`,
-      (s) => `Beside the ${s.platform} account, ${s.name} keeps ${s.socialList}. A profile with older posts and a matching link is a good sign that you are looking at the real person and not at a copy made last week.`,
+      (s) => `Beside the ${s.platform} account, ${s.name} keeps ${s.socialList}. A profile with older posts and a matching link is a good sign that this is the right account and not a copy made last week.`,
       (s) => `This entry includes ${s.socialList}. If you are not sure whether an account is genuine, start there: look for the oldest posts, compare the photos, and check where the link in the bio takes you.`,
       (s) => `Public profiles on record: ${s.socialList}. We only list them, we do not copy posts or pictures from them, and the creator decides which of them appear here and which of them stay out.`,
     ],

@@ -101,7 +101,7 @@ describe('buildSlots', () => {
     expect(s.place).toBe('Berlin, Germany');
     expect(s.languageList).toBe('German and English');
     expect(s.tagList).toBe('blonde, fit and tattooed');
-    expect(s.linkPhrase).toBe('a free page, a trial and a VIP page');
+    expect(s.linkPhrase).toBe('a free page, a trial and a paid page');
     expect(s.socialList).toBe('Instagram and X');
     expect(s.listedSince).toBe('March 2026');
     expect(s.verifiedOn).toBe('August 2026');
