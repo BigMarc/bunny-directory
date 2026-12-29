@@ -88,7 +88,7 @@ export const copy: SiteCopy = {
   // --- home -------------------------------------------------------------------------------------
   home: {
     h1: 'Free OnlyFans: what is free, and what is not',
-    lead: (s) => `An OnlyFans page can be free to follow, but “free” rarely means everything. Here is what you get for nothing, what still costs money${s.count ? ', and which creators offer it.' : '.'}`,
+    lead: (s) => `An OnlyFans page can be free to follow, but “free” rarely means everything. Here is what you get for nothing, ${s.count ? 'what still costs money, and which creators offer it.' : 'and what still costs money.'}`,
     intro: (s) => [
       'There are two ways to see an OnlyFans page without paying a monthly price. A free page has no monthly price at all. A free trial opens a paid page for a limited time. On both, single posts and messages can still have their own price, so check the amount on the button before you press it.',
       s.count
