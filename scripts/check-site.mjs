@@ -29,7 +29,7 @@ const gone = /@es path \/es \/es\/\*[\s\S]*?handle @es \{\s*respond "Gone" 410/.
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const path = normalize(decodeURIComponent(url.pathname));
-  res.setHeader('X-Robots-Tag', process.env.X_ROBOTS_TAG ?? 'noindex, nofollow');
+  res.setHeader('X-Robots-Tag', process.env.X_ROBOTS_TAG ?? 'all');
   if (redirects.has(path)) return res.writeHead(301, { Location: redirects.get(path) }).end();
   if (gone && /^\/es(?:\/|$)/.test(path)) return res.writeHead(410).end();
   if (!path.endsWith('/') && existsSync(join('dist', path, 'index.html'))) {

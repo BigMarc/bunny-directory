@@ -67,10 +67,8 @@
 		file_server
 	}
 
-	# Defaults to noindex so a build running on synthetic fixtures can never be indexed on the
-	# rented domain. Set X_ROBOTS_TAG=all on the service once data/creators.*.json is real.
 	header {
-		X-Robots-Tag "{$X_ROBOTS_TAG:noindex, nofollow}"
+		X-Robots-Tag "{$X_ROBOTS_TAG:all}"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
