@@ -1,4 +1,6 @@
-# Landing: freeonlyfanscreator.com → BigMarc/bunny-directory
+# English creator directory → BigMarc/bunny-directory
+
+The approved apex is the host in `SITE_URL` in `.env.example`.
 
 Checked 2026-12-29 (step 3.3). Branch `network/2027`, `origin` = `BigMarc/bunny-directory`. GitHub `main`
 (`c5ef0c1`) is an ancestor of the branch, so no merge was needed and the branch can go up as it is.
@@ -37,7 +39,7 @@ On the next deploy of this branch:
   The roster does not send these yet (PLAN.md question 4), so a real build today has 0 creators and 22 pages;
   every creator profile, city and category hub goes 404. Proven with an empty roster in the image build.
 - **Forms:** none opened or closed. The only `<form>` is `method="dialog"` in the new 18+ notice on every page.
-- **Other host names:** none. Only `freeonlyfanscreator.com` resolves (A `144.76.185.29`); `www.` and
+- **Other host names:** none. Only the apex resolves (A `144.76.185.29`); `www.` and
   `bestonlyfanscreator.com` have no DNS record. Caddy still 301s any `www.` host to `APEX_HOST`.
 
 ## Switches that keep the site out of Google
@@ -57,11 +59,11 @@ No database, no bindings, no secret changes beyond these. Build args (Coolify "b
 
 - **New and required, the build fails without them:** `ORG_NAME`, `CONTACT_EMAIL`, `ORG_ADDRESS`,
   `CREATOR_RELATIONSHIP` (the approved disclosure of our relation to the listed creators).
-- As before: `SITE_URL=https://freeonlyfanscreator.com`, `SOURCE_HOPPYBUNNY_REPO`/`_TOKEN` and/or
+- As before: `SITE_URL` (the HTTPS origin in `.env.example`), `SOURCE_HOPPYBUNNY_REPO`/`_TOKEN` and/or
   `SOURCE_CHECKMYGIRLS_API`/`_TOKEN`, `ADULT_VERIFICATION_SOURCE`, `SNAPSHOT_BUCKET_URL`/`_KEY`;
   optional `IMAGE_BASE_URL`, `ORG_URL`, `ORG_SAME_AS`, `AUTHOR_NAME`, `INDEXNOW_KEY`, `BUILD_DATE`, `SEZNAM_WMT_CODE`.
 - `LOCALES`: leave unset (= `en`). `es` is blocked by the 410 rule.
-- Runtime: `APEX_HOST=freeonlyfanscreator.com`, `PORT` (Caddy defaults to 8080), `X_ROBOTS_TAG` unset.
+- Runtime: `APEX_HOST` (the same host without the scheme), `PORT` (Caddy defaults to 8080), `X_ROBOTS_TAG` unset.
   `BUNNYHOST_REVISION`/`BUNNYHOST_IMAGE_DIGEST` are injected by BunnyHost; `/health` echoes them.
 - **Deploy path is open.** `bunny preflight` still reports one error: the lockfile is pnpm's and the BunnyHost
   recipe accepts npm only (bunny guide 3.1). Either the app keeps being deployed as a hand-built image (as now),
@@ -93,10 +95,10 @@ Fresh clone in `/tmp`, branch `network/2027` at `35f311a`, colima Docker (arm64,
 ## Commands for Marc (not run)
 
 ```sh
-cd /Users/marc/Documents/repos/repos_neu/network/freeonlyfanscreator.com
+# From the project root
 git push -u origin network/2027
 gh pr create --repo BigMarc/bunny-directory --base main --head network/2027 \
-  --title "freeonlyfanscreator.com: 2027 rework (English only, noindex)" --body-file LANDING.md
+  --title "English creator directory 2027 rework (English only, noindex)" --body-file LANDING.md
 ```
 
 Merging is safe for the live site (nothing deploys). Before the next deploy: set the four new build args, decide
