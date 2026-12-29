@@ -1,7 +1,8 @@
-# 3.3 · Ready for BigMarc/bunny-directory (2026-12-29)
+# 3.3 · Ready for BigMarc/bunny-directory (2026-12-29, second pass)
 
 Details in [LANDING.md](LANDING.md). Nothing pushed or deployed.
 
+**First pass:**
 - Committed the planning files and the work left by the build step (build, 345 tests, lint passed first).
 - `origin` is BigMarc/bunny-directory; GitHub `main` is already an ancestor, no merge.
 - Dataset vendored: `vendor/creator-directory-data-1.1.0.tgz`, lock file renewed with pnpm.
@@ -9,9 +10,20 @@ Details in [LANDING.md](LANDING.md). Nothing pushed or deployed.
   `CREATOR_RELATIONSHIP` and no longer ships the raw image cache, which made every public build fail.
 - Proven in a fresh `/tmp` clone: Docker image (public URL, empty roster) and `/health`, install, tests, lint.
 - MANIFEST row corrected to "reworked + sections".
-- **Open:** `bunny preflight` fails on the pnpm lockfile (BunnyHost wants npm); 4 new build args needed;
-  creator, city and category pages go 404 at the next deploy until the roster sends consent fields.
-- This section is not committed: another agent was editing this file and SEO-RESULTS.md at the same time.
+
+**Second pass:**
+- Committed source changes left by an earlier step (348 tests, 36 files, all pass; 111-page fixture build passes).
+- Upgraded dataset from 1.1.0 to 1.2.0 (`vendor/creator-directory-data-1.2.0.tgz`), removed old tarball,
+  renewed `package.json` and `pnpm-lock.yaml`.
+- Fetched origin: `main` still an ancestor of `network/2027` (28 commits ahead), no merge needed.
+- Proven in a fresh `/tmp` clone: `pnpm install --frozen-lockfile`, `pnpm test` (348/348), `FIXTURES=1` build
+  (111 pages) — all pass with no path outside the clone.
+- Updated LANDING.md with dataset 1.2.0 details and fresh verification.
+
+**Open:**
+- `bunny preflight` fails on the pnpm lockfile (BunnyHost wants npm); 4 new build args needed.
+- Creator, city and category pages go 404 at the next deploy until the roster sends consent fields.
+- Deploy path not changed: hand-built image or switch to npm workspaces before `bunny up`.
 
 # 2S.23 · Free access, trials and safety
 
