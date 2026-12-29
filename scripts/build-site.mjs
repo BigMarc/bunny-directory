@@ -4,10 +4,9 @@
 // right value derived from the origin. Each locale emits a FLAT dist/ (see the comment in
 // railway/Caddyfile.router), so nesting it under its prefix is what makes /de/stadt/ resolve.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { loadSnapshot } from '../packages/core/site/load.ts';
-import { LOCAL_HOST } from '../packages/core/site/organization.ts';
 import { WIDTHS } from '../packages/core/images/picture.ts';
 
 // pnpm runs Astro from the locale directory. Use the same snapshot for its HTML and our images.
@@ -75,12 +74,6 @@ for (const locale of LOCALES) {
   cpSync(join('locales', locale, 'dist'), locale === 'en' ? out : join(out, locale), {
     recursive: true, filter: (file) => !['_manifest.json', '_indexnow.json'].includes(basename(file)),
   });
-}
-
-// Docker also copies the raw cache into /srv/img. Refuse a public build that would bypass the allowlist.
-if (!LOCAL_HOST.test(new URL(origin).hostname) && existsSync('data/images') &&
-    readdirSync('data/images').some((file) => !existsSync(join(out, 'img', file)))) {
-  throw new Error('Public packaging would expose private cache files. Serve only dist/img.');
 }
 
 console.log(`\n[build-site] ${LOCALES.join(', ')} merged into ${out}/ at ${origin}`);

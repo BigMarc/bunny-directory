@@ -15,6 +15,8 @@ ARG ORG_NAME
 ARG ORG_URL
 ARG ORG_SAME_AS
 ARG ORG_ADDRESS
+# Required with ORG_ADDRESS for a public build (packages/core/site/organization.ts).
+ARG CREATOR_RELATIONSHIP
 ARG AUTHOR_NAME
 ARG CONTACT_EMAIL
 ARG SEZNAM_WMT_CODE
@@ -30,12 +32,10 @@ ARG SOURCE_CHECKMYGIRLS_TOKEN
 ARG ADULT_VERIFICATION_SOURCE
 ARG SNAPSHOT_BUCKET_URL
 ARG SNAPSHOT_BUCKET_KEY
-# The ingest writes renditions here; create it so the COPY below holds even for a roster with no images.
-RUN mkdir -p data/images && node scripts/build-site.mjs
+RUN node scripts/build-site.mjs
 
 FROM caddy:2-alpine
 COPY --from=build /app/dist /srv
-# Image renditions are hash-named and shared by every locale, so they are served from one /img path
-# rather than copied into each locale's tree. A Railway volume at IMAGE_ROOT overrides this.
-COPY --from=build /app/data/images /srv/img
+# dist/img already holds the visible primary renditions (scripts/build-site.mjs). The raw cache in data/images
+# (other renditions, manifest.json with source URLs) stays in the build stage.
 COPY railway/Caddyfile.single /etc/caddy/Caddyfile
