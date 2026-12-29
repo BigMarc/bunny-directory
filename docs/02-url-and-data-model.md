@@ -59,7 +59,13 @@ type Creator = {
   images: { hash: string; w: number; h: number; primary: boolean }[];
   activity?: 'online' | 'recent' | 'unknown';
   first_seen: string;            // ISO date, drives /new/ and freshness copy
-  last_verified: string;         // ISO date, drives dateModified
+  last_verified: string;         // ISO date the entry last changed, drives dateModified. Shown as "Entry last changed"
+
+  // Permissions. packages/data/public-record.ts applies them before anything is rendered.
+  consent?: string;              // ISO date the creator agreed. Without it the record is never rendered
+  city_ok?: boolean;             // may the city be shown? Hidden unless true
+  photo_ok?: boolean;            // may the photo be shown? Hidden unless true
+  links_checked?: string;        // ISO date the links were last opened. A trial link is hidden after 30 days
 
   locales: string[];             // computed
   completeness: number;          // computed 0-100
@@ -99,6 +105,9 @@ higher completeness; for `links`, union them; for `last_verified`, take the newe
 | bio ≥ 40 chars | 10 |
 | ≥1 social link | 5 |
 | activity known | 3 |
+
+City, category, combo, free and new pages are indexable from 10 creators, `/best/` from 20
+(`THRESHOLDS` in `packages/data/index-gates.ts`). The whole site stays noindex until `X_ROBOTS_TAG=all` is set for the build.
 
 **≥ 60 → indexable.** Below 60 → the page still renders (users arriving from a
 list should not hit a 404) but is `noindex,follow` and excluded from sitemaps.
@@ -141,5 +150,5 @@ drop the record — do not sanitise it and keep the creator.
 `data/suppression.json` — an array of `sha256(platform + ':' + handle)`. Applied
 after merge and before every other step. Never cleared, never rebuilt from source,
 committed to the repo, backed up. The removal form writes to it via a PR or an
-append-only endpoint. A suppressed creator's URL returns **410 Gone**, not 404, and
-is removed from the sitemap on the next build.
+append-only endpoint. A suppressed creator's URL is no longer built, so the static
+host answers 404, and it is removed from the sitemap on the next build.

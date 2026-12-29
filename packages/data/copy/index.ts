@@ -42,6 +42,7 @@ export type Deck = {
   locale: Locale;
   homeCountry?: string; // ISO code; when a creator is in this country and has a city, `place` is the city alone
   tagLabels: Record<string, string>;
+  properTags?: string[]; // tag ids whose label keeps its capital inside a sentence
   platformLabels: Record<Creator['platform'], string>;
   linkLabels: Record<LinkType, string>;
   linkDetail: Record<string, string>; // keyed "free+trial+vip" style
@@ -72,7 +73,7 @@ export function buildSlots(c: Creator, deck: Deck): Slots {
   const language = new Intl.DisplayNames([deck.locale], { type: 'language' });
   const country = c.country ? (region.of(c.country) as string) : undefined;
   const languages = c.languages.map((l) => language.of(l) as string);
-  const tags = c.tags.map((t) => proseCase(deck.tagLabels[t] ?? t));
+  const tags = c.tags.map((t) => (deck.properTags?.includes(t) ? deck.tagLabels[t]! : proseCase(deck.tagLabels[t] ?? t)));
   const links = LINK_TYPES.filter((t) => c.links[t]);
   const socials = (c.links.socials ?? []).map((s) => deck.socialLabels[s.platform] ?? capitalize(s.platform));
   const activity = c.activity === 'online' || c.activity === 'recent' ? c.activity : 'unknown';

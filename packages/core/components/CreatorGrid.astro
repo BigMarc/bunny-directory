@@ -1,4 +1,5 @@
 ---
+import { EAGER_CARDS } from '../images/picture.ts';
 import CreatorCard from './CreatorCard.astro';
 import type { Props as CardProps } from './CreatorCard.astro';
 
@@ -8,9 +9,10 @@ export interface Props {
   heading?: string;
 }
 
-const { items, eagerCount = 4, heading } = Astro.props;
+const { items, eagerCount = EAGER_CARDS, heading } = Astro.props;
+const firstImage = items.findIndex((item) => item.image);
 ---
 {heading && <h2>{heading}</h2>}
 <ul class="grid" data-nocopy>
-  {items.map((item, i) => <CreatorCard {...item} eager={i < eagerCount} priority={i === 0 && eagerCount > 0} />)}
+  {items.map((item, i) => <CreatorCard {...item} eager={i < eagerCount} priority={i === firstImage && i < eagerCount} />)}
 </ul>

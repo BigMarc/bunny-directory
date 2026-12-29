@@ -1,6 +1,7 @@
 // Public surface of @directory/data — pure functions, zero I/O.
 export * from './types.ts';
 export { score } from './completeness.ts';
+export { publicRecord } from './public-record.ts';
 export * from './index-gates.ts';
 export { buildFacets, sortCreators, type ComboEntry, type FacetEntry, type Facets } from './facets.ts';
 export { relatedCreators, relatedScore } from './related.ts';

@@ -19,9 +19,29 @@
 	encode zstd gzip
 	root * /srv
 
+	# --- BunnyHost readiness check (bunny guide 3.3): 200, no redirect, no cache, both headers read at request time
+	handle /health {
+		header Cache-Control no-store
+		header X-BunnyHost-Revision {env.BUNNYHOST_REVISION}
+		header X-BunnyHost-Image-Digest {env.BUNNYHOST_IMAGE_DIGEST}
+		respond "ok" 200
+	}
+
 	# --- canonical host: strip www -------------------------------------
 	@www header_regexp Host ^www\.(.+)$
 	redir @www https://{$APEX_HOST}{uri} 301
+
+	# --- pages that moved or went away (PLAN.md section 5) -----------------
+	@trials_article path /magazine/free-onlyfans-vs-free-trials /magazine/free-onlyfans-vs-free-trials/
+	redir @trials_article /free-trials/ 301
+	@old_articles path /magazine/how-to-find-onlyfans-creators /magazine/how-to-find-onlyfans-creators/ /magazine/onlyfans-creators-by-city-guide /magazine/onlyfans-creators-by-city-guide/
+	redir @old_articles / 301
+
+	# The Spanish edition is offline (PLAN.md question 27). Remove this block before it comes back.
+	@es path /es /es/*
+	handle @es {
+		respond "Gone" 410
+	}
 
 	# --- images: ONE origin path for all six locales ---------------------
 	# Renditions are named by a hash of their bytes (packages/ingest/images.ts), so the same image
@@ -47,10 +67,8 @@
 		file_server
 	}
 
-	# Defaults to noindex so a build running on synthetic fixtures can never be indexed on the
-	# rented domain. Set X_ROBOTS_TAG=all on the service once data/creators.*.json is real.
 	header {
-		X-Robots-Tag "{$X_ROBOTS_TAG:noindex, nofollow}"
+		X-Robots-Tag "{$X_ROBOTS_TAG:all}"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"

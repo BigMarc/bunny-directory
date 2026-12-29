@@ -18,6 +18,8 @@ ship in v1.
 1. **Static output only.** Astro SSG. Zero SSR in v1. Zero client JS except two
    tiny islands (filter, swipe) that progressively enhance already-rendered HTML.
    Every creator visible in a list must exist in the served HTML.
+   The 18+ question is a small inline script on top of that (`AgeNotice.astro`): it only opens and
+   closes a dialog, and the text of the page is in the HTML underneath.
 2. **No third-party scripts.** No Google Analytics, no ad tags, no consent banner.
    Self-hosted Umami/Plausible only. This is a Core Web Vitals decision and a
    GDPR/cookie-banner-avoidance decision at the same time.

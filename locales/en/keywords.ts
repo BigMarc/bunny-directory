@@ -1,6 +1,5 @@
-// Title and meta patterns (prompts/10 §Title / meta, revised by docs/06 §D): "OnlyFans" at most once per <title>,
-// the "| {brand}" suffix only where no ≥4-char site-name token is already in the title (gate 21). The free-hub
-// pattern is the decided replacement from docs/investigations/core-engine-findings.md §2.
+// Title and meta patterns: ≤60 and 120–155 chars, "OnlyFans" at most once per <title>, the "| {brand}" suffix only where
+// no ≥4-char site-name token is already in the title (gate 21). A number appears only from 10 creators (PLAN.md).
 import type { Keywords } from '@directory/core/site/types.ts';
 import { copy } from './copy.ts';
 
@@ -8,81 +7,84 @@ const SITE_NAME = copy.siteName;
 const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const tokens = (s: string): string[] => fold(s).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4);
 const BRAND_TOKENS = new Set(tokens(SITE_NAME));
-const lower = (s: string): string => (s === s.toUpperCase() ? s : s.toLowerCase());
+const lower = (s: string): string => (s === s.toUpperCase() || s === 'Asian' || s === 'Latina' ? s : s.toLowerCase());
 const list = (items: string[]): string => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 const LINK_SENTENCE: Record<string, string> = {
   '': 'Official links only.',
-  free: 'Free page available.',
-  trial: 'Free trial link available.',
-  vip: 'VIP page, no free tier.',
-  'free+trial': 'Free page and free trial available.',
-  'free+vip': 'Free page plus a VIP subscription.',
-  'trial+vip': 'Free trial plus a VIP subscription.',
-  'free+trial+vip': 'Free page, free trial and VIP subscription.',
+  free: 'Free page listed.',
+  trial: 'Trial link listed. Check the end date.',
+  vip: 'Paid page, no free one listed.',
+  'free+trial': 'Free page and trial link listed.',
+  'free+vip': 'Free page and a paid page.',
+  'trial+vip': 'Free trial for a paid page.',
+  'free+trial+vip': 'Free page, free trial and a paid page.',
 };
 
+const from10 = (n: number, withCount: string, without: string): string => (n >= 10 ? withCount : without);
+
 export const keywords: Keywords = {
+  previewTitle: (title, page) => `Preview: ${title}${page && page > 1 ? ` · ${page}` : ''}`,
   brand: (title) => (tokens(title).some((t) => BRAND_TOKENS.has(t)) ? title : `${title} | ${SITE_NAME}`),
 
   home: {
-    title: (n, year) => `OnlyFans Finder — Search ${n} Creators by City & Category (${year})`,
-    description: (n) => [`Search ${n} verified creators by city, category and language.`, 'Free pages, trials and VIP links in one place.', 'Updated weekly, every link checked by hand.'],
+    title: (n, year) => from10(n, `Free OnlyFans: Pages and Trials Compared (${n} Entries)`, `Free OnlyFans Pages, Trials and Paid Access (${year})`),
+    description: () => ['Free OnlyFans pages have no monthly price, but posts and messages can cost extra.', 'Compare a free page, a trial and a paid subscription.'],
   },
 
   creator: {
-    // The platform word is carried by the brand suffix, so the title never repeats it (gate 21). For Fansly/other the platform is passed in.
-    title: (s) => keywords.brand(`${s.name} (@${s.handle})${s.platform || s.place ? ` — ${[s.platform, s.place].filter(Boolean).join(' ')}` : ''}`),
+    title: (s) => {
+      const account = `@${s.handle} on ${s.platform ?? 'OnlyFans'}`;
+      const title = `${s.name} (${account})`;
+      return title.length <= 60 ? title : account;
+    },
     description: (s) => {
       const on = s.platform === 'fansly' ? ' on Fansly' : s.platform === 'other' ? '' : ' on OnlyFans';
       const tags = s.tags.slice(0, 3).map(lower).join(', ');
-      return [`${s.name}${on}${s.place ? `, ${s.place}` : ''}${tags ? `, ${tags}` : ''}.`, LINK_SENTENCE[s.links.join('+')] ?? LINK_SENTENCE['']!, `Last verified ${s.verified}.`];
+      return [`${s.handle ? `@${s.handle}` : s.name}${on}${s.place ? `, ${s.place}` : ''}${tags ? `, ${tags}` : ''}.`, LINK_SENTENCE[s.links.join('+')] ?? LINK_SENTENCE['']!, 'Check the link date, offer terms and possible extras before you subscribe.'];
     },
   },
 
   city: {
-    title: (c, n, year) => `OnlyFans ${c.label} — ${n} Creators in ${c.label} (${year})`,
+    title: (c, n) => from10(n, `${n} Creators in ${c.label}`, `Creators in ${c.label}`),
     description: (s) => [
-      `${s.count} verified creators ${s.city.locative}${s.topTags.length ? `: ${list(s.topTags.map(lower))} and more` : ''}.`,
-      `Free pages, trials and VIP links from ${s.city.adjective} accounts, checked by hand (${s.year}).`,
+      `${s.count} ${s.count === 1 ? 'creator' : 'creators'} ${s.city.locative} who agreed to be listed${s.topTags.length ? `: ${list(s.topTags.map(lower))}` : ''}.`,
+      'See who has a free page or a free trial and what still costs money.',
     ],
   },
 
   category: {
-    title: (c, n, year) => `${c.label} OnlyFans Creators — ${n} Accounts (${year})`,
-    description: (s) => [
-      `${s.count} ${lower(s.category.label)} creators in one list, with free page and trial links.`,
-      s.topCities.length ? `Most are in ${list(s.topCities.slice(0, 3))}; every profile is checked by hand (${s.year}).` : `Every profile is verified and rechecked on a schedule (${s.year}).`,
-    ],
+    title: (c, n) => from10(n, `${c.label} Creators: ${n} Accounts`, `${c.label} Creators`),
+    description: (s) => [`${s.count} ${lower(s.category.label)} ${s.count === 1 ? 'creator' : 'creators'} who agreed to be listed, with links to the official pages.`, 'See who has a free page or a free trial and what costs extra.'],
   },
 
   combo: {
-    title: (s) => `${s.category.label} OnlyFans ${s.city.label} — ${s.count} Creators`,
-    description: (s) => [`${s.count} ${lower(s.category.label)} creators ${s.city.locative}, with verified official links.`, `Free pages and trials in one place, updated ${s.year}.`],
+    title: (s) => `${s.category.label} Creators in ${s.city.label}`,
+    description: (s) => [`${s.count} ${lower(s.category.label)} creators ${s.city.locative} who agreed to be listed.`, 'See who has a free page or a free trial, and go straight to the official page.'],
   },
 
   free: {
-    title: (n, year) => `Free OnlyFans Accounts — ${n} Pages Without a Paywall (${year})`,
-    description: (s) => [`${s.count} free OnlyFans pages from verified creators, every link checked by hand.`, `What a free page includes, how trials differ, and the full list (${s.year}).`],
+    title: (n) => from10(n, `Is OnlyFans Free? Costs and ${n} Listings`, 'Free OnlyFans Accounts and Optional Costs'),
+    description: () => ['What does a free OnlyFans subscription include? Check the price of optional posts, messages and tips, and spot a trial before you follow.'],
   },
 
   trials: {
-    title: (n, year) => `OnlyFans Free Trials — ${n} Active Trial Links (${year})`,
-    description: (s) => [`${s.count} active OnlyFans free trial links from verified creators, checked by hand.`, `What a trial gives you, how long it lasts, and what happens when it ends (${s.year}).`],
+    title: () => 'OnlyFans Free Trial Dates and Renewal Checks',
+    description: () => ['Find your trial end date, renewal price and cancellation deadline. Check what happens if a link expires or you see a charge you didn’t expect.'],
   },
 
   new: {
-    title: (n, year) => `New OnlyFans Creators — ${n} Recently Added (${year})`,
-    description: (s) => [`The ${s.count} newest creators in the index, added between ${s.from} and ${s.to}.`, 'New accounts by city and category, with verified links.'],
+    title: (n) => from10(n, `New Creators: ${n} Directory Entries by Date`, 'New Creators in This Directory'),
+    description: () => ['See how we order entries by their first recorded date and what a new listing can tell you about free pages, paid accounts and trial links.'],
   },
 
   best: {
-    title: (n, year) => `Best OnlyFans Creators — Top ${n} (${year})`,
-    description: (s) => [`The ${s.shown} most complete and most recently verified creator profiles, ranked (${s.year}).`, 'Sorted by data quality and activity, every link checked by hand.'],
+    title: (n) => from10(n, `Best Documented Creators: Top ${n} by Details and Dates`, 'Best Documented Creators: How This Ranking Works'),
+    description: () => ['Compare creators by the details and dates in their public entries.', 'See how the formula works and why it can’t tell you how often someone posts.'],
   },
 
   magazine: {
-    title: (year) => `OnlyFans Guides — Finding, Checking and Following Creators (${year})`,
-    description: (n) => ['Plain guides to finding creators, free pages versus trials, search problems, and billing privacy.', `${n} articles, written from experience, no ads.`],
+    title: () => 'OnlyFans Guides: Search and Privacy Explained',
+    description: () => ['Find a creator when an OnlyFans search comes up empty. Check what signing up or paying might reveal on a shared device or statement.'],
   },
 };

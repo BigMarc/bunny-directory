@@ -1,3 +1,7 @@
+// Match the two-column mobile grid (gutters, gap, borders) and the 72rem desktop cap.
+export const CARD_SIZES = '(max-width: 40em) calc(50vw - 1.75rem), (max-width: 67em) 14rem, 11rem';
+export const EAGER_CARDS = 4;
+
 // Ingest emits AVIF + WebP at these widths, named by content hash (docs/01 §Images).
 export const WIDTHS = [320, 640, 960] as const;
 export type ImageExt = 'avif' | 'webp';

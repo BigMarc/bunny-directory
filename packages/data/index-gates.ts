@@ -5,16 +5,17 @@ import type { Creator, Locale } from './types.ts';
 export const THRESHOLDS = {
   creator: 60, // completeness
   varyingFields: 3, // docs/03 — fewer → no prose → noindex
-  city: 6,
-  category: 8,
-  combo: 5,
+  hub: 10, // free and new hubs, and the smallest number a title may state
+  city: 10, // PLAN.md §4: one limit for city, category and combined pages
+  category: 10,
+  combo: 10,
   best: 20,
   country: 10, // prompts/13 — country hubs (es only in v1); higher than city: a country page with 6 creators reads as thin
 } as const;
 
-/** Hard constraints 4 and 7: never rendered anywhere without these. */
+/** Hard constraints 4 and 7, plus the creator's own consent: never rendered anywhere without these. */
 export function isRenderable(c: Creator): boolean {
-  return c.verified_adult === true && c.verification_source.trim() !== '' && c.suppressed === false;
+  return Boolean(c.consent) && c.verified_adult === true && c.verification_source.trim() !== '' && c.suppressed === false;
 }
 
 /** Distinct data dimensions the prose engine can vary on. */

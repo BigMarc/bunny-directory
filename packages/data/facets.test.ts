@@ -4,7 +4,7 @@ import type { Creator } from './types.ts';
 
 const make = (over: Partial<Creator>): Creator => ({
   id: 'x', slug: 'x-x', name: 'X', handle: 'x', platform: 'onlyfans',
-  verified_adult: true, verification_source: 'agency-roster', suppressed: false,
+  verified_adult: true, verification_source: 'agency-roster', suppressed: false, consent: '2026-01-01',
   languages: [], tags: [], links: {}, images: [], first_seen: '2026-01-01', last_verified: '2026-08-01',
   locales: ['en'], completeness: 0, ...over,
 });
@@ -37,27 +37,26 @@ describe('buildFacets', () => {
   });
 
   it('marks hubs indexable at the documented thresholds', () => {
-    const six = Array.from({ length: 6 }, (_, i) => rich(`c${i}`, 'Berlin', ['fit']));
-    const eight = [...six, rich('c6', 'Wien', ['fit']), rich('c7', 'Wien', ['fit'])];
-    expect(buildFacets(six).cities[0]?.indexable).toBe(true);
-    expect(buildFacets(six).categories[0]?.indexable).toBe(false);
-    expect(buildFacets(eight).categories[0]?.indexable).toBe(true);
+    const nine = Array.from({ length: 9 }, (_, i) => rich(`c${i}`, 'Berlin', ['fit']));
+    const mixed = [...nine, rich('c9', 'Wien', ['fit'])];
+    expect([buildFacets(nine).cities[0]?.indexable, buildFacets(nine).categories[0]?.indexable]).toEqual([false, false]);
+    expect([buildFacets(mixed).cities[0]?.indexable, buildFacets(mixed).categories[0]?.indexable]).toEqual([false, true]);
+    expect(buildFacets([...nine, rich('c9', 'Berlin', ['fit'])]).cities[0]?.indexable).toBe(true);
   });
 
-  it('emits a combo only when it has ≥ 5 indexable creators AND both parents are indexable', () => {
-    // Berlin: 6 indexable (city ok). fit: 8 indexable (category ok). fit×Berlin: 6 → passes.
-    // goth: 6 indexable but 6 < 8 → category not indexable → goth×Berlin absent even though 6 ≥ 5.
-    // alt×Berlin: 4 fit-less → below 5 → absent.
+  it('emits a combo only when it has ≥ 10 indexable creators AND both parents are indexable', () => {
+    // Berlin: 14 indexable (city ok). fit: 12 indexable (category ok). fit×Berlin: 10 → passes.
+    // goth: 9 indexable → category not indexable → goth×Berlin absent. fit×Wien: 2 → absent. alt×Berlin: 4 → absent.
     const pool = [
-      ...Array.from({ length: 6 }, (_, i) => rich(`b${i}`, 'Berlin', ['fit', 'goth'])),
+      ...Array.from({ length: 10 }, (_, i) => rich(`b${i}`, 'Berlin', i < 9 ? ['fit', 'goth'] : ['fit', 'blonde'])),
       ...Array.from({ length: 2 }, (_, i) => rich(`w${i}`, 'Wien', ['fit'])),
       ...Array.from({ length: 4 }, (_, i) => rich(`a${i}`, 'Berlin', ['alt'])),
       thin('t', 'Berlin', ['fit']), // renders in lists but does not count toward the gate
     ];
     const { combos, cities, categories } = buildFacets(pool);
-    expect(cities.find((c) => c.key === 'Berlin')?.indexableCount).toBe(10);
-    expect(categories.find((c) => c.key === 'goth')?.indexableCount).toBe(6);
-    expect(combos.map((c) => [c.category, c.city, c.indexableCount, c.creators.length])).toEqual([['fit', 'Berlin', 6, 7]]);
+    expect(cities.find((c) => c.key === 'Berlin')?.indexableCount).toBe(14);
+    expect(categories.find((c) => c.key === 'goth')?.indexableCount).toBe(9);
+    expect(combos.map((c) => [c.category, c.city, c.indexableCount, c.creators.length])).toEqual([['fit', 'Berlin', 10, 11]]);
   });
 
   it('returns no combos when nothing passes', () => {
@@ -80,14 +79,14 @@ describe('buildFacets', () => {
   it('lets a locale split same-named cities by country through cityKey, for hubs and combos alike', () => {
     const key = (c: Creator): string | undefined => (c.city ? `${c.city}|${c.country ?? ''}` : undefined);
     const pool = [
-      ...Array.from({ length: 8 }, (_, i) => rich(`ar${i}`, 'Córdoba', ['fit'], { country: 'AR' })),
-      ...Array.from({ length: 6 }, (_, i) => rich(`es${i}`, 'Córdoba', ['fit'], { country: 'ES' })),
+      ...Array.from({ length: 11 }, (_, i) => rich(`ar${i}`, 'Córdoba', ['fit'], { country: 'AR' })),
+      ...Array.from({ length: 10 }, (_, i) => rich(`es${i}`, 'Córdoba', ['fit'], { country: 'ES' })),
       rich('nocity', undefined, ['fit']),
     ];
     const { cities, combos } = buildFacets(pool, key);
-    expect(cities.map((c) => [c.key, c.creators.length, c.indexable])).toEqual([['Córdoba|AR', 8, true], ['Córdoba|ES', 6, true]]);
-    expect(combos.map((c) => [c.category, c.city, c.indexableCount])).toEqual([['fit', 'Córdoba|AR', 8], ['fit', 'Córdoba|ES', 6]]);
-    expect(buildFacets(pool).cities.map((c) => [c.key, c.creators.length])).toEqual([['Córdoba', 14]]); // default: raw city string
+    expect(cities.map((c) => [c.key, c.creators.length, c.indexable])).toEqual([['Córdoba|AR', 11, true], ['Córdoba|ES', 10, true]]);
+    expect(combos.map((c) => [c.category, c.city, c.indexableCount])).toEqual([['fit', 'Córdoba|AR', 11], ['fit', 'Córdoba|ES', 10]]);
+    expect(buildFacets(pool).cities.map((c) => [c.key, c.creators.length])).toEqual([['Córdoba', 21]]); // default: raw city string
   });
 });
 

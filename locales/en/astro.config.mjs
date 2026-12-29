@@ -4,12 +4,15 @@
 import { defineConfig } from 'astro/config';
 import { directoryIntegration } from '@directory/core/site/integration.ts';
 import { buildRobotsTxt } from '@directory/core/sitemap/index.ts';
+import { llmsTxt } from './legal.ts';
 import { site } from './src/site.ts';
+import { protectComparison } from './comparison.mjs';
 
 // ponytail: the site model is built here and again inside the page build (two module graphs). Deterministic, so harmless.
 const root = new URL(site.config.siteUrl);
 const seznam = process.env.SEZNAM_WMT_CODE?.trim();
 const extraFiles = [
+  { path: 'llms.txt', content: llmsTxt(site) },
   { path: 'robots.txt', content: buildRobotsTxt({ sitemapIndexUrls: Object.values(site.config.partners).map((r) => `${r}sitemap-index.xml`), userAgents: ['*', 'SeznamBot'] }) },
   ...(seznam ? [{ path: `seznam-wmt-${seznam}.txt`, content: seznam }] : []),
 ];
@@ -22,5 +25,8 @@ export default defineConfig({
   compressHTML: true,
   build: { format: 'directory', inlineStylesheets: 'never' },
   devToolbar: { enabled: false },
-  integrations: [directoryIntegration({ locale: site.config.locale, items: site.sitemap, siteUrl: site.config.siteUrl, today: site.config.today, indexNowKey: site.config.indexNowKey, extraFiles })],
+  integrations: [
+    directoryIntegration({ locale: site.config.locale, items: site.sitemap, siteUrl: site.config.siteUrl, today: site.config.today, indexNowKey: site.config.indexNowKey, extraFiles }),
+    { name: 'comparison-age-notice', hooks: { 'astro:build:done': protectComparison } },
+  ],
 });

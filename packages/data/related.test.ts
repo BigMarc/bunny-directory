@@ -4,7 +4,7 @@ import type { Creator } from './types.ts';
 
 const make = (over: Partial<Creator>): Creator => ({
   id: 'x', slug: 'x-x', name: 'X', handle: 'x', platform: 'onlyfans',
-  verified_adult: true, verification_source: 'agency-roster', suppressed: false,
+  verified_adult: true, verification_source: 'agency-roster', suppressed: false, consent: '2026-01-01',
   languages: [], tags: [], links: {}, images: [], first_seen: '2026-01-01', last_verified: '2026-08-01',
   locales: ['en'], completeness: 0, ...over,
 });
@@ -14,7 +14,7 @@ const target = make({ id: 't', city: 'Berlin', country: 'DE', tags: ['fit', 'blo
 describe('relatedScore', () => {
   it('adds +5 city, +3 per shared tag, +2 shared language, +1 country, +1 activity known', () => {
     expect(relatedScore(target, make({ id: 'a', city: 'Berlin' }))).toBe(5);
-    expect(relatedScore(target, make({ id: 'a', tags: ['fit', 'blonde', 'goth'] }))).toBe(6);
+    expect(relatedScore(target, make({ id: 'a', tags: ['fit', 'fit', 'blonde', 'goth'] }))).toBe(6);
     expect(relatedScore(target, make({ id: 'a', languages: ['en', 'de'] }))).toBe(2);
     expect(relatedScore(target, make({ id: 'a', country: 'DE' }))).toBe(1);
     expect(relatedScore(target, make({ id: 'a', activity: 'online' }))).toBe(1);
@@ -40,7 +40,7 @@ describe('relatedCreators', () => {
   });
 
   it('never returns a non-renderable creator', () => {
-    const pool = [target, make({ id: 'bad', city: 'Berlin', verification_source: '' }), make({ id: 'ok', city: 'Berlin' })];
+    const pool = [target, make({ id: 'bad', city: 'Berlin', verification_source: '' }), make({ id: 'unrelated' }), make({ id: 'ok', city: 'Berlin' })];
     expect(relatedCreators(target, pool).map((c) => c.id)).toEqual(['ok']);
   });
 

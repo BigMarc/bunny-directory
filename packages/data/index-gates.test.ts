@@ -107,14 +107,16 @@ describe('assertNoBannedPatterns', () => {
 
 const base: Creator = {
   id: 'c1', slug: 'anna-anna', name: 'Anna', handle: 'anna', platform: 'onlyfans',
-  verified_adult: true, verification_source: 'agency-roster', suppressed: false,
+  verified_adult: true, verification_source: 'agency-roster', suppressed: false, consent: '2026-01-01',
   languages: [], tags: [], links: {}, images: [], first_seen: '2026-01-01', last_verified: '2026-08-01',
   locales: ['en'], completeness: 0,
 };
 
 describe('isRenderable', () => {
-  it('requires verified_adult true, a source, and not suppressed', () => {
+  it('requires consent, verified_adult true, a source, and not suppressed', () => {
     expect(isRenderable(base)).toBe(true);
+    expect(isRenderable({ ...base, consent: undefined })).toBe(false);
+    expect(isRenderable({ ...base, consent: '' })).toBe(false);
     expect(isRenderable({ ...base, verified_adult: false } as unknown as Creator)).toBe(false);
     expect(isRenderable({ ...base, verified_adult: 'yes' } as unknown as Creator)).toBe(false);
     expect(isRenderable({ ...base, verification_source: '' })).toBe(false);
@@ -157,21 +159,21 @@ describe('isCreatorIndexable', () => {
 
 describe('hub gates', () => {
   it('uses the documented thresholds', () => {
-    expect(THRESHOLDS).toEqual({ creator: 60, varyingFields: 3, city: 6, category: 8, combo: 5, best: 20, country: 10 });
+    expect(THRESHOLDS).toEqual({ creator: 60, varyingFields: 3, hub: 10, city: 10, category: 10, combo: 10, best: 20, country: 10 });
     expect(isCountryHubIndexable(10)).toBe(true);
     expect(isCountryHubIndexable(9)).toBe(false);
-    expect(isCityHubIndexable(6)).toBe(true);
-    expect(isCityHubIndexable(5)).toBe(false);
-    expect(isCategoryHubIndexable(8)).toBe(true);
-    expect(isCategoryHubIndexable(7)).toBe(false);
+    expect(isCityHubIndexable(10)).toBe(true);
+    expect(isCityHubIndexable(9)).toBe(false);
+    expect(isCategoryHubIndexable(10)).toBe(true);
+    expect(isCategoryHubIndexable(9)).toBe(false);
     expect(isBestHubIndexable(20)).toBe(true);
     expect(isBestHubIndexable(19)).toBe(false);
   });
-  it('combo needs ≥ 5 and both parents indexable', () => {
-    expect(isComboIndexable(5, true, true)).toBe(true);
-    expect(isComboIndexable(4, true, true)).toBe(false);
-    expect(isComboIndexable(5, false, true)).toBe(false);
-    expect(isComboIndexable(5, true, false)).toBe(false);
+  it('combo needs ≥ 10 and both parents indexable', () => {
+    expect(isComboIndexable(10, true, true)).toBe(true);
+    expect(isComboIndexable(9, true, true)).toBe(false);
+    expect(isComboIndexable(10, false, true)).toBe(false);
+    expect(isComboIndexable(10, true, false)).toBe(false);
   });
 });
 

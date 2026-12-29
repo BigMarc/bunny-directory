@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import type { Creator, Locale } from '@directory/data/types.ts';
+import { loadSnapshot } from '../site/load.ts';
+import type { Locale } from '@directory/data/types.ts';
 import { extractPage, pathToUrl, type PageRecord } from './extract.ts';
 import { foreignPatterns, type ForbiddenPattern } from '@directory/data/copy/foreign.ts';
 import { buildOriginMismatch, findHardcodedDomain, gate8, parseHreflangPartners, runGates, type Violation } from './gates.ts';
@@ -42,7 +43,8 @@ const mismatches: string[] = [];
 
 // --- gate 22 ---------------------------------------------------------------
 const SCAN_DIRS = ['packages', 'locales', 'railway'].filter((d) => existsSync(join(root, d)));
-const EXCLUDED = new Set(['.env.example', 'README.md', 'CLAUDE.md']);
+// The planning files name the site by its domain. They are not built into any page.
+const EXCLUDED = new Set(['.env.example', 'README.md', 'CLAUDE.md', 'BRIEF.md', 'SITE-PROMPT.md', 'PLAN.md', 'AUDIT.md', 'MARC-OK.md', 'REPORT.md', 'BLOCKED.md']);
 const rootFiles = readdirSync(root).filter((n) => !EXCLUDED.has(n) && statSync(join(root, n)).isFile());
 const scanFiles = [...rootFiles.map((n) => join(root, n)), ...SCAN_DIRS.flatMap((d) => walk(join(root, d)))];
 violations.push(...findHardcodedDomain(scanFiles.map((f) => ({ path: relative(root, f), content: read(f) })), forbiddenLabel()));
@@ -74,11 +76,8 @@ for (const code of built) {
   if (partnerRoot !== undefined) process.env.SITE_URL = partnerRoot.replace(/\/+$/, '');
   else if (ambientSiteUrl === undefined) delete process.env.SITE_URL;
   else process.env.SITE_URL = ambientSiteUrl;
-  const cfg = (await import(pathToFileURL(join(localesDir, code, 'site.config.ts')).href)) as { locale: Locale; siteUrl: string; siteName: string; requiredPages: string[] ; forbiddenPatterns?: ForbiddenPattern[]};
-  const snapshotFile = join(root, 'data', `creators.${code}.json`);
-  if (!existsSync(snapshotFile)) throw new Error(`${code}: dist exists but ${relative(root, snapshotFile)} does not`);
-  const snapshot = JSON.parse(read(snapshotFile)) as Creator[];
-  const suppression = new Set(JSON.parse(read(join(root, 'data/suppression.json'))) as string[]);
+  const cfg = (await import(pathToFileURL(join(localesDir, code, 'site.config.ts')).href)) as { locale: Locale; siteUrl: string; siteName: string; requiredPages: string[]; forbiddenPatterns?: ForbiddenPattern[]; config: { open?: boolean; noindex?: string[] } };
+  const { snapshot, suppression } = loadSnapshot(code as Locale);
   const files = walk(dist);
   const pages = files.filter((f) => f.endsWith('.html')).map((f) => extractPage(read(f), relative(dist, f), cfg.siteUrl));
   // Precondition: a dist built with a different SITE_URL cannot be checked. Skip it rather than emit
@@ -103,7 +102,7 @@ for (const code of built) {
     else violations.push({ gate: 14, message: `sitemap-index.xml references ${child}, which is not served` });
   }
   if (!existsSync(indexFile)) violations.push({ gate: 14, message: `${code}: dist has no sitemap-index.xml` });
-  violations.push(...runGates({ locale: cfg.locale, siteName: cfg.siteName, pages, snapshot, suppression, assets, siteUrl: cfg.siteUrl, served, sitemapUrls, requiredPages: cfg.requiredPages ?? [], forbidden: [...foreignPatterns(cfg.locale), ...(cfg.forbiddenPatterns ?? [])] }));
+  violations.push(...runGates({ locale: cfg.locale, siteName: cfg.siteName, pages, snapshot, suppression, assets, siteUrl: cfg.siteUrl, served, sitemapUrls, requiredPages: cfg.requiredPages ?? [], open: cfg.config.open, noindex: cfg.config.noindex, forbidden: [...foreignPatterns(cfg.locale), ...(cfg.forbiddenPatterns ?? [])] }));
   allPages.push(...pages);
   console.log(`${code}: ${pages.length} pages, css ${assets.cssGzipBytes} B gz, js ${assets.jsGzipBytes} B gz`);
 }

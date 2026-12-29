@@ -28,7 +28,7 @@ describe('normalise', () => {
 describe('deckFragments', () => {
   it('yields word runs between slots, capped at `take` words, deduplicated, across variants, link details and activity phrases', () => {
     const frags = deckFragments(en);
-    expect(frags).toContain('This page collects the details we could verify'); // variant text
+    expect(frags).toContain('This page puts the facts from the entry'); // variant text
     expect(frags).toContain('The free page costs nothing to follow and'); // link detail
     expect(frags).toContain('was online at the time of our last'); // activity phrase
     expect(frags.every((f) => f.split(' ').length >= 4 && f.split(' ').length <= 8)).toBe(true);
@@ -52,11 +52,11 @@ describe('foreignPatterns', () => {
     const patterns = foreignPatterns('fr');
     expect(match(patterns, buildCreatorProse(full, 'en')!)).toMatch(/^copy deck "en"/);
     expect(match(patterns, buildCreatorProse(full, 'hu')!)).toMatch(/^copy deck "hu"/);
-    expect(match(patterns, 'THIS PAGE COLLECTS THE DETAILS, WE COULD VERIFY about the account')).toMatch(/^copy deck "en"/);
+    expect(match(patterns, 'THIS PAGE PUTS THE FACTS, FROM THE ENTRY about the account')).toMatch(/^copy deck "en"/);
     expect(match(patterns, buildCreatorProse(full, 'fr')!)).toBeUndefined();
     expect(match(patterns, `${fr.linkDetail.free} ${fr.activityPhrases.online}`)).toBeUndefined();
-    expect(match(patterns, 'this page collects')).toBeUndefined(); // shorter than any fragment
-    expect(match(patterns, 'xthis page collects the details we could verifyx')).toBeUndefined(); // not on word boundaries
+    expect(match(patterns, 'this page puts')).toBeUndefined(); // shorter than any fragment
+    expect(match(patterns, 'xthis page puts the facts from the entryx')).toBeUndefined(); // not on word boundaries
   });
 
   it('never flags a locale own creator prose in its own build, for every registered deck', () => {

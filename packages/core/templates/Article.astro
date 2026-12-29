@@ -10,12 +10,20 @@ export interface Props {
 }
 
 const { site, view } = Astro.props;
+const { byline } = view;
+const { magazine, linkDate } = site.copy;
 ---
 <Shell site={site} head={view.head} main={view.main}>
   {view.crumbs.length > 1 && <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />}
   <article class="prose">
     <h1>{view.h1}</h1>
-    {view.dateline && <p class="dateline">{view.dateline}</p>}
+    {byline && linkDate ? (
+      <p class="dateline">
+        {byline.authorHref ? <a href={byline.authorHref}>{byline.author}</a> : byline.author}
+        {' · '}{magazine.published} <time datetime={byline.published}>{linkDate(byline.published)}</time>
+        {' · '}{magazine.updated} <time datetime={byline.modified}>{linkDate(byline.modified)}</time>
+      </p>
+    ) : view.dateline && <p class="dateline">{view.dateline}</p>}
     <Fragment set:html={view.body} />
   </article>
 </Shell>

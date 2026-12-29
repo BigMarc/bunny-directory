@@ -214,10 +214,22 @@ export function finalise(d: ValidDraft, images: Creator['images'], slug: string)
     locales: assignLocales(base),
     completeness: 0,
     global: d.global,
+    consent: d.consent,
+    city_ok: d.city_ok,
+    photo_ok: d.photo_ok,
+    links_checked: d.links_checked,
   };
   c.completeness = score(c);
   return c;
 }
+
+/** The creator's permissions for this site. Anything but a real date or a literal `true` counts as no. */
+export const permissionsOf = (r: { listingConsentAt?: unknown; showCity?: unknown; showPhoto?: unknown; linksCheckedAt?: unknown }): Pick<Draft, 'consent' | 'city_ok' | 'photo_ok' | 'links_checked'> => ({
+  consent: isoDate(r.listingConsentAt),
+  city_ok: r.showCity === true || undefined,
+  photo_ok: r.showPhoto === true || undefined,
+  links_checked: isoDate(r.linksCheckedAt),
+});
 
 /** `[{platform,url}]` → socials; anything without a url is dropped. */
 export const socialsOf = (v: unknown): { platform: string; url: string }[] =>

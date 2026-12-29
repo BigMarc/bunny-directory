@@ -1,4 +1,4 @@
-// The Creator record, exactly as docs/02-url-and-data-model.md §B. Do not add fields.
+// The Creator record, as in docs/02-url-and-data-model.md §B. The permission fields were approved with PLAN.md §4 (2026-12-29).
 
 export const LOCALES = ['en', 'de', 'fr', 'es', 'hu', 'cs'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -15,6 +15,12 @@ export type Creator = {
   verified_adult: true; // literal true. no other value renders.
   verification_source: string; // e.g. 'agency-roster' | 'manual-2026-08'
   suppressed: false; // true → never rendered, never in sitemap
+
+  // What the creator agreed to for THIS site. A missing field means no.
+  consent?: string; // ISO date the creator agreed to be listed here; without it the record never renders
+  city_ok?: boolean; // the city may be shown
+  photo_ok?: boolean; // the profile photo may be shown
+  links_checked?: string; // ISO date someone last opened every link
 
   bio?: string; // source bio, sanitised, never used verbatim as meta description
   city?: string;

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ORG_NAME_PLACEHOLDER, organizationConfig } from './organization.ts';
+import { organizationConfig } from './organization.ts';
 
 describe('organizationConfig', () => {
   it('derives one entity from the apex origin, so every locale gets the same @id, url and name', () => {
     const en = organizationConfig('https://x.test', {});
     const de = organizationConfig('https://x.test/de', {});
     const hu = organizationConfig('https://x.test/hu/', {});
-    expect(en).toEqual({ id: 'https://x.test/#organization', name: ORG_NAME_PLACEHOLDER, url: 'https://x.test/' });
+    expect(en).toEqual({ id: 'https://x.test/#organization', name: 'Operator not named yet', url: 'https://x.test/' });
     expect(de).toEqual(en);
     expect(hu).toEqual(en);
   });
@@ -18,7 +18,15 @@ describe('organizationConfig', () => {
     expect(organizationConfig('https://x.test', { ORG_SAME_AS: ' , ' })).not.toHaveProperty('sameAs');
   });
 
-  it('never falls back to a locale-specific name', () => {
-    expect(ORG_NAME_PLACEHOLDER).toMatch(/ORG_NAME/);
+  it('refuses a public host without an operator name or a contact address', () => {
+    const host = 'https://directory.example';
+    expect(() => organizationConfig(host, {})).toThrow(/ORG_NAME and CONTACT_EMAIL missing/);
+    expect(() => organizationConfig(host, { ORG_NAME: ' ', CONTACT_EMAIL: 'a@b.test' })).toThrow(/^ORG_NAME missing/);
+    expect(() => organizationConfig(host, { ORG_NAME: 'Operator LLC' })).toThrow(/^CONTACT_EMAIL missing/);
+    const named = { ORG_NAME: 'Operator LLC', CONTACT_EMAIL: 'a@b.test' };
+    expect(() => organizationConfig(host, named)).toThrow(/ORG_ADDRESS/);
+    expect(() => organizationConfig(host, { ...named, ORG_ADDRESS: 'Sample' })).toThrow(/CREATOR_RELATIONSHIP/);
+    expect(organizationConfig(host, { ...named, ORG_ADDRESS: 'Sample', CREATOR_RELATIONSHIP: 'Test only' }).name).toBe('Operator LLC');
+    expect(organizationConfig('http://localhost:4321', {}).name).toBe('Operator not named yet');
   });
 });

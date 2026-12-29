@@ -10,7 +10,7 @@
 // on platform+handle, so the handle derivation below has to agree with that adapter's `username`.
 import type { Creator } from '@directory/data';
 import { fetchWithRetry, log, type Env, type Fetch } from '../io.ts';
-import { activityOf, adultVerification, canonicalTags, cleanText, handleFromUrl, isoCountry, isoDate, languageCodes, platformOf, str, strings, type Draft } from '../normalise.ts';
+import { activityOf, adultVerification, canonicalTags, cleanText, handleFromUrl, isoCountry, isoDate, languageCodes, permissionsOf, platformOf, str, strings, type Draft } from '../normalise.ts';
 
 type OutImage = { url: string; alt: string; sortOrder: number; sourceKey: string };
 type OutDestination = { type: string; url: string; isPrimary: boolean; sortOrder: number; sourceKey: string };
@@ -38,6 +38,11 @@ export type BinkSyncRecord = {
   images: OutImage[];
   destinations: OutDestination[];
   sourceUpdatedAt: string | null;
+  // Not in the export yet. Until the roster sends them, no creator renders (PLAN.md question 4).
+  listingConsentAt?: string; // ISO date the creator agreed to be listed on this site
+  showCity?: boolean;
+  showPhoto?: boolean;
+  linksCheckedAt?: string; // ISO date someone last opened every destination
 };
 
 export async function fetchRaw(env: Env, fetchFn: Fetch): Promise<unknown[]> {
@@ -71,6 +76,17 @@ function linksOf(destinations: OutDestination[]): Creator['links'] {
   return links;
 }
 
+// A deliberate takedown is evidence the account is gone, even if a duplicate row still says active.
+export function inactiveKey(raw: unknown): string | undefined {
+  const r = raw as Partial<BinkSyncRecord> | null;
+  if (r?.active !== false || !Array.isArray(r.destinations)) return undefined;
+  const links = linksOf(r.destinations);
+  const url = links.vip ?? links.trial ?? links.free;
+  const handle = handleFromUrl(url);
+  const platform = platformOf(url);
+  return handle && platform !== 'other' ? `${platform}:${handle}` : undefined;
+}
+
 export function toCreator(raw: unknown, env: Env): Draft | null {
   const r = (raw ?? {}) as Partial<BinkSyncRecord>;
   // `active` is the roster's own published-and-not-offline flag. Drafts are never sent at all, so a
@@ -92,6 +108,7 @@ export function toCreator(raw: unknown, env: Env): Draft | null {
     handle,
     platform,
     ...adultVerification(r.verified, platform, env),
+    ...permissionsOf(r),
     bio: cleanText(r.bio),
     city: str(r.city),
     country: isoCountry(r.country),

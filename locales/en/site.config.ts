@@ -36,6 +36,9 @@ export const config: SiteConfig = {
   imageBase: imageBaseFor(siteUrl),
   org: organizationConfig(siteUrl),
   contactEmail: process.env.CONTACT_EMAIL,
+  open: (process.env.X_ROBOTS_TAG ?? 'all') === 'all' && process.env.FIXTURES !== '1', // launched: indexed by default; set X_ROBOTS_TAG=noindex to close
+  // Trial evidence is incomplete. Management and shared software are supporting utilities.
+  noindex: ['free-trials', 'creators/management', 'software'],
   indexNowKey: process.env.INDEXNOW_KEY,
   today,
   year: Number(today.slice(0, 4)),

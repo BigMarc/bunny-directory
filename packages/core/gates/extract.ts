@@ -21,7 +21,7 @@ export type PageRecord = {
   wordCount: number;
   handles: string[]; // @tokens anywhere in the document, deduped
   htmlGzipBytes: number;
-  isCreatorPage: boolean; // carries a ProfilePage node
+  isCreatorPage: boolean; // synthetic previews omit their ProfilePage node
   template: string | null; // <main data-template>: the template that rendered the page (gate 13)
   count: number | null; // <main data-count>: the indexable-creator count the template gated on
   pageNumber: number | null; // <main data-page>: pagination page number, 2+ must be noindex
@@ -125,6 +125,6 @@ export function extractPage(html: string, path: string, siteUrl: string): PageRe
   rec.wordCount = wordCount(rec.bodyText);
   const visible = decode(html.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<[^>]*>/g, ' '));
   rec.handles = [...new Set([...visible.matchAll(/@([a-z0-9_]+(?:\.[a-z0-9_]+)*)/gi)].map((h) => h[1]!))];
-  rec.isCreatorPage = rec.jsonld.some((n) => (n as { '@type'?: unknown })['@type'] === 'ProfilePage');
+  rec.isCreatorPage = rec.template === 'creator' || rec.jsonld.some((n) => (n as { '@type'?: unknown })['@type'] === 'ProfilePage');
   return rec;
 }

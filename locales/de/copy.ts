@@ -56,6 +56,7 @@ export const copy: SiteCopy = {
   age: {
     text: 'Dieses Verzeichnis richtet sich ausschließlich an Erwachsene. Es zeigt keine expliziten Inhalte und hostet keine Medien; alle Links führen zu den offiziellen Seiten der Models, die eigene Altersprüfungen durchführen. Wenn du unter 18 bist, verlasse diese Seite.',
     confirm: 'Ich bin mindestens 18 Jahre alt',
+    leave: 'Verlassen',
   },
   linkLabels: { free: 'Kostenlose Seite', trial: 'Probeabo', vip: 'VIP-Seite' },
   platform: { onlyfans: 'OnlyFans', fansly: 'Fansly', other: 'Eigene Plattform' },

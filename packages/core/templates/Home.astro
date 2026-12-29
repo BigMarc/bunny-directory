@@ -1,5 +1,5 @@
 ---
-// docs/03 §1 — H1 + one line + the first row of cards above the fold; editorial blocks below.
+// Put the access comparison before long lists.
 import CreatorGrid from '../components/CreatorGrid.astro';
 import FacetNav from '../components/FacetNav.astro';
 import Faq from '../components/Faq.astro';
@@ -16,11 +16,15 @@ const { site, view } = Astro.props;
 <Shell site={site} head={view.head} main={view.main}>
   <h1>{view.h1}</h1>
   <p class="lead">{view.lead}</p>
-  <CreatorGrid heading={view.cardsHeading} items={view.cards} />
   <div class="prose">
     {view.intro.map((p) => <p set:html={p} />)}
-    {view.sections.map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
+    {site.copy.listDate && <p class="src">{site.copy.listDate(site.config.today)}</p>}
   </div>
-  {view.facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  {view.sections.slice(0, 1).map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
+  {view.cards.length > 0 && <CreatorGrid heading={view.cardsHeading} items={view.cards} eagerCount={view.head.lcp ? undefined : 0} />}
+  <div class="prose">
+    {view.sections.slice(1).map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
+  </div>
+  {view.facets.filter((f) => f.items.length > 0).map((f) => <FacetNav heading={f.heading} items={f.items} />)}
   <Faq heading={view.faq.heading} items={view.faq.items} />
 </Shell>

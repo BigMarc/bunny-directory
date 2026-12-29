@@ -1,9 +1,8 @@
 // Prompt 02 acceptance criteria as tests: suppression, shrink guard, adapter isolation, image idempotency,
 // slug stability, the verified checkmygirls mapping, the RSC fallback, and the trigger/manifest ordering.
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES, type Creator } from '@directory/data';
@@ -16,11 +15,20 @@ import { assignLocales, assignSlug, bannedFilter, merge, slugFor, verifyAdult, t
 import { SLUG_HISTORY_KEY, run, type Adapter } from './pipeline.ts';
 import { suppressionKey } from './suppress.ts';
 
-const fixtures = join(dirname(fileURLToPath(import.meta.url)), 'adapters', '__fixtures__');
-const IMAGE = readFileSync(join(fixtures, 'image.jpg'));
-const FLIGHT = readFileSync(join(fixtures, 'checkmygirls.rsc.txt'), 'utf8');
-const CMG = JSON.parse(readFileSync(join(fixtures, 'checkmygirls.sample.json'), 'utf8')) as unknown[];
-const HB = (JSON.parse(readFileSync(join(fixtures, 'hoppybunny.sample.json'), 'utf8')) as { creators: unknown[] }).creators;
+// Exercise the two export shapes and RSC escaping without any production records or photos.
+const IMAGE = await sharp({ create: { width: 96, height: 128, channels: 3, background: '#444' } }).withMetadata().jpeg().toBuffer();
+const CMG = ['sample.test', 'blank.test', 'tags.test', 'four.test', 'five.test', 'six.test', 'seven.test'].map((username, i) => ({
+  username, name: 'Example', bio: 'A [sample] bio.', verified: true, country: i === 1 ? '' : 'US', city: i === 1 ? '' : 'Washington',
+  languages: i === 1 ? [] : ['English'], activityStatus: i === 1 ? '' : 'recently_active', createdAt: '2026-07-15', updatedAt: '2026-07-19',
+  creatorTags: i === 2 ? ['petite', 'blonde', 'girl-next-door'] : ['curvy'], images: [{ id: 'test-image' }],
+  freeOfUrl: `https://onlyfans.com/${username}/trial/test-token`, paidOfUrl: `https://onlyfans.com/${username}/c7`,
+}));
+const FLIGHT = '0:' + JSON.stringify({ creators: CMG }) + '\n1:[]';
+const HB = CMG.map(c => ({
+  displayName: c.name, slug: c.username.replace('.', '-'), verified: true, country: c.country, city: c.city, languages: c.languages,
+  activityStatus: c.activityStatus, sourceUpdatedAt: c.updatedAt, images: [{ url: 'https://img.test/test-image' }],
+  destinations: [{ sourceKey: 'paid', url: c.paidOfUrl }, { sourceKey: 'free', url: c.freeOfUrl }],
+}));
 // Constraint 4 is operator-supplied, never inferred from a payload (normalise.ts adultVerification).
 const ADULT: Env = { ADULT_VERIFICATION_SOURCE: 'checkmygirls:manual' };
 const imageResponse = (): Response => new Response(new Uint8Array(IMAGE));
@@ -53,9 +61,12 @@ const draft = (over: Partial<ValidDraft> = {}): ValidDraft => ({
   name: 'Anna',
   verified_adult: true,
   verification_source: 'test',
+  consent: '2026-01-01',
+  city_ok: true,
+  photo_ok: true,
   languages: ['hu'],
   tags: ['blonde', 'fit'],
-  links: { free: 'https://onlyfans.com/anna' },
+  links: { free: `https://onlyfans.com/${over.handle ?? 'anna'}` },
   city: 'Budapest',
   country: 'HU',
   bio: 'A bio that is comfortably longer than forty characters.',
@@ -86,13 +97,17 @@ function harness(opts: HarnessOptions = {}) {
     return base(url, init);
   };
   const adapters = { a: adapter(opts.a ?? []), b: adapter(opts.b ?? []) };
-  return { store, fetches, run: () => run({ env: opts.env ?? {}, fetchFn, store, suppressionFile, dryRun: false }, adapters) };
+  return { store, fetches, run: (sources = adapters) => run({ env: opts.env ?? {}, fetchFn, store, suppressionFile, dryRun: false }, sources) };
 }
 
 afterEach(() => vi.restoreAllMocks());
 const quiet = (): ReturnType<typeof vi.spyOn> => vi.spyOn(console, 'error').mockImplementation(() => {});
 
 describe('suppression', () => {
+  it('uses a stable removal key and rejects malformed suppression hashes', async () => {
+    expect(suppressionKey('onlyfans', 'aNna')).toBe(suppressionKey('onlyfans', 'anna'));
+    await expect(harness({ a: [draft()], suppression: ['invalid'] }).run()).rejects.toThrow(/sha256/);
+  });
   it('a suppressed handle present in both sources appears in no snapshot', async () => {
     const h = harness({ a: [draft()], b: [draft({ global: true })], suppression: [suppressionKey('onlyfans', 'anna')] });
     const { stats } = await h.run();
@@ -130,7 +145,67 @@ describe('adapter isolation', () => {
   });
 });
 
+describe('unprojected roster evidence', () => {
+  const row = { ...HB[0], listingConsentAt: '2026-12-01T10:00:00Z', linksCheckedAt: '2026-12-20', showPhoto: true };
+  const sources = (...rows: unknown[]) => ({ a: { fetchRaw: async () => rows, toCreator: hoppybunny.toCreator }, b: adapter([]) });
+  const env = { ...ADULT, BUILD_DATE: '2026-12-29' };
+
+  it('rejects contradictions before image work and never infers language from country', async () => {
+    const h = harness({ env });
+    for (const patch of [{ age: 17 }, { verified: false }, { listingConsentAt: '2026-12-01 revoked' },
+      { listingConsentAt: '2026-11-31' }, { tags: ['teen', 'fit'] }, { languages: [] }]) {
+      expect((await h.run(sources({ ...row, ...patch }))).creators).toEqual([]);
+    }
+    expect(h.fetches).toEqual([]);
+    const { creators } = await h.run(sources({ ...row, age: 18, linksCheckedAt: '2026-12-20-invalid' }));
+    expect(creators[0]?.locales).toEqual(['en']);
+    expect(creators[0]?.links).toEqual({ vip: CMG[0]!.paidOfUrl });
+    expect(json<Creator[]>(h.store, snapshotKey('es'))).toEqual([]);
+  });
+
+  it('honours an explicit deactivation alongside a duplicate and when the last account leaves', async () => {
+    const h = harness({ env });
+    const removed = { ...row, active: false };
+    expect((await h.run(sources(row))).creators[0]?.links.trial).toBe(CMG[0]!.freeOfUrl);
+    await h.run(sources(removed));
+    expect(json<Creator[]>(h.store, snapshotKey('en'))).toEqual([]);
+    expect((await h.run(sources(removed, row))).creators).toEqual([]);
+    expect((await h.run(sources(row, removed))).creators).toEqual([]);
+    await expect(h.run(sources())).rejects.toThrow(/shrank/);
+  });
+});
+
 describe('images', () => {
+  it('rejects unsafe and undated records before the first image fetch', async () => {
+    quiet();
+    const h = harness({ a: [
+      draft({ handle: 'clash' }),
+      draft({ handle: 'Clash', consent: undefined }),
+      draft({ handle: 'source', verification_source: undefined }),
+      draft({ handle: 'no-date', last_verified: undefined }),
+      draft({ handle: 'expired', links: { trial: 'https://onlyfans.com/expired/trial/offer' }, links_checked: '2026-01-01' }),
+      draft({ handle: 'hidden', suppressed: true } as unknown as ValidDraft),
+      draft({ handle: 'blocked', bio: 'Teen' }),
+      draft({ handle: 'example', links: { free: 'https://onlyfans.com.invalid/example' } }),
+    ] });
+    expect((await h.run()).creators).toEqual([]);
+    expect(h.fetches).toEqual([]);
+  });
+  it('never fetches or reuses a withdrawn photo, or a more complete source’s unchecked trial', async () => {
+    const store = memoryStore();
+    await harness({ a: [draft()], store }).run();
+    const another = draft({ consent: undefined, links: { trial: 'https://onlyfans.com/anna/trial/missing' } });
+    const hidden = harness({ a: [draft({ photo_ok: false, city_ok: false, links_checked: '2026-12-29' })], b: [another], store });
+    const { creators } = await hidden.run();
+    expect(hidden.fetches).toEqual([]);
+    expect(creators[0]?.images).toEqual([]);
+    expect(creators[0]?.city).toBeUndefined();
+    expect(creators[0]?.links.trial).toBeUndefined();
+    const gone = harness({ a: [draft({ consent: undefined })], b: [another], store });
+    await gone.run();
+    expect(gone.fetches).toEqual([]);
+    for (const locale of LOCALES) expect(json<Creator[]>(store, snapshotKey(locale))).toEqual([]);
+  });
   it('second run downloads and uploads nothing', async () => {
     const store = memoryStore();
     const first = harness({ b: [draft()], store });
@@ -162,7 +237,7 @@ describe('images', () => {
     const { stats, creators } = await h.run();
     expect(stats['images.failed']).toBe(1);
     expect(creators[0]!.images).toEqual([]);
-    expect(creators[0]!.completeness).toBe(65); // docs/02 §D: everything but the 30 image points
+    expect(creators[0]!.completeness).toBe(62); // no image, social link or unverifiable activity points
   });
 });
 
@@ -179,7 +254,7 @@ describe('slug stability', () => {
     expect(err.mock.calls.some(([m]) => String(m).includes('slug change suppressed'))).toBe(true);
   });
   it('transliterates and de-duplicates collisions across ids', () => {
-    expect(slugFor({ name: 'Eszter Szelepcsényi', handle: 'eszter.szelepcsenyi' })).toBe('eszter-szelepcsenyi-eszter-szelepcsenyi');
+    expect(slugFor({ name: 'Blánk Tést', handle: 'blank.test' })).toBe('blank-test-blank-test');
     const history = {};
     expect(assignSlug('id1', 'x-y', history)).toBe('x-y');
     expect(assignSlug('id2', 'x-y', history)).toBe('x-y-2');
@@ -188,25 +263,25 @@ describe('slug stability', () => {
 });
 
 describe('checkmygirls adapter (verified schema)', () => {
-  it('maps the real Elisabeth record', () => {
+  it('maps the synthetic record', () => {
     const d = checkmygirls.toCreator(CMG[0], ADULT)!;
     expect(d).toMatchObject({
-      name: 'Elisabeth', handle: 'eelisabeth', platform: 'onlyfans', verified_adult: true, verification_source: 'checkmygirls:manual',
+      name: 'Example', handle: 'sample.test', platform: 'onlyfans', verified_adult: true, verification_source: 'checkmygirls:manual',
       city: 'Washington', country: 'US', languages: ['en'], tags: ['curvy'], activity: 'recent', first_seen: '2026-07-15', last_verified: '2026-07-19', global: false,
     });
-    expect(d.links).toEqual({ trial: 'https://onlyfans.com/eelisabeth/trial/icqbpli8wtrkwcfpfepfzjkghvwzhfzp', vip: 'https://onlyfans.com/eelisabeth/c7' });
-    expect(d.image_sources).toEqual([{ url: `${checkmygirls.ORIGIN}/api/images/694ad062-e617-49d3-abd5-f04034e283da/full`, primary: true }]);
-    expect(d.bio).toBe('YES i show everything! (way more than I should be 🙈)');
+    expect(d.links).toEqual({ trial: 'https://onlyfans.com/sample.test/trial/test-token', vip: 'https://onlyfans.com/sample.test/c7' });
+    expect(d.image_sources).toEqual([{ url: `${checkmygirls.ORIGIN}/api/images/test-image/full`, primary: true }]);
+    expect(d.bio).toBe('A [sample] bio.');
   });
   it('maps every fixture record; empty strings become undefined', () => {
     const all = CMG.map((r) => checkmygirls.toCreator(r, ADULT));
     expect(all.every((d) => d !== null)).toBe(true);
-    const eszter = all.find((d) => d!.handle === 'eszter.szelepcsenyi')!;
-    expect(eszter.country).toBeUndefined();
-    expect(eszter.city).toBeUndefined();
-    expect(eszter.languages).toEqual([]);
-    expect(eszter.activity).toBe('unknown');
-    expect(all.find((d) => d!.handle === 'florabnyy')!.tags).toEqual(['petite', 'blonde', 'girl-next-door']);
+    const blank = all.find((d) => d!.handle === 'blank.test')!;
+    expect(blank.country).toBeUndefined();
+    expect(blank.city).toBeUndefined();
+    expect(blank.languages).toEqual([]);
+    expect(blank.activity).toBe('unknown');
+    expect(all.find((d) => d!.handle === 'tags.test')!.tags).toEqual(['petite', 'blonde', 'girl-next-door']);
   });
   it('skips unpublished and handle-less records, never throws', () => {
     expect(checkmygirls.toCreator({ ...(CMG[0] as object), status: 'draft' }, ADULT)).toBeNull();
@@ -214,7 +289,7 @@ describe('checkmygirls adapter (verified schema)', () => {
     expect(checkmygirls.toCreator(null, ADULT)).toBeNull();
     expect(checkmygirls.toCreator({ username: 'x', verified: false }, ADULT)!.verified_adult).toBeUndefined();
   });
-  it('extracts the creators array from the captured RSC flight payload', () => {
+  it('extracts the creators array from the synthetic RSC flight payload', () => {
     const list = checkmygirls.extractCreators(FLIGHT);
     expect(list).toHaveLength(7);
     expect(list.map((r) => (r as { username: string }).username)).toEqual(CMG.map((r) => (r as { username: string }).username));
@@ -236,23 +311,30 @@ describe('checkmygirls adapter (verified schema)', () => {
 
 describe('hoppybunny adapter (verified bink-sync schema)', () => {
   const OF = 'https://onlyfans.com';
-  it('maps the real Elisabeth record: destinations become links, images keep their order', () => {
+  it('maps the synthetic record: destinations become links, images keep their order', () => {
     const d = hoppybunny.toCreator(HB[0], ADULT)!;
     expect(d).toMatchObject({
-      name: 'Elisabeth', handle: 'eelisabeth', platform: 'onlyfans', verified_adult: true, verification_source: 'checkmygirls:manual',
+      name: 'Example', handle: 'sample.test', platform: 'onlyfans', verified_adult: true, verification_source: 'checkmygirls:manual',
       city: 'Washington', country: 'US', languages: ['en'], tags: [], activity: 'recent', last_verified: '2026-07-19', global: false,
     });
-    expect(d.links).toEqual({ vip: `${OF}/eelisabeth/c7`, trial: `${OF}/eelisabeth/trial/icqbpli8wtrkwcfpfepfzjkghvwzhfzp` });
-    expect(d.image_sources).toEqual([{ url: 'https://checkmygirls.com/api/images/694ad062-e617-49d3-abd5-f04034e283da/full', primary: true }]);
+    expect(d.links).toEqual({ vip: `${OF}/sample.test/c7`, trial: `${OF}/sample.test/trial/test-token` });
+    expect(d.image_sources).toEqual([{ url: 'https://img.test/test-image', primary: true }]);
     // The export carries no created-at, so /new/ has to fall back to last_verified in finalise().
     expect(d.first_seen).toBeUndefined();
+  });
+
+  it('reads the listing permissions, and treats a missing or odd value as no', () => {
+    const raw = HB[0] as object;
+    expect(hoppybunny.toCreator({ ...raw, listingConsentAt: '2026-12-01T10:00:00Z', showCity: true, showPhoto: 'yes', linksCheckedAt: '2026-12-20' }, ADULT)).toMatchObject({ consent: '2026-12-01', city_ok: true, photo_ok: undefined, links_checked: '2026-12-20' });
+    const none = hoppybunny.toCreator(raw, ADULT)!;
+    expect([none.consent, none.city_ok, none.photo_ok, none.links_checked]).toEqual([undefined, undefined, undefined, undefined]);
   });
 
   it('takes the handle from the destination URL, since the roster exports none', () => {
     const all = HB.map((r) => hoppybunny.toCreator(r, ADULT));
     expect(all.every((d) => d !== null)).toBe(true);
-    // slug "eszter-szelepcsenyi" but the real OnlyFans handle has a dot — the URL is the only place it exists.
-    expect(all.map((d) => d!.handle)).toContain('eszter.szelepcsenyi');
+    // slug "blank-test" but the test handle has a dot — the URL is the only place it exists.
+    expect(all.map((d) => d!.handle)).toContain('blank.test');
     // Same handles the checkmygirls adapter reports as `username`, or merge() would double every creator.
     expect(new Set(all.map((d) => d!.handle))).toEqual(new Set(CMG.map((r) => (r as { username: string }).username)));
   });

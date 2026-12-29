@@ -11,7 +11,7 @@ const page = (over: Partial<PageRecord>): PageRecord => ({
 });
 const creator = (over: Partial<Creator>): Creator => ({
   id: 'c', slug: 'anna-anna', name: 'Anna', handle: 'anna', platform: 'onlyfans', verified_adult: true, verification_source: 'agency-roster',
-  suppressed: false, languages: [], tags: [], links: {}, images: [], first_seen: '2026-01-01', last_verified: '2026-08-01', locales: ['en'], completeness: 0, ...over,
+  suppressed: false, consent: '2026-01-01', languages: [], tags: [], links: {}, images: [], first_seen: '2026-01-01', last_verified: '2026-08-01', locales: ['en'], completeness: 0, ...over,
 });
 const ctx = (over: Partial<GateContext>): GateContext => ({
   locale: 'en', siteName: 'Free OnlyFans Creators', pages: [], snapshot: [], suppression: new Set(),
@@ -43,7 +43,14 @@ describe('gate 2 — adult verification', () => {
       snapshot: [creator({ id: 'u', verification_source: '' }), creator({ id: 'v' })],
       pages: [page({ path: 'creators/anna-anna/index.html', isCreatorPage: true }), page({ path: 'creators/ghost-ghost/index.html', isCreatorPage: true }), page({})],
     });
-    expect(gate2(c).map((v) => v.message)).toEqual(['creator u lacks verified_adult + verification_source', 'creators/ghost-ghost/index.html renders a creator page for a slug with no verified record']);
+    expect(gate2(c).map((v) => v.message)).toEqual(['creator u lacks verified_adult + verification_source', 'creators/ghost-ghost/index.html renders a creator page for a slug with no verified, consenting record']);
+  });
+  it('flags every trace of a creator who has not agreed to be listed', () => {
+    const c = ctx({ snapshot: [creator({ consent: undefined }), creator({ id: 'b', slug: 'bea-bea', handle: 'bea' })], pages: [page({ path: 'creators/anna-anna/index.html', isCreatorPage: true, handles: ['anna', 'bea'] })] });
+    expect(gate2(c).map((v) => v.message)).toEqual([
+      'creators/anna-anna/index.html renders a creator page for a slug with no verified, consenting record',
+      'creators/anna-anna/index.html shows @anna, who has not agreed to be listed',
+    ]);
   });
 });
 
@@ -224,17 +231,18 @@ describe('gate 13 — index gates', () => {
   });
   it('applies the hub thresholds to the declared count, and parent indexability to combos', () => {
     const pages = [
-      at('v/a/', { template: 'city', count: 5 }), at('v/b/', { template: 'city', count: 6 }), at('v/c/', { template: 'city', count: 6, indexable: false }),
-      at('k/x/', { template: 'category', count: 7 }), at('k/y/', { template: 'category', count: 8 }),
+      at('v/a/', { template: 'city', count: 9 }), at('v/b/', { template: 'city', count: 10 }), at('v/c/', { template: 'city', count: 10, indexable: false }),
+      at('k/x/', { template: 'category', count: 9 }), at('k/y/', { template: 'category', count: 10 }), at('f/', { template: 'free', count: 9 }), at('n/', { template: 'new', count: 10 }),
       at('l/', { template: 'best', count: 19 }), at('p/a/', { template: 'country', count: 9 }), at('p/b/', { template: 'country', count: 10 }),
-      at('k/y/b/', { template: 'combo', count: 5, parents: ['/hu/k/y/', '/hu/v/b/'] }),
-      at('k/y/c/', { template: 'combo', count: 5, parents: ['/hu/k/y/', '/hu/v/c/'] }), at('k/x/b/', { template: 'combo', count: 4, parents: ['/hu/k/x/'] }),
-      at('v/b/2/', { template: 'city', count: 6, pageNumber: 2 }), at('v/b/3/', { template: 'city', count: 6, pageNumber: 3, indexable: false }),
+      at('k/y/b/', { template: 'combo', count: 10, parents: ['/hu/k/y/', '/hu/v/b/'] }),
+      at('k/y/c/', { template: 'combo', count: 10, parents: ['/hu/k/y/', '/hu/v/c/'] }), at('k/x/b/', { template: 'combo', count: 9, parents: ['/hu/k/x/'] }),
+      at('v/b/2/', { template: 'city', count: 10, pageNumber: 2 }), at('v/b/3/', { template: 'city', count: 10, pageNumber: 3, indexable: false }),
     ];
     expect(gate13(linkCtx(pages)).map((v) => v.message)).toEqual([
       'v/a/index.html is indexable but the city gate says noindex,follow',
       'v/c/index.html is noindex but the city gate says index',
       'k/x/index.html is indexable but the category gate says noindex,follow',
+      'f/index.html is indexable but the free gate says noindex,follow',
       'l/index.html is indexable but the best gate says noindex,follow',
       'p/a/index.html is indexable but the country gate says noindex,follow',
       'k/y/c/index.html is indexable but the combo gate says noindex,follow',
@@ -242,6 +250,11 @@ describe('gate 13 — index gates', () => {
       'k/x/b/index.html is indexable but the combo gate says noindex,follow',
       'v/b/2/index.html is pagination page 2 and must be noindex,follow',
     ]);
+  });
+  it('allows no indexable page on a closed site, and none on the config list of an open one', () => {
+    const pages = [at('v/b/', { template: 'city', count: 10 }), at('t/', {}), at('v/c/', { template: 'city', count: 10, indexable: false })];
+    expect(gate13(linkCtx(pages, { open: false })).map((v) => v.page)).toEqual(['v/b/index.html', 't/index.html']);
+    expect(gate13(linkCtx(pages.slice(0, 2), { open: true, noindex: ['t'] })).map((v) => v.page)).toEqual(['t/index.html']);
   });
 });
 

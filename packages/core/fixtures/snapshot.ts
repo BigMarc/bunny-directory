@@ -218,6 +218,7 @@ const isoDay = (start: string, days: number): string => new Date(Date.parse(star
 export function fixtureSnapshot(locale: FixtureLocale, count = 48, seed = 14): Creator[] {
   const p: Profile = PROFILES[locale];
   const r = rng(seed);
+  const checked = process.env.BUILD_DATE ?? new Date().toISOString().slice(0, 10);
   const out: Creator[] = [];
   const usedHandles = new Set<string>();
   for (let i = 0; i < count; i++) {
@@ -258,6 +259,8 @@ export function fixtureSnapshot(locale: FixtureLocale, count = 48, seed = 14): C
       // carries real twins (the same creator, same slug, several locales); the multi-locale render path is covered by
       // packages/core/seo/hreflang.test.ts and by the explicit case in site/hu-locale.test.ts.
       locales: [locale], completeness: 0,
+      // Permissions derived from the index, never from r(): one record in 11 has no consent and must never render.
+      consent: i % 11 === 10 ? undefined : '2026-12-01', city_ok: i % 7 !== 6, photo_ok: i % 10 !== 9, links_checked: i % 5 === 4 ? undefined : checked,
     };
     c.completeness = score(c);
     out.push(c);
