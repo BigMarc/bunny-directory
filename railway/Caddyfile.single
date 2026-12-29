@@ -19,6 +19,14 @@
 	encode zstd gzip
 	root * /srv
 
+	# --- BunnyHost readiness check (bunny guide 3.3): 200, no redirect, no cache, both headers read at request time
+	handle /health {
+		header Cache-Control no-store
+		header X-BunnyHost-Revision {env.BUNNYHOST_REVISION}
+		header X-BunnyHost-Image-Digest {env.BUNNYHOST_IMAGE_DIGEST}
+		respond "ok" 200
+	}
+
 	# --- canonical host: strip www -------------------------------------
 	@www header_regexp Host ^www\.(.+)$
 	redir @www https://{$APEX_HOST}{uri} 301
