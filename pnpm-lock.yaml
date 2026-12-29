@@ -21,8 +21,8 @@ importers:
         specifier: ^5.13.0
         version: 5.18.2(@types/node@22.20.2)(rollup@4.63.1)(typescript@5.9.3)(yaml@2.9.0)
       creator-directory-data:
-        specifier: file:vendor/creator-directory-data-1.1.0.tgz
-        version: file:vendor/creator-directory-data-1.1.0.tgz
+        specifier: file:vendor/creator-directory-data-1.2.0.tgz
+        version: file:vendor/creator-directory-data-1.2.0.tgz
       typescript:
         specifier: ^5.9.2
         version: 5.9.3
@@ -1314,9 +1314,9 @@ packages:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
 
-  creator-directory-data@file:vendor/creator-directory-data-1.1.0.tgz:
-    resolution: {integrity: sha512-GEIEZAh/iKa93NIEX3Q75RD3G6N6xZdR34mOZBe0EoQ2c/hdtzlnOEBU9SRcl1aCzzH1bRDzZUnVU8XOb5or5w==, tarball: file:vendor/creator-directory-data-1.1.0.tgz}
-    version: 1.1.0
+  creator-directory-data@file:vendor/creator-directory-data-1.2.0.tgz:
+    resolution: {integrity: sha512-frAiSzf9ZTQjZM6WimpASC1vK7G8X1B+7uvYpc7DRhtVlwzdPA8IIZqNfPd3IRZ5hPz0cusjpLWbyeWhpKtaGw==, tarball: file:vendor/creator-directory-data-1.2.0.tgz}
+    version: 1.2.0
     engines: {node: '>=22.18'}
 
   cross-spawn@7.0.6:
@@ -3631,7 +3631,7 @@ snapshots:
 
   cookie@1.1.1: {}
 
-  creator-directory-data@file:vendor/creator-directory-data-1.1.0.tgz:
+  creator-directory-data@file:vendor/creator-directory-data-1.2.0.tgz:
     dependencies:
       zod: 4.6.7
 
