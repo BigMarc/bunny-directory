@@ -21,10 +21,8 @@ const { text, confirm, leave } = Astro.props;
     const d = document.getElementById('age');
     try { if (Date.now() - Number(localStorage.getItem('age18')) < 2592e6) return d.remove(); } catch {}
     const ask = () => { d.open = false; d.showModal(); };
-    d.addEventListener('close', () => {
-      if (d.returnValue !== 'yes') return ask(); // Escape is not an answer
-      try { localStorage.setItem('age18', String(Date.now())); } catch {}
-    });
+    d.addEventListener('submit', () => { try { localStorage.setItem('age18', String(Date.now())); } catch {} });
+    d.addEventListener('close', () => { if (d.returnValue !== 'yes') ask(); }); // Escape is not an answer
     ask();
   })();
 </script>
