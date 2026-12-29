@@ -4,7 +4,7 @@ import { bestRanking } from '@directory/data/best.ts';
 import { buildCreatorProse, decks, pickVariant } from '@directory/data/copy/index.ts';
 import { buildFacets, sortCreators, type FacetEntry } from '@directory/data/facets.ts';
 import { hashToInt, sha256 } from '@directory/data/hash.ts';
-import { fold, isBestHubIndexable, isCategoryHubIndexable, isCityHubIndexable, isCountryHubIndexable, isCreatorIndexable, isRenderable } from '@directory/data/index-gates.ts';
+import { fold, isBestHubIndexable, isCategoryHubIndexable, isCityHubIndexable, isCountryHubIndexable, isCreatorIndexable, isRenderable, THRESHOLDS } from '@directory/data/index-gates.ts';
 import { relatedCreators } from '@directory/data/related.ts';
 import { LOCALES, type Creator, type LinkType, type Locale } from '@directory/data/types.ts';
 import { imageUrl, largestRendition, srcset } from '../images/picture.ts';
@@ -12,7 +12,7 @@ import { buildAlternates, type Alternate } from '../seo/hreflang.ts';
 import { article as articleLd, breadcrumbList, collectionPage, faqPage, itemList, organization, profilePage, website, type JsonLdNode } from '../seo/jsonld/index.ts';
 import { SLUG_TABLE } from './slug-table.ts';
 import type {
-  ArticleView, BestSlots, Card, CategoryEntry, CityEntry, ComboSlots, CountryEntry, CountrySlots, CreatorView, Crumb, Facet, Faq, FaqBlock, Head, HomeView, HubKind, HubSlots, HubView,
+  ArticleView, BestSlots, Card, CityEntry, ComboSlots, CountryEntry, CountrySlots, CreatorView, Crumb, Facet, Faq, FaqBlock, Head, HomeView, HubKind, HubSlots, HubView,
   MagazineView, MainData, Pager, Row, Site, SiteInput, SitemapItem,
 } from './types.ts';
 
@@ -122,7 +122,7 @@ export function createSite(input: SiteInput): Site {
     const image = c.images.find((i) => i.primary) ?? c.images[0];
     return {
       href: href(U.creator(c.slug)), name: c.name, handle: c.handle, city: c.city, tags: c.tags.map(tagLabel), links: { free: c.links.free, trial: c.links.trial, vip: c.links.vip },
-      image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase, alt: copy.cardAlt(c.name, c.handle, c.city), labels: copy.linkLabels,
+      image: image ? { hash: image.hash, w: image.w, h: image.h } : undefined, imageBase: config.imageBase, alt: copy.cardAlt(c.name, c.handle, c.city), labels: copy.linkLabels, meta: copy.cardMeta?.(c),
     };
   };
   const lcpOf = (cards: Card[]): Head['lcp'] => {
@@ -275,7 +275,7 @@ export function createSite(input: SiteInput): Site {
     const slots = slotsFor(creators, kind);
     hubs.push(...hubPages({
       kind, base: U[kind], segment: undefined, title: keywords[kind].title(creators.length, year), description: describe(keywords[kind].description(slots)),
-      h1: copy[kind].h1, lead: copy[kind].lead(slots), prose: copy[kind].prose(slots), creators, indexable: true, count: creators.length,
+      h1: copy[kind].h1, lead: copy[kind].lead(slots), prose: copy[kind].prose(slots), creators, indexable: kind === 'trials' || creators.length >= THRESHOLDS.hub, count: creators.length,
       facets: [...countryFacetsFor(copy.country?.headings.all ?? ''), cityFacet(byCount(cityFacets, 6), copy.headings.cities), categoryFacet(byCount(categoryFacets, 6), copy.headings.categories)], faq: copy[kind].faq(slots),
       crumbs: [homeCrumb, { label: copy.nav[kind] }], alternates: staticAlternates(kind),
     }));
@@ -287,7 +287,7 @@ export function createSite(input: SiteInput): Site {
     const slots = { ...slotsFor(creators, 'new'), from: copy.monthYear(creators.at(-1)?.first_seen ?? today), to: copy.monthYear(creators[0]?.first_seen ?? today) };
     hubs.push(...hubPages({
       kind: 'new', base: U.new, segment: undefined, title: keywords.new.title(creators.length, year), description: describe(keywords.new.description(slots)),
-      h1: copy.new.h1, lead: copy.new.lead(slots), prose: copy.new.prose(slots), creators, indexable: true, count: creators.length, cardsHeading: copy.headings.newest,
+      h1: copy.new.h1, lead: copy.new.lead(slots), prose: copy.new.prose(slots), creators, indexable: creators.length >= THRESHOLDS.hub, count: creators.length, cardsHeading: copy.headings.newest,
       facets: [...countryFacetsFor(copy.country?.headings.all ?? ''), cityFacet(byCount(cityFacets, 6), copy.headings.cities), categoryFacet(byCount(categoryFacets, 6), copy.headings.categories)],
       crumbs: [homeCrumb, { label: copy.nav.new }], alternates: staticAlternates('new'),
     }));
@@ -327,6 +327,7 @@ export function createSite(input: SiteInput): Site {
       { label: copy.rows.activity, value: c.activity && c.activity !== 'unknown' ? copy.activity[c.activity] : undefined },
       { label: copy.rows.firstSeen, value: copy.monthYear(c.first_seen) },
       { label: copy.rows.lastVerified, value: copy.monthYear(c.last_verified) },
+      ...(copy.rows.linksChecked && c.links_checked ? [{ label: copy.rows.linksChecked, value: copy.monthYear(c.links_checked) }] : []),
     ];
     const jsonld: JsonLdNode[] = [
       org, web,
@@ -391,7 +392,8 @@ export function createSite(input: SiteInput): Site {
   };
   const staticViews: ArticleView[] = statics.map((p) => {
     const self = U.page(p.slug);
-    const crumbs = [homeCrumb, { label: p.h1 }];
+    const parent = statics.find((q) => p.slug.startsWith(`${q.slug}/`));
+    const crumbs: Crumb[] = [homeCrumb, ...(parent ? [{ href: href(U.page(parent.slug)), label: parent.h1 }] : []), { label: p.h1 }];
     return {
       path: pathOf(self), url: self, segment: p.slug, indexable: true,
       head: {
@@ -411,10 +413,19 @@ export function createSite(input: SiteInput): Site {
 
   // --- chrome ------------------------------------------------------------------------------------------
   const chrome: Site['chrome'] = {
-    header: { siteName: config.siteName, homeHref: HREFS.home, navLabel: copy.navLabel, nav: [{ href: HREFS.free, label: copy.nav.free }, { href: HREFS.trials, label: copy.nav.trials }, { href: HREFS.new, label: copy.nav.new }, { href: HREFS.best, label: copy.nav.best }, { href: href(U.magazine), label: copy.nav.magazine }] },
+    header: { siteName: config.siteName, homeHref: HREFS.home, navLabel: copy.navLabel, nav: [{ href: HREFS.free, label: copy.nav.free }, { href: HREFS.trials, label: copy.nav.trials }, ...(pool.length ? [{ href: HREFS.new, label: copy.nav.new }, { href: HREFS.best, label: copy.nav.best }] : []), { href: href(U.magazine), label: copy.nav.magazine }, ...statics.flatMap((p) => (p.nav ? [{ href: href(U.page(p.slug)), label: p.nav }] : []))] },
     footer: { navLabel: copy.footerNavLabel, links: statics.map((p) => ({ href: href(U.page(p.slug)), label: p.footerLabel })), disclaimer: copy.disclaimer, copyright: copy.copyright(year, config.org.name) },
     age: copy.age, skip: copy.skip,
   };
+
+  // --- closed site: nothing is offered to search engines, whatever the data gates above decided -----------
+  for (const p of [home, ...hubs, ...creators, magazine, ...articleViews, ...staticViews]) {
+    if (config.open === false || config.noindex?.some((dir) => p.path === `${dir}/index.html`)) {
+      p.indexable = false;
+      p.head.robots = 'noindex';
+      p.head.alternates = [];
+    }
+  }
 
   // --- sitemap inventory + stats -------------------------------------------------------------------------
   const strip = (view: { head: Head }) => ({ ...view, head: { ...view.head, lcp: undefined } });
@@ -435,10 +446,10 @@ export function createSite(input: SiteInput): Site {
     if (indexable) s.indexable++;
     else s.noindex++;
   };
-  tally('home', true);
+  tally('home', home.indexable);
   for (const h of hubs) tally(h.main.page && h.main.page > 1 ? `${h.kind}-pagination` : h.kind, h.indexable);
   for (const c of creators) tally('creator', c.indexable);
-  tally('magazine', true);
+  tally('magazine', magazine.indexable);
   for (const a of articleViews) tally('article', a.indexable);
   for (const s of staticViews) tally('page', s.indexable);
 

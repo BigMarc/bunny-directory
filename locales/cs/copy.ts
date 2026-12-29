@@ -74,6 +74,7 @@ export const copy: SiteCopy = {
   age: {
     text: 'Tento web uvádí profily s obsahem pro dospělé. Pokračuj jen v případě, že je ti 18 let nebo více a takový obsah není v místě, kde se nacházíš, zakázaný.',
     confirm: 'Je mi 18 let nebo více',
+    leave: 'Odejít',
   },
   linkLabels: { free: 'Stránka zdarma', trial: 'Zkušební přístup', vip: 'VIP stránka' },
   platform: { onlyfans: 'OnlyFans', fansly: 'Fansly', other: 'Jiná platforma' },

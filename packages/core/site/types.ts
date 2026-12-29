@@ -14,6 +14,8 @@ export type SiteConfig = {
   imageBase: string; // absolute base of the ingest image renditions
   org: { id: string; name: string; url: string; sameAs?: string[] }; // ONE entity across all locales (docs/06 §C)
   contactEmail?: string;
+  open?: boolean; // false = every page is noindex and the sitemap is empty (until launch)
+  noindex?: string[]; // page directories that stay noindex when the site is open
   indexNowKey?: string;
   today: string; // ISO date, injected once per build
   year: number;
@@ -29,7 +31,7 @@ export type CountryEntry = { code: string; label: string; slug: string; gentilic
 
 export type Faq = { q: string; a: string };
 export type Article = { slug: string; title: string; description: string; excerpt: string; published: string; modified: string; author: string; body: string };
-export type StaticPage = { slug: string; title: string; description: string; h1: string; body: string; footerLabel: string };
+export type StaticPage = { slug: string; title: string; description: string; h1: string; body: string; footerLabel: string; nav?: string /* label in the header menu; absent = footer only */ };
 
 export type Head = {
   title: string;
@@ -47,6 +49,7 @@ export type MainData = { template: string; count?: number; page?: number; parent
 export type Card = {
   href: string; name: string; handle: string; city?: string; tags: string[]; links: { free?: string; trial?: string; vip?: string };
   image?: { hash: string; w: number; h: number }; imageBase: string; alt: string; labels: Record<LinkType, string>;
+  meta?: string; // platform and the date the links were last opened
 };
 export type Crumb = { href?: string; label: string };
 export type Facet = { heading: string; items: { href: string; label: string; count?: number }[] };
@@ -77,7 +80,7 @@ export type SitemapItem = { group: string; loc: string; hash: string };
 export type Chrome = {
   header: { siteName: string; homeHref: string; navLabel: string; nav: { href: string; label: string }[] };
   footer: { navLabel: string; links: { href: string; label: string }[]; disclaimer: string; copyright: string };
-  age: { text: string; confirm: string };
+  age: { text: string; confirm: string; leave: string };
   skip: string;
 };
 
@@ -122,17 +125,18 @@ export type SiteCopy = {
   nav: { free: string; trials: string; new: string; best: string; magazine: string };
   disclaimer: string;
   copyright: (year: number, org: string) => string;
-  age: { text: string; confirm: string };
+  age: { text: string; confirm: string; leave: string };
   linkLabels: Record<LinkType, string>;
   platform: Record<Creator['platform'], string>;
   activity: Record<'online' | 'recent' | 'unknown', string>;
   cardAlt: (name: string, handle: string, city?: string) => string;
   mainAlt: (name: string, handle: string) => string;
+  cardMeta?: (c: Creator) => string;
   monthYear: (iso: string) => string;
   descriptionPad: string; // appended when a generated description is short of 120 chars
   pager: { nav: string; prev: string; next: string; current: (n: number, total: number) => string };
   headings: { creators: string; combosInCity: (city: CityEntry) => string; combosInCategory: (c: CategoryEntry) => string; otherCities: string; otherCategories: string; cities: string; categories: string; faq: string; related: string; socials: string; data: string; ranked: string; articles: string; newest: string };
-  rows: { platform: string; city: string; country: string; languages: string; tags: string; activity: string; firstSeen: string; lastVerified: string };
+  rows: { platform: string; city: string; country: string; languages: string; tags: string; activity: string; firstSeen: string; lastVerified: string; linksChecked?: string };
   removal: { text: string; label: string };
   home: { h1: string; lead: (s: HomeSlots) => string; intro: (s: HomeSlots) => string[]; sections: (s: HomeSlots) => { heading: string; html: string[] }[]; faq: (s: HomeSlots) => Faq[] };
   city: { h1: (c: CityEntry) => string; lead: (s: CitySlots) => string; prose: (s: CitySlots) => string[]; faq: (s: CitySlots) => Faq[] };

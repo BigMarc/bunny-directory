@@ -23,6 +23,6 @@ const { site, view } = Astro.props;
   {view.cards.length > 0 && <CreatorGrid heading={view.cardsHeading} items={view.cards} />}
   {view.pager && <Pagination {...view.pager} />}
   {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => <p set:html={p} />)}</div>}
-  {view.facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  {view.facets.filter((f) => f.items.length > 0).map((f) => <FacetNav heading={f.heading} items={f.items} />)}
   {view.faq && <Faq heading={view.faq.heading} items={view.faq.items} />}
 </Shell>

@@ -26,6 +26,7 @@ export const copy: SiteCopy = {
   age: {
     text: 'Este sitio lista perfiles con contenido para adultos. Continúa solo si tienes 18 años o más y este tipo de contenido es legal donde vives.',
     confirm: 'Tengo 18 años o más',
+    leave: 'Salir',
   },
   linkLabels: { free: 'Página gratis', trial: 'Prueba gratuita', vip: 'Página VIP' },
   platform: { onlyfans: 'OnlyFans', fansly: 'Fansly', other: 'Otra plataforma' },

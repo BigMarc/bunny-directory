@@ -3,7 +3,7 @@
 // Hub prose varies with the live inventory (counts, top tags, cities, passing combos) and picks its opener
 // deterministically from the page's own key, so no two hubs read as the same paragraph with a swapped name.
 import { pickVariant } from '@directory/data/copy/index.ts';
-import type { CategoryEntry, Faq, SiteCopy } from '@directory/core/site/types.ts';
+import type { CategoryEntry, SiteCopy } from '@directory/core/site/types.ts';
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const lower = (s: string): string => (s === s.toUpperCase() ? s : s.toLowerCase());
@@ -52,6 +52,7 @@ export const copy: SiteCopy = {
   age: {
     text: 'Ce site référence des profils réservés aux adultes. Continue uniquement si tu as 18 ans révolus et si ce type de contenu est autorisé là où tu te trouves.',
     confirm: 'J’ai 18 ans ou plus',
+    leave: 'Quitter',
   },
   linkLabels: { free: 'Page gratuite', trial: 'Essai gratuit', vip: 'Page VIP' },
   platform: { onlyfans: 'OnlyFans', fansly: 'Fansly', other: 'Autre plateforme' },

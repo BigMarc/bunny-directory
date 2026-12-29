@@ -1,12 +1,17 @@
-// ONE Organization entity across all six locales (docs/06 §C): same @id, name and url on every page.
+// ONE Organization entity across all locales (docs/06 §C): same @id, name and url on every page.
 // Derived from the apex origin of SITE_URL, so no locale can drift and no domain is hardcoded (gate 22).
 import type { SiteConfig } from './types.ts';
 
-/** Shipped only while ORG_NAME is unset — identical in every locale so the entity never fragments. Set ORG_NAME before launch (docs/05 §B). */
-export const ORG_NAME_PLACEHOLDER = 'Directory operator (ORG_NAME not set)';
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.test$/;
 
+/** Throws for a public host without an operator name or a contact address: such a site may not go live. */
 export function organizationConfig(siteUrl: string, env: Record<string, string | undefined> = process.env): SiteConfig['org'] {
-  const url = `${(env.ORG_URL ?? new URL(siteUrl).origin).replace(/\/+$/, '')}/`;
+  const { hostname, origin } = new URL(siteUrl);
+  if (!LOCAL_HOST.test(hostname)) {
+    const missing = ['ORG_NAME', 'CONTACT_EMAIL'].filter((key) => !env[key]?.trim());
+    if (missing.length) throw new Error(`${missing.join(' and ')} missing: a public build must name its operator and a contact address`);
+  }
+  const url = `${(env.ORG_URL?.trim() || origin).replace(/\/+$/, '')}/`;
   const sameAs = env.ORG_SAME_AS?.split(',').map((s) => s.trim()).filter((s) => s !== '');
-  return { id: `${url}#organization`, name: env.ORG_NAME ?? ORG_NAME_PLACEHOLDER, url, ...(sameAs && sameAs.length > 0 ? { sameAs } : {}) };
+  return { id: `${url}#organization`, name: env.ORG_NAME?.trim() || 'Bunny Agency', url, ...(sameAs && sameAs.length > 0 ? { sameAs } : {}) };
 }

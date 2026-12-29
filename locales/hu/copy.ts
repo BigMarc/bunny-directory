@@ -23,6 +23,7 @@ export const copy: SiteCopy = {
   age: {
     text: 'Az oldal felnőtt tartalmú profilokat listáz. Csak akkor folytasd, ha elmúltál 18 éves, és a lakhelyeden ez a tartalom nem tiltott.',
     confirm: 'Elmúltam 18 éves',
+    leave: 'Kilépés',
   },
   linkLabels: { free: 'Ingyenes oldal', trial: 'Ingyenes próba', vip: 'VIP oldal' },
   platform: { onlyfans: 'OnlyFans', fansly: 'Fansly', other: 'Egyéb platform' },

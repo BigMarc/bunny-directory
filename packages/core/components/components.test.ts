@@ -110,6 +110,8 @@ describe('CreatorCard / CreatorGrid', () => {
     expect(html).toContain('>Free<');
     expect(html).toContain('>VIP<');
     expect(html).not.toContain('>Trial<');
+    expect(html).not.toContain('card-meta');
+    expect(await render(CreatorCard, { ...card, meta: 'OnlyFans · Links checked 28 December 2026' })).toContain('<span class="card-meta">OnlyFans · Links checked 28 December 2026</span>');
     expect(html).not.toContain('<ul');
     expect(html).toMatch(/<img[^>]*loading="lazy"/);
   });
@@ -194,11 +196,12 @@ describe('Faq / Breadcrumbs / FacetNav / Pagination / AgeNotice / Footer', () =>
     const first = await render(Pagination, { current: 1, total: 2, hrefFor: () => '/x/', labels });
     expect(first).not.toContain('rel="prev"');
   });
-  it('AgeNotice is an open details block with no script', async () => {
-    const html = await render(AgeNotice, { text: 'This site lists adult creators.', confirm: 'I am 18 or older' });
-    expect(html).toContain('<details class="age" open>');
-    expect(html).toContain('<summary>I am 18 or older</summary>');
-    expect(html).not.toContain('<script');
+  it('AgeNotice is an open dialog that closes without JavaScript and offers a way out', async () => {
+    const html = await render(AgeNotice, { text: 'This site lists adult creators.', confirm: 'I am 18 or older', leave: 'Leave' });
+    expect(html).toContain('<dialog class="age" id="age" open aria-labelledby="age-text">');
+    expect(html).toContain('<form method="dialog">');
+    expect(html).toContain('value="yes">I am 18 or older</button>');
+    expect(html).toMatch(/<a [^>]*rel="nofollow noreferrer">Leave<\/a>/);
   });
   it('Footer carries the legal links, the disclaimer and the copyright line', async () => {
     const html = await render(Footer, { navLabel: 'Legal', links: [{ href: '/privacy/', label: 'Privacy' }], disclaimer: 'Not affiliated with any platform.', copyright: '© 2026 Operator LLC' });
@@ -210,7 +213,7 @@ describe('Faq / Breadcrumbs / FacetNav / Pagination / AgeNotice / Footer', () =>
 });
 
 describe('Base.astro', () => {
-  it('wraps head, header, main slot, footer and the age notice after the content', async () => {
+  it('wraps head, header, main slot, footer and the age gate before the content', async () => {
     const html = await render(
       Base,
       {
@@ -219,7 +222,7 @@ describe('Base.astro', () => {
         skipLabel: 'Skip to content',
         header: { siteName: 'Kostenlose Models', homeHref: '/de/', navLabel: 'Main', nav: [{ href: '/de/neu/', label: 'Neu' }] },
         footer: { navLabel: 'Legal', links: [{ href: '/de/impressum/', label: 'Impressum' }], disclaimer: 'Keine Verbindung.', copyright: '© 2026 Operator LLC' },
-        age: { text: 'Nur für Erwachsene.', confirm: 'Ich bin 18+' },
+        age: { text: 'Nur für Erwachsene.', confirm: 'Ich bin 18+', leave: 'Verlassen' },
       },
       { default: '<h1>Hallo</h1><p>Inhalt</p>' },
     );
@@ -227,7 +230,7 @@ describe('Base.astro', () => {
     expect(html.indexOf('<head>')).toBeLessThan(html.indexOf('<title>'));
     expect(html).toContain('<main id="main">');
     expect(html).toContain('<h1>Hallo</h1>');
-    expect(html.indexOf('</main>')).toBeLessThan(html.indexOf('class="age"'));
+    expect(html.indexOf('class="age"')).toBeLessThan(html.indexOf('<main'));
     expect(html).toContain('href="#main"');
     expect(html).toContain('Impressum');
     const page = extractPage(html, 'index.html', 'https://x.test/de');

@@ -12,7 +12,7 @@ export interface Props {
   skipLabel: string;
   header: { siteName: string; homeHref: string; navLabel: string; nav: { href: string; label: string }[] };
   footer: FooterProps;
-  age: { text: string; confirm: string };
+  age: { text: string; confirm: string; leave: string };
   main?: { template: string; count?: number; page?: number; parents?: string }; // read back by the index-gate check (gate 13)
 }
 
@@ -24,6 +24,7 @@ const { lang, head, skipLabel, header, footer, age, main } = Astro.props;
     <Head {...head} />
   </head>
   <body>
+    <AgeNotice {...age} />
     <a class="skip" href="#main">{skipLabel}</a>
     <header class="site-header">
       <a class="brand" href={header.homeHref}>{header.siteName}</a>
@@ -35,6 +36,5 @@ const { lang, head, skipLabel, header, footer, age, main } = Astro.props;
     </header>
     <main id="main" data-template={main?.template} data-count={main?.count} data-page={main?.page} data-parents={main?.parents}><slot /></main>
     <Footer {...footer} />
-    <AgeNotice {...age} />
   </body>
 </html>

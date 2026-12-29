@@ -1,13 +1,30 @@
 ---
-// Rendered after <main> so it never blocks content in the source; native <details> — zero JS, zero cookies.
+// 18+ gate. First in <body>, over a page whose full text is still in the source. It works without JavaScript: the form closes
+// the dialog. The script makes it modal and remembers the answer in localStorage for 30 days, so there is no cookie.
 export interface Props {
   text: string;
   confirm: string;
+  leave: string;
 }
 
-const { text, confirm } = Astro.props;
+const { text, confirm, leave } = Astro.props;
 ---
-<details class="age" open>
-  <summary>{confirm}</summary>
-  <p>{text}</p>
-</details>
+<dialog class="age" id="age" open aria-labelledby="age-text">
+  <form method="dialog">
+    <p id="age-text">{text}</p>
+    <button class="btn btn-free" value="yes">{confirm}</button>
+    <a class="btn" href="https://www.google.com/" rel="nofollow noreferrer">{leave}</a>
+  </form>
+</dialog>
+<script is:inline>
+  (() => {
+    const d = document.getElementById('age');
+    try { if (Date.now() - Number(localStorage.getItem('age18')) < 2592e6) return d.remove(); } catch {}
+    const ask = () => { d.open = false; d.showModal(); };
+    d.addEventListener('close', () => {
+      if (d.returnValue !== 'yes') return ask(); // Escape is not an answer
+      try { localStorage.setItem('age18', String(Date.now())); } catch {}
+    });
+    ask();
+  })();
+</script>

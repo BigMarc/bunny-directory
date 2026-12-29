@@ -24,7 +24,6 @@ export const forbiddenPatterns: { re: RegExp; why: string }[] = COUNT_NOUNS.flat
   { re: new RegExp(`(?<![\\p{L}\\p{N}])[2-4]\\s+(?:${one}|${many})(?![\\p{L}])`, 'u'), why: `pluralCs: "${one}/${many}" after 2–4 (want "${few}")` },
 ]);
 
-const origin = new URL(siteUrl).origin;
 const today = process.env.BUILD_DATE ?? new Date().toISOString().slice(0, 10);
 
 /** HREFLANG_PARTNERS="en:https://host/,cs:https://host/cs/" — only locales that are actually built. Defaults to this locale alone. */

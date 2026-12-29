@@ -16,9 +16,10 @@ export interface Props {
   eager?: boolean;
   priority?: boolean;
   labels: Record<LinkType, string>;
+  meta?: string;
 }
 
-const { href, name, handle, city, tags, links, image, imageBase, alt, eager = false, priority = false, labels } = Astro.props;
+const { href, name, handle, city, tags, links, image, imageBase, alt, eager = false, priority = false, labels, meta } = Astro.props;
 const sizes = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
 ---
 <li class="card">
@@ -27,6 +28,7 @@ const sizes = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
     <span class="card-name">{name}</span>
     <span class="card-handle">@{handle}</span>
     {city && <span class="card-city">{city}</span>}
+    {meta && <span class="card-meta">{meta}</span>}
     {tags.length > 0 && <span class="card-tags">{tags.join(' · ')}</span>}
   </a>
   <LinkButtons links={links} labels={labels} wrapClass="card-links" itemClass="tag" />

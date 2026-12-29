@@ -14,7 +14,9 @@ if (process.env.SOURCE_HOPPYBUNNY_TOKEN || process.env.SOURCE_CHECKMYGIRLS_API) 
   execFileSync('node', ['packages/ingest/cli.ts'], { stdio: 'inherit', env: { ...process.env, RAILWAY_API_TOKEN: '' } });
 }
 
-const ALL = ['en', 'de', 'fr', 'es', 'hu', 'cs']; // en first: it owns the root and must not clobber a prefix
+// English only since 2026-12-29 (PLAN.md §3). LOCALES=en,de,… brings one back once its texts are rewritten.
+// en must come first: it owns the root and must not clobber a prefix.
+const ALL = (process.env.LOCALES ?? 'en').split(',').map((l) => l.trim());
 const origin = (process.env.SITE_URL ?? 'http://localhost:4321').replace(/\/+$/, '');
 const urlFor = (l) => (l === 'en' ? origin : `${origin}/${l}`);
 

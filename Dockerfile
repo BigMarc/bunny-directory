@@ -1,4 +1,4 @@
-# Single Railway service: build six Astro locales, serve the merged tree with Caddy.
+# Single Railway service: build the Astro site, serve the merged tree with Caddy.
 # Railway passes service variables to a Dockerfile build as build args, so anything the
 # Astro build reads from env has to be declared here to survive into the image.
 FROM node:22-alpine AS build
@@ -14,10 +14,14 @@ ARG IMAGE_BASE_URL
 ARG ORG_NAME
 ARG ORG_URL
 ARG ORG_SAME_AS
+ARG ORG_ADDRESS
 ARG AUTHOR_NAME
 ARG CONTACT_EMAIL
 ARG SEZNAM_WMT_CODE
 ARG BUILD_DATE
+ARG LOCALES
+# Also read by Caddy at run time. Anything but "all" builds every page as noindex with an empty sitemap.
+ARG X_ROBOTS_TAG
 # The build pulls the roster itself (scripts/build-site.mjs), so the ingest's inputs are build inputs.
 ARG SOURCE_HOPPYBUNNY_REPO
 ARG SOURCE_HOPPYBUNNY_TOKEN

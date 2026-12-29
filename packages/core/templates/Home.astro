@@ -16,11 +16,11 @@ const { site, view } = Astro.props;
 <Shell site={site} head={view.head} main={view.main}>
   <h1>{view.h1}</h1>
   <p class="lead">{view.lead}</p>
-  <CreatorGrid heading={view.cardsHeading} items={view.cards} />
+  {view.cards.length > 0 && <CreatorGrid heading={view.cardsHeading} items={view.cards} />}
   <div class="prose">
     {view.intro.map((p) => <p set:html={p} />)}
     {view.sections.map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
   </div>
-  {view.facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  {view.facets.filter((f) => f.items.length > 0).map((f) => <FacetNav heading={f.heading} items={f.items} />)}
   <Faq heading={view.faq.heading} items={view.faq.items} />
 </Shell>
