@@ -36,6 +36,8 @@ export const config: SiteConfig = {
   imageBase: imageBaseFor(siteUrl),
   org: organizationConfig(siteUrl),
   contactEmail: process.env.CONTACT_EMAIL,
+  open: process.env.X_ROBOTS_TAG === 'all', // closed until launch: every page noindex, sitemap empty
+  noindex: ['free-trials', 'creators/management'], // trials: until each platform's trial rules have a source. management: never.
   indexNowKey: process.env.INDEXNOW_KEY,
   today,
   year: Number(today.slice(0, 4)),

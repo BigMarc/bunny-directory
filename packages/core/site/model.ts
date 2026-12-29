@@ -134,7 +134,7 @@ export function createSite(input: SiteInput): Site {
   };
   const list = (cards: Card[], ordered = false): JsonLdNode => itemList({ items: cards.map((c) => ({ url: `${new URL(root).origin}${c.href}`, name: c.name })), ordered });
   const faqBlock = (items: Faq[]): FaqBlock => ({ heading: copy.headings.faq, items });
-  const describe = (parts: string[]): string => fitDescription([...parts, copy.descriptionPad, config.siteName]);
+  const describe = (parts: string[]): string => fitDescription([...parts, copy.descriptionPad, config.siteName], 120, locale === 'en' ? 155 : 160);
 
   const slotsFor = (creators: Creator[], key: string): HubSlots => ({
     variant: hashToInt(sha256(`${locale}:${key}`)) % 12,
