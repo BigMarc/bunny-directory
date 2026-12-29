@@ -7,6 +7,6 @@
     "./*": "./*"
   },
   "dependencies": {
-    "@directory/data": "workspace:*"
+    "@directory/data": "*"
   }
 }

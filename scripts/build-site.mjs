@@ -69,7 +69,7 @@ for (const locale of LOCALES) {
   if (name) env.SITE_NAME = name;
   else delete env.SITE_NAME;
 
-  execFileSync('pnpm', ['--filter', `./locales/${locale}`, 'build'], { stdio: 'inherit', env });
+  execFileSync('npm', ['run', 'build', '-w', `./locales/${locale}`], { stdio: 'inherit', env });
   // Keep the build diff and private hash manifest in the locale build, outside the served tree.
   cpSync(join('locales', locale, 'dist'), locale === 'en' ? out : join(out, locale), {
     recursive: true, filter: (file) => !['_manifest.json', '_indexnow.json'].includes(basename(file)),

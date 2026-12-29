@@ -9,8 +9,8 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@directory/core": "workspace:*",
-    "@directory/data": "workspace:*"
+    "@directory/core": "*",
+    "@directory/data": "*"
   },
   "devDependencies": {
     "astro": "^5.13.0"

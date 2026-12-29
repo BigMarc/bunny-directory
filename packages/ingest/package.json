@@ -7,8 +7,8 @@
     "./*": "./*"
   },
   "dependencies": {
-    "@directory/data": "workspace:*",
+    "@directory/data": "*",
     "sharp": "^0.34.5",
-    "@directory/core": "workspace:*"
+    "@directory/core": "*"
   }
 }

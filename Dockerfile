@@ -3,9 +3,8 @@
 # Astro build reads from env has to be declared here to survive into the image.
 FROM node:22-alpine AS build
 WORKDIR /app
-RUN corepack enable
 COPY . .
-RUN pnpm install --frozen-lockfile
+RUN npm ci
 
 ARG SITE_URL
 ARG FIXTURES
