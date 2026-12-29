@@ -1,0 +1,11 @@
+---
+import Hub from '@directory/core/templates/Hub.astro';
+import { hubsOf, staticPaths } from '@directory/core/site/routes.ts';
+import { site } from '../../site.ts';
+
+export function getStaticPaths() {
+  return staticPaths(hubsOf(site, 'category', 'combo'), 'path');
+}
+const { view } = Astro.props;
+---
+<Hub site={site} view={view} />

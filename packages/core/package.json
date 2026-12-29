@@ -1,0 +1,12 @@
+{
+  "name": "@directory/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@directory/data": "workspace:*"
+  }
+}

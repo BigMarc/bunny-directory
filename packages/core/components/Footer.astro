@@ -1,0 +1,19 @@
+---
+export interface Props {
+  navLabel: string;
+  links: { href: string; label: string }[]; // every legal page, on every page
+  disclaimer: string; // non-affiliation statement, docs/06 §B
+  copyright: string; // pre-formatted, e.g. "© 2026 Operator LLC"
+}
+
+const { navLabel, links, disclaimer, copyright } = Astro.props;
+---
+<footer class="site-footer">
+  <nav aria-label={navLabel}>
+    <ul>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <p class="disclaimer">{disclaimer}</p>
+  <p>{copyright}</p>
+</footer>

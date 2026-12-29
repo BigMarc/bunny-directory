@@ -1,0 +1,26 @@
+---
+// docs/03 §1 — H1 + one line + the first row of cards above the fold; editorial blocks below.
+import CreatorGrid from '../components/CreatorGrid.astro';
+import FacetNav from '../components/FacetNav.astro';
+import Faq from '../components/Faq.astro';
+import type { HomeView, Site } from '../site/types.ts';
+import Shell from './Shell.astro';
+
+export interface Props {
+  site: Site;
+  view: HomeView;
+}
+
+const { site, view } = Astro.props;
+---
+<Shell site={site} head={view.head} main={view.main}>
+  <h1>{view.h1}</h1>
+  <p class="lead">{view.lead}</p>
+  <CreatorGrid heading={view.cardsHeading} items={view.cards} />
+  <div class="prose">
+    {view.intro.map((p) => <p set:html={p} />)}
+    {view.sections.map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
+  </div>
+  {view.facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  <Faq heading={view.faq.heading} items={view.faq.items} />
+</Shell>

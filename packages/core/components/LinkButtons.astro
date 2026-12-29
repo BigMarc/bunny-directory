@@ -1,0 +1,19 @@
+---
+// Outbound creator links: distinct labelled buttons, always rel="nofollow sponsored noopener" in a new tab.
+import type { LinkType } from '@directory/data/types.ts';
+
+export interface Props {
+  links: { free?: string; trial?: string; vip?: string };
+  labels: Record<LinkType, string>;
+  wrapClass?: string; // 'links' on the entity page, 'card-links' on a card
+  itemClass?: string;
+}
+
+const { links, labels, wrapClass = 'links', itemClass = 'btn' } = Astro.props;
+const present = (['free', 'trial', 'vip'] as LinkType[]).filter((t) => links[t]);
+---
+{present.length > 0 && (
+  <div class={wrapClass}>
+    {present.map((t) => <a class={`${itemClass} ${itemClass}-${t}`} href={links[t]} rel="nofollow sponsored noopener" target="_blank">{labels[t]}</a>)}
+  </div>
+)}

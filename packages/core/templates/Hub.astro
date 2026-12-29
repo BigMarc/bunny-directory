@@ -1,0 +1,28 @@
+---
+// City, category, combo, free, trials, new and best hubs (docs/03 §3–7, §9): cards first, prose, facets, FAQ.
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CreatorGrid from '../components/CreatorGrid.astro';
+import FacetNav from '../components/FacetNav.astro';
+import Faq from '../components/Faq.astro';
+import Pagination from '../components/Pagination.astro';
+import type { HubView, Site } from '../site/types.ts';
+import Shell from './Shell.astro';
+
+export interface Props {
+  site: Site;
+  view: HubView;
+}
+
+const { site, view } = Astro.props;
+---
+<Shell site={site} head={view.head} main={view.main}>
+  <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
+  <h1>{view.h1}</h1>
+  {view.lead && <p class="lead">{view.lead}</p>}
+  {view.note && <p class="note" set:html={view.note} />}
+  {view.cards.length > 0 && <CreatorGrid heading={view.cardsHeading} items={view.cards} />}
+  {view.pager && <Pagination {...view.pager} />}
+  {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => <p set:html={p} />)}</div>}
+  {view.facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  {view.faq && <Faq heading={view.faq.heading} items={view.faq.items} />}
+</Shell>

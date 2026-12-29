@@ -1,0 +1,13 @@
+---
+// Rendered after <main> so it never blocks content in the source; native <details> — zero JS, zero cookies.
+export interface Props {
+  text: string;
+  confirm: string;
+}
+
+const { text, confirm } = Astro.props;
+---
+<details class="age" open>
+  <summary>{confirm}</summary>
+  <p>{text}</p>
+</details>

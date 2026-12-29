@@ -1,0 +1,42 @@
+---
+// The shared <head> contract, docs/03-page-templates.md — verbatim, in order.
+// Every field is a required prop: omitting canonical or alternates fails `astro check`.
+import type { Alternate } from './hreflang.ts';
+import { serializeJsonLd, type JsonLdNode } from './jsonld/index.ts';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonical: string; // absolute, trailing slash
+  alternates: Alternate[]; // [] on noindex pages
+  robots: 'index' | 'noindex';
+  jsonld: JsonLdNode[];
+  og: { siteName: string; locale: string; type?: 'website' | 'profile' | 'article'; image?: string };
+  lcp?: { href: string; imagesrcset?: string; imagesizes?: string; type?: string }; // the one LCP image, preloaded
+  prev?: string;
+  next?: string;
+}
+
+const { title, description, canonical, alternates, robots, jsonld, og, lcp, prev, next } = Astro.props;
+const robotsContent = robots === 'index' ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'noindex,follow';
+---
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+<meta name="robots" content={robotsContent}>
+<meta name="rating" content="adult">
+<meta name="rating" content="RTA-5042-1996-1400-1577-RTA">
+{lcp && <link rel="preload" as="image" href={lcp.href} imagesrcset={lcp.imagesrcset} imagesizes={lcp.imagesizes} type={lcp.type} fetchpriority="high" />}
+{prev && <link rel="prev" href={prev} />}
+{next && <link rel="next" href={next} />}
+<meta property="og:type" content={og.type ?? 'website'}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:site_name" content={og.siteName}>
+<meta property="og:locale" content={og.locale}>
+{og.image && <meta property="og:image" content={og.image} />}
+<script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonld)} />

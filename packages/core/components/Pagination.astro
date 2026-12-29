@@ -1,0 +1,23 @@
+---
+// Page 2+ is noindex,follow (set by the caller in head) and never the only path to a creator.
+// Every page number is linked so any listed creator is ≤ 3 clicks from the locale home (gate 12): home → hub → page n → creator.
+export interface Props {
+  current: number;
+  total: number;
+  hrefFor: (page: number) => string;
+  labels: { nav: string; prev: string; next: string; current: string }; // current: pre-formatted, e.g. "Page 2 of 5"
+}
+
+const { current, total, hrefFor, labels } = Astro.props;
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+---
+{total > 1 && (
+  <nav class="pager" aria-label={labels.nav}>
+    {current > 1 && <a rel="prev" href={hrefFor(current - 1)}>{labels.prev}</a>}
+    <span>{labels.current}</span>
+    <ol>
+      {pages.map((n) => <li>{n === current ? <span aria-current="page">{n}</span> : <a href={hrefFor(n)}>{n}</a>}</li>)}
+    </ol>
+    {current < total && <a rel="next" href={hrefFor(current + 1)}>{labels.next}</a>}
+  </nav>
+)}

@@ -1,0 +1,37 @@
+---
+// docs/03 §2 — the entity page: image, link buttons, data table, socials, prose, related, removal notice.
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CreatorGrid from '../components/CreatorGrid.astro';
+import DataTable from '../components/DataTable.astro';
+import LinkButtons from '../components/LinkButtons.astro';
+import Picture from '../images/Picture.astro';
+import type { CreatorView, Site } from '../site/types.ts';
+import Shell from './Shell.astro';
+
+export interface Props {
+  site: Site;
+  view: CreatorView;
+}
+
+const { site, view } = Astro.props;
+---
+<Shell site={site} head={view.head} main={view.main}>
+  <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
+  <h1>{view.h1}</h1>
+  <div class="profile">
+    {view.image && <Picture image={view.image} alt={view.alt} imageBase={view.imageBase} sizes={view.sizes} eager />}
+    <div>
+      <LinkButtons links={view.links} labels={view.linkLabels} />
+      <DataTable caption={view.dataCaption} rows={view.rows} />
+      {view.socials.length > 0 && (
+        <section>
+          <h2>{view.socialsHeading}</h2>
+          <ul class="socials">{view.socials.map((s) => <li><a href={s.href} rel="nofollow noopener" target="_blank">{s.label}</a></li>)}</ul>
+        </section>
+      )}
+    </div>
+  </div>
+  {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => <p>{p}</p>)}</div>}
+  {view.related.length > 0 && <CreatorGrid heading={view.relatedHeading} items={view.related} eagerCount={0} />}
+  <p class="removal">{view.removal.text} <a href={view.removal.href}>{view.removal.label}</a></p>
+</Shell>

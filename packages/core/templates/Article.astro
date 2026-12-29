@@ -1,0 +1,21 @@
+---
+// Magazine articles, legal/static pages and the 404: breadcrumb, H1, optional dateline, authored HTML body.
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import type { ArticleView, Site } from '../site/types.ts';
+import Shell from './Shell.astro';
+
+export interface Props {
+  site: Site;
+  view: ArticleView;
+}
+
+const { site, view } = Astro.props;
+---
+<Shell site={site} head={view.head} main={view.main}>
+  {view.crumbs.length > 1 && <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />}
+  <article class="prose">
+    <h1>{view.h1}</h1>
+    {view.dateline && <p class="dateline">{view.dateline}</p>}
+    <Fragment set:html={view.body} />
+  </article>
+</Shell>

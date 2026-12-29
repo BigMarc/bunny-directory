@@ -1,0 +1,11 @@
+---
+import Creator from '@directory/core/templates/Creator.astro';
+import { staticPaths } from '@directory/core/site/routes.ts';
+import { site } from '../../site.ts';
+
+export function getStaticPaths() {
+  return staticPaths(site.creators, 'slug');
+}
+const { view } = Astro.props;
+---
+<Creator site={site} view={view} />

@@ -1,0 +1,16 @@
+---
+// Real rows only: a row without a value is omitted, never rendered as "N/A".
+export interface Props {
+  caption?: string;
+  rows: { label: string; value?: string | null; items?: { label: string; href: string }[] }[];
+}
+
+const { caption, rows } = Astro.props;
+const shown = rows.filter((r) => r.value || (r.items && r.items.length > 0));
+---
+<table class="data">
+  {caption && <caption>{caption}</caption>}
+  <tbody>
+    {shown.map((r) => <tr><th scope="row">{r.label}</th><td>{r.items ? r.items.map((it, i) => <>{i > 0 && ', '}<a href={it.href}>{it.label}</a></>) : r.value}</td></tr>)}
+  </tbody>
+</table>

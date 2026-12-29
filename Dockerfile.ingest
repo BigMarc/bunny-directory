@@ -1,0 +1,15 @@
+# The ingest service: pull the roster, process images, and redeploy the web service when a locale changed.
+# Railway runs this on a cron schedule; the container exits when the run finishes.
+#
+# Selected with RAILWAY_DOCKERFILE_PATH=Dockerfile.ingest on that service. The web service builds from
+# ./Dockerfile and ends up as a Caddy image with no Node in it, which is why this needs its own.
+FROM node:22-alpine
+WORKDIR /app
+RUN corepack enable
+COPY . .
+RUN pnpm install --frozen-lockfile
+
+# SNAPSHOT_BUCKET_URL points at the volume so manifests survive between runs: without them every run
+# looks like a change and redeploys the site whether or not the roster moved.
+ENV SNAPSHOT_BUCKET_URL=/data
+CMD ["node", "packages/ingest/cli.ts"]

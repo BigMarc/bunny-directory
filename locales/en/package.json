@@ -1,0 +1,16 @@
+{
+  "name": "@directory/en",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "check": "astro check && tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@directory/core": "workspace:*",
+    "@directory/data": "workspace:*",
+    "astro": "^5.13.0"
+  }
+}

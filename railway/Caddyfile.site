@@ -1,0 +1,78 @@
+# Caddyfile — per-locale web service (web-en, web-de, web-fr, web-es, web-hu, web-cs)
+#
+# Serves the static Astro build. Enforces the trailing-slash canonical form and
+# keeps query-string URLs out of the index, so the filter UI can use them freely.
+
+{
+	auto_https off
+	admin off
+}
+
+:{$PORT} {
+	root * /app/dist
+	encode zstd gzip
+	file_server
+
+	# --- canonical: trailing slash, no index.html ------------------------
+	# Both rules use path_regexp, not the glob matcher. In a Caddy `path` glob, `*` does NOT cross
+	# `/`, so the old exclusion `not path /*.*` only excluded SINGLE-segment dotted paths: it let
+	# `/_astro/site.CPwS73Sk.css` through and 301'd it to `.../css/`, which 404s. Every page would
+	# have rendered unstyled in production. Verified with caddy 2.11 against a real dist.
+	#
+	# index.html is stripped FIRST: both are `redir`, and Caddy runs same-type directives in file
+	# order, so the trailing-slash rule would otherwise claim `/varos/index.html` first.
+	@indexhtml path_regexp indexhtml ^(.*)/index\.html$
+	redir @indexhtml {re.indexhtml.1}/ 301
+
+	# Add the trailing slash only when the LAST segment has no extension, at any depth.
+	@noslash path_regexp noslash ^(/(?:[^/]+/)*[^/.]+)$
+	redir @noslash {re.noslash.1}/ 301
+
+	# --- filter UI query strings are never indexable ---------------------
+	@querystring expression `{query} != ""`
+	header @querystring X-Robots-Tag "noindex, follow"
+
+	# --- suppressed creators: 410 Gone, not 404 --------------------------
+	# NOT WIRED. The previous rule here was `@gone file /gone.list`, which is a static-argument
+	# file matcher: it tests whether ONE fixed path exists, regardless of the request. Had the
+	# build ever emitted that file, every request to this service would have returned 410 and
+	# taken the locale down. Removed rather than left armed.
+	#
+	# docs/02 §F requires 410 (not 404) for a withdrawn creator. Doing that needs a list of the
+	# withdrawn URLs, and only the INGEST can produce it: suppression is keyed by
+	# sha256(platform:handle) and the record is dropped before the site build ever sees it, so
+	# the build cannot map a hash back to a URL. The design is: ingest emits the gone paths per
+	# locale beside the snapshot, the build copies them into dist/ as a Caddy snippet, and this
+	# file imports it. Until then a suppressed URL returns 404, which is still de-indexing but
+	# slower. See docs/investigations/core-engine-findings.md §13.
+
+	# --- caching -------------------------------------------------------
+	# HTML must revalidate so the daily rebuild is visible immediately.
+	# Hashed assets are immutable.
+	@html path *.html */
+	header @html Cache-Control "public, max-age=0, must-revalidate"
+
+	# Images are NOT served here — the router owns /img/ so identical bytes have one URL
+	# across all six locales (see railway/Caddyfile.router).
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle_errors {
+		@404 expression `{err.status_code} == 404`
+		handle @404 {
+			rewrite * /404.html
+			file_server
+		}
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

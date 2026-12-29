@@ -1,0 +1,14 @@
+---
+export interface Props {
+  heading: string;
+  items: { href: string; label: string; count?: number }[];
+}
+
+const { heading, items } = Astro.props;
+---
+<nav class="facets" aria-label={heading}>
+  <h2>{heading}</h2>
+  <ul>
+    {items.map((i) => <li><a href={i.href}>{i.label}{i.count !== undefined && <>{' '}<span class="count">{i.count}</span></>}</a></li>)}
+  </ul>
+</nav>
