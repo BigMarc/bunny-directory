@@ -49,7 +49,7 @@ ${card(bunny, 'https://bunny-agency.com/contact-us/', fact(`Works with creators 
 ${card(bambi, 'https://bambi-agency.com/apply', fact(`Founded in ${known(bambi.founded_year) ? bambi.founded_year.value : ''}`, bambi.founded_year) + fact(`Commission: ${range(bambi.commission)} revenue`, bambi.commission.max_pct) + free(bambi.contract.upfront_fee, 'No upfront costs'))}
 </div>`;
 
-const TABLE = `<div class="table-wrap" tabindex="0" role="region" aria-label="The ten agencies with the highest score"><table>
+const TABLE = `<div class="table-wrap" tabindex="0" role="region" aria-label="The ten agencies with the highest score"><table class="agencies">
 <caption>Highest scores out of ${agencies.length} agencies in our dataset. Each value links to the page we read it on.</caption>
 <thead><tr><th scope="col">Rank</th><th scope="col">Agency</th><th scope="col">Score</th><th scope="col">Commission</th><th scope="col">Who holds the login</th><th scope="col">Watch out for</th><th scope="col">Checked</th></tr></thead>
 <tbody>

@@ -24,7 +24,7 @@ const sizes = '(max-width: 40em) 50vw, (max-width: 64em) 33vw, 25vw';
 ---
 <li class="card">
   <a href={href}>
-    {image ? <Picture image={image} alt={alt} imageBase={imageBase} sizes={sizes} eager={eager} priority={priority} /> : <div class="ph" aria-hidden="true"></div>}
+    {image ? <Picture image={image} alt={alt} imageBase={imageBase} sizes={sizes} eager={eager} priority={priority} /> : <div class="ph" aria-hidden="true">{[...name][0]}</div>}
     <span class="card-name">{name}</span>
     <span class="card-handle">@{handle}</span>
     {city && <span class="card-city">{city}</span>}

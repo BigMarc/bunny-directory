@@ -6,7 +6,7 @@ describe('organizationConfig', () => {
     const en = organizationConfig('https://x.test', {});
     const de = organizationConfig('https://x.test/de', {});
     const hu = organizationConfig('https://x.test/hu/', {});
-    expect(en).toEqual({ id: 'https://x.test/#organization', name: 'Bunny Agency', url: 'https://x.test/' });
+    expect(en).toEqual({ id: 'https://x.test/#organization', name: 'Operator not named yet', url: 'https://x.test/' });
     expect(de).toEqual(en);
     expect(hu).toEqual(en);
   });
@@ -24,6 +24,6 @@ describe('organizationConfig', () => {
     expect(() => organizationConfig(host, { ORG_NAME: ' ', CONTACT_EMAIL: 'a@b.test' })).toThrow(/^ORG_NAME missing/);
     expect(() => organizationConfig(host, { ORG_NAME: 'Operator LLC' })).toThrow(/^CONTACT_EMAIL missing/);
     expect(organizationConfig(host, { ORG_NAME: 'Operator LLC', CONTACT_EMAIL: 'a@b.test' }).name).toBe('Operator LLC');
-    expect(organizationConfig('http://localhost:4321', {}).name).toBe('Bunny Agency');
+    expect(organizationConfig('http://localhost:4321', {}).name).toBe('Operator not named yet');
   });
 });

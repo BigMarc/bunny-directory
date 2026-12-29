@@ -19,7 +19,7 @@ const { site, view } = Astro.props;
   <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
   <h1>{view.h1}</h1>
   <div class="profile">
-    {view.image ? <Picture image={view.image} alt={view.alt} imageBase={view.imageBase} sizes={view.sizes} eager /> : <div class="ph" aria-hidden="true"></div>}
+    {view.image ? <Picture image={view.image} alt={view.alt} imageBase={view.imageBase} sizes={view.sizes} eager /> : <div class="ph" aria-hidden="true">{[...view.h1][0]}</div>}
     <div>
       <LinkButtons links={view.links} labels={view.linkLabels} />
       <DataTable caption={view.dataCaption} rows={view.rows} />

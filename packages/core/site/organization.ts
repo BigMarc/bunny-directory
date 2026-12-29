@@ -13,5 +13,5 @@ export function organizationConfig(siteUrl: string, env: Record<string, string |
   }
   const url = `${(env.ORG_URL?.trim() || origin).replace(/\/+$/, '')}/`;
   const sameAs = env.ORG_SAME_AS?.split(',').map((s) => s.trim()).filter((s) => s !== '');
-  return { id: `${url}#organization`, name: env.ORG_NAME?.trim() || 'Bunny Agency', url, ...(sameAs && sameAs.length > 0 ? { sameAs } : {}) };
+  return { id: `${url}#organization`, name: env.ORG_NAME?.trim() || 'Operator not named yet', url, ...(sameAs && sameAs.length > 0 ? { sameAs } : {}) };
 }

@@ -79,10 +79,10 @@ describe('EN texts', () => {
 
 describe('EN agency page', () => {
   const body = statics.find((p) => p.slug === 'creators/management')!.body;
-  const table = body.slice(body.indexOf('<table>'), body.indexOf('</table>'));
+  const table = body.slice(body.indexOf('<table'), body.indexOf('</table>'));
 
   it('recommends Bunny Agency, then Bambi Agency, marked as an advertisement and as ours, above the results', () => {
-    const order = ['<h2>Recommended agencies</h2>', 'Advertisement.', 'Bunny Agency and Bambi Agency are our own agencies.', '<h3>Bunny Agency</h3>', '<h3>Bambi Agency</h3>', '<table>'].map((s) => body.indexOf(s));
+    const order = ['<h2>Recommended agencies</h2>', 'Advertisement.', 'Bunny Agency and Bambi Agency are our own agencies.', '<h3>Bunny Agency</h3>', '<h3>Bambi Agency</h3>', '<table'].map((s) => body.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });

@@ -63,6 +63,8 @@ main { padding-block: 1.5rem 3rem; }
 .tag-free { background: var(--ok); color: var(--accent-fg); }
 .tag-trial { background: var(--accent); color: var(--accent-fg); }
 
+.ph { display: grid; place-items: center; color: var(--fg-2); font-size: 3rem; font-weight: 600; }
+
 /* link buttons — the outbound CTA */
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem 1.5rem; }
 .btn { display: inline-block; padding: 0.65rem 1.1rem; border-radius: var(--radius); font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--bg-2); }
@@ -132,6 +134,7 @@ body:has(.age[open]) { overflow: hidden; }
 .table-wrap th, .table-wrap td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .table-wrap thead th { color: var(--fg-2); font-weight: 500; }
 .table-wrap caption { text-align: left; color: var(--fg-2); padding-bottom: 0.5rem; }
+@media (max-width: 40em) { .table-wrap .agencies { min-width: 60rem; } }
 .featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--gap); margin-block: 1rem 2rem; }
 .featured section { padding: var(--gap); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); }
 .featured h3 { margin-top: 0; }
