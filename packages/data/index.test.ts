@@ -6,7 +6,7 @@ describe('@directory/data barrel', () => {
     expect(Object.keys(data).sort()).toEqual([
       'BANNED_PATTERNS', 'BLOCKS', 'BannedPatternError', 'LOCALES', 'TAGS', 'THRESHOLDS', 'assertNoBannedPatterns', 'buildCreatorProse', 'buildFacets',
       'buildSlots', 'containsBannedPattern', 'decks', 'findBannedPattern', 'fold', 'hashToInt', 'isBestHubIndexable', 'isCategoryHubIndexable',
-      'isCityHubIndexable', 'isComboIndexable', 'isCountryHubIndexable', 'isCreatorIndexable', 'isRenderable', 'isTag', 'jaccard', 'pickVariant', 'relatedCreators', 'relatedScore',
+      'isCityHubIndexable', 'isComboIndexable', 'isCountryHubIndexable', 'isCreatorIndexable', 'isRenderable', 'isTag', 'jaccard', 'pickVariant', 'publicRecord', 'relatedCreators', 'relatedScore',
       'score', 'sha256', 'shingles', 'similarity', 'sortCreators', 'tokens', 'varyingFieldCount', 'wordCount',
     ]);
   });

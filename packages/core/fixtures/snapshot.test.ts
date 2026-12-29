@@ -9,7 +9,7 @@ describe('fixtureSnapshot', () => {
     expect(JSON.stringify(fixtureSnapshot('hu', 48))).toBe(JSON.stringify(snap));
     expect(snap).toHaveLength(48);
     expect(new Set(snap.map((c) => c.slug)).size).toBe(48);
-    expect(snap.every(isRenderable)).toBe(true);
+    expect(snap.filter((c) => !isRenderable(c)).map((c) => c.consent)).toEqual([undefined, undefined, undefined, undefined]); // 4 of 48 without consent
     const indexable = snap.filter(isCreatorIndexable).length;
     expect(indexable).toBeGreaterThan(30);
     expect(indexable).toBeLessThan(48);

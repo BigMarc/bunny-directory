@@ -3,7 +3,7 @@ import { bestRanking, bestScore } from './best.ts';
 import type { Creator } from './types.ts';
 
 const make = (over: Partial<Creator>): Creator => ({
-  id: 'c', slug: 'anna-anna', name: 'Anna', handle: 'anna', platform: 'onlyfans', verified_adult: true, verification_source: 'x', suppressed: false,
+  id: 'c', slug: 'anna-anna', name: 'Anna', handle: 'anna', platform: 'onlyfans', verified_adult: true, verification_source: 'x', suppressed: false, consent: '2026-01-01',
   bio: 'b'.repeat(40), city: 'Budapest', country: 'HU', languages: ['hu'], tags: ['fit', 'blonde'], links: { free: 'f', socials: [{ platform: 'x', url: 'u' }] },
   images: [{ hash: 'h', w: 640, h: 853, primary: true }], activity: 'online', first_seen: '2024-01-01', last_verified: '2026-09-01', locales: ['hu'], completeness: 0, ...over,
 });

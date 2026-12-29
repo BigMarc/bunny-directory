@@ -248,6 +248,13 @@ describe('hoppybunny adapter (verified bink-sync schema)', () => {
     expect(d.first_seen).toBeUndefined();
   });
 
+  it('reads the listing permissions, and treats a missing or odd value as no', () => {
+    const raw = HB[0] as object;
+    expect(hoppybunny.toCreator({ ...raw, listingConsentAt: '2026-12-01T10:00:00Z', showCity: true, showPhoto: 'yes', linksCheckedAt: '2026-12-20' }, ADULT)).toMatchObject({ consent: '2026-12-01', city_ok: true, photo_ok: undefined, links_checked: '2026-12-20' });
+    const none = hoppybunny.toCreator(raw, ADULT)!;
+    expect([none.consent, none.city_ok, none.photo_ok, none.links_checked]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
   it('takes the handle from the destination URL, since the roster exports none', () => {
     const all = HB.map((r) => hoppybunny.toCreator(r, ADULT));
     expect(all.every((d) => d !== null)).toBe(true);

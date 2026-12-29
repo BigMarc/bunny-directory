@@ -4,7 +4,7 @@ import type { Creator } from './types.ts';
 
 const make = (over: Partial<Creator>): Creator => ({
   id: 'x', slug: 'x-x', name: 'X', handle: 'x', platform: 'onlyfans',
-  verified_adult: true, verification_source: 'agency-roster', suppressed: false,
+  verified_adult: true, verification_source: 'agency-roster', suppressed: false, consent: '2026-01-01',
   languages: [], tags: [], links: {}, images: [], first_seen: '2026-01-01', last_verified: '2026-08-01',
   locales: ['en'], completeness: 0, ...over,
 });

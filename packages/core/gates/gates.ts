@@ -1,7 +1,7 @@
 // docs/05-qa-gates.md §A — every per-locale gate. Pure: PageRecords + snapshot + dist inventory in, violations out.
 import { normalise, type ForbiddenPattern } from '@directory/data/copy/foreign.ts';
 import { sha256 } from '@directory/data/hash.ts';
-import { findBannedPattern, fold, isCreatorIndexable, THRESHOLDS } from '@directory/data/index-gates.ts';
+import { findBannedPattern, fold, isCreatorIndexable, isRenderable, THRESHOLDS } from '@directory/data/index-gates.ts';
 import { jaccard, shingles } from '@directory/data/similarity.ts';
 import { LOCALES, type Creator, type Locale } from '@directory/data/types.ts';
 import { checkSymmetry } from '../seo/hreflang.ts';
@@ -22,6 +22,8 @@ export type GateContext = {
   sitemapUrls: string[]; // every <loc> in every sitemap child, in file order
   requiredPages: string[]; // dist-relative directories that must exist (gate 20), e.g. 'adatvedelem/'
   forbidden: ForbiddenPattern[]; // gate 23: other locales' copy-deck fragments (data/copy/foreign.ts) + this locale's own patterns from site.config.ts
+  open?: boolean; // false = the whole site is closed to search engines (default until launch)
+  noindex?: string[]; // directories that stay noindex even when the site is open
 };
 
 // CLAUDE.md performance budget
@@ -54,9 +56,12 @@ const slugOf = (path: string): string => path.split('/').filter((s) => s !== '' 
 
 export function gate2(ctx: GateContext): Violation[] {
   const out = ctx.snapshot.filter((c) => !verified(c)).map((c) => v(2, undefined, `creator ${c.id} lacks verified_adult + verification_source`));
-  const slugs = new Set(ctx.snapshot.filter(verified).map((c) => c.slug));
+  const slugs = new Set(ctx.snapshot.filter(isRenderable).map((c) => c.slug));
+  const shown = new Set(ctx.snapshot.filter(isRenderable).map((c) => c.handle));
+  const hidden = new Set(ctx.snapshot.filter((c) => !shown.has(c.handle)).map((c) => c.handle));
   for (const p of ctx.pages) {
-    if (p.isCreatorPage && !slugs.has(slugOf(p.path))) out.push(v(2, p.path, `${p.path} renders a creator page for a slug with no verified record`));
+    if (p.isCreatorPage && !slugs.has(slugOf(p.path))) out.push(v(2, p.path, `${p.path} renders a creator page for a slug with no verified, consenting record`));
+    for (const h of p.handles) if (hidden.has(h)) out.push(v(2, p.path, `${p.path} shows @${h}, who has not agreed to be listed`));
   }
   return out;
 }
@@ -225,7 +230,13 @@ export function gate13(ctx: GateContext): Violation[] {
   const creators = new Map(ctx.snapshot.map((c) => [c.slug, c]));
   const byPath = new Map(ctx.pages.map((p) => [new URL(p.url).pathname, p]));
   const out: Violation[] = [];
+  // Closed site, or a page the config keeps out of search: noindex, whatever the counts say.
+  const closed = (p: PageRecord): boolean => ctx.open === false || (ctx.noindex ?? []).some((dir) => p.path === `${dir}/index.html`);
   for (const p of ctx.pages) {
+    if (closed(p)) {
+      if (p.indexable) out.push(v(13, p.path, `${p.path} is indexable but the site config keeps it out of search`));
+      continue;
+    }
     if (p.pageNumber !== null && p.pageNumber >= 2 && p.indexable) out.push(v(13, p.path, `${p.path} is pagination page ${p.pageNumber} and must be noindex,follow`));
     let expected: boolean | undefined;
     if (p.isCreatorPage) {
@@ -234,6 +245,7 @@ export function gate13(ctx: GateContext): Violation[] {
     } else if (p.count !== null && (p.pageNumber === null || p.pageNumber < 2)) {
       if (p.template === 'city') expected = p.count >= THRESHOLDS.city;
       else if (p.template === 'category') expected = p.count >= THRESHOLDS.category;
+      else if (p.template === 'free' || p.template === 'new') expected = p.count >= THRESHOLDS.hub;
       else if (p.template === 'best') expected = p.count >= THRESHOLDS.best;
       else if (p.template === 'country') expected = p.count >= THRESHOLDS.country;
       else if (p.template === 'combo') {
