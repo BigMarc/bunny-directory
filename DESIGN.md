@@ -113,17 +113,48 @@ Second look at every page beside its old picture, as an art director who did not
 
 - 349 tests, lint and type check pass. `check-site.mjs` finds no problems.
 - axe (WCAG 2.2 A and AA) on 21 pages, light and dark, 375 and 1280 px: no violations.
-- Lighthouse mobile (performance / accessibility / best practices / SEO): home 100/100/100/100, article 100/100/100/100, free pages list 100/100/100/63,
-  profile 100/100/96/63. The two lower numbers were the same before: SEO 63 is the noindex these pages carry on purpose, and 96 comes from an error in the
-  browser console on the example profile. LCP 1.2 to 1.3 s (0.8 to 0.9 s before; the fonts), CLS 0, blocking time 0.
+- Build passes for English, and for German and Hungarian with example data.
+- Text and link comparison of every page before and after (production build): nothing lost in sentences, links, link texts, titles, descriptions or
+  structured data. The only addition is the share image. The preview build lost only the old placeholder lines.
+- Agency order: "Recommended agencies" first, Bunny first, Bambi second, the ten scores in the same order.
+- Lighthouse mobile, before and after (performance / accessibility / best practices / SEO):
+
+| Page | Before | After | LCP before | LCP after |
+|---|---|---|---|---|
+| Home | 100/100/100/100 | 100/100/100/100 | 0.8 s | 1.2 s |
+| Article (refund guide) | 100/100/100/100 | 100/100/100/100 | 0.8 s | 1.2 s |
+| List (free pages) | 100/100/100/63 | 100/100/100/63 | 0.8 s | 1.2 s |
+| Agencies compared | 100/100/100/63 | 100/100/100/63 | 0.8 s | 1.2 s |
+| Software | 100/100/100/63 | 100/100/100/63 | 0.9 s | 1.2 s |
+| Profile (example data) | 100/100/96/63 | 100/100/96/63 | 0.9 s | 1.3 s |
+
+  SEO 63 is the noindex these pages carry on purpose. Best practices 96 is an error in the browser console on the example profile. LCP rose because of
+  the two fonts. CLS and blocking time are 0 on every page.
 - CSS 12.2 of 14 KB. After a fixture build, `FIXTURES=1 npm run verify` reports four older violations: gate 15 on the board, and gate 22 on `.git`, `GO-LIVE.md` and the board.
 - Older and not part of this round: `check-site.mjs crawl` stops at the "Is this email real" guide, because the description in its structured data is
   longer than its meta description. Everything else in the crawl passes.
 
-## 7. How to merge
+## 7. What is still weak
 
-1. Look at the `after` pictures, or run `FIXTURES=1 node scripts/build-site.mjs` and open `dist/`.
-2. Merge the pull request from `design/2027` into the default branch. That deploys to the live site by itself.
-3. Open the home page, one guide and the agency page on a phone. To go back, revert the merge commit.
+- The agency comparison board has its own cream look, small text and long lines (section 4).
+- The site lists no creators yet, so Free pages, Best and New are mostly text there. Cards, profiles, city and category pages were designed with example data.
+  Look at them again when real photos arrive.
+- On desktop the text blocks on the home page, and the introductions on the agency page, still leave space to their right.
+- The largest element appears about 0.4 s later than before, because of the fonts. It is still well under the 1.8 s limit.
+- Hungarian and German were checked with example data. Languages in other scripts need more font files (section 2).
+- The four older `verify` violations and the crawl stop named in section 6 remain.
 
-If `network/2027` is still in use, merge the default branch into it afterwards.
+## 8. How to ship
+
+**A merge alone changes nothing on the live site.** The repository's workflow starts only by hand, and the live app runs an image that is built by hand
+(`LANDING.md`, "Deploy path is open"; `GO-LIVE.md`, "Published").
+
+1. Look at the preview pictures, or run `FIXTURES=1 node scripts/build-site.mjs` and open `dist/`.
+2. Merge the pull request from `design/2027` into `network/2027` with a merge commit, no squash. It also brings `network/2027` level with the guides that are
+   already on `main`.
+3. Open a pull request from `network/2027` into `main` and merge it with a merge commit, as in the earlier publishing round.
+4. Build the image from that commit of `main` and deploy it the way the current one was: same build variables, `FIXTURES=` empty, then set the new image tag on
+   the web app. `bunny up` and `bunny deploy` cannot reach this app until it has a BunnyHost binding.
+5. Open the home page, one guide and the agency page on a phone.
+
+To go back, set the previous image tag again and revert the merge commit.
