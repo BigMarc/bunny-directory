@@ -1,7 +1,6 @@
 // Magazine, cluster "What a free page can still cost" (overview: the free pages hub). Fan side only.
 import type { Article } from '@directory/core/site/types.ts';
 import { fansly, fanvue, footer, G, hub, law, meta, table } from './guide-kit.ts';
-import { onlyfansTerms } from './sources.ts';
 
 export const costGuides: Article[] = [
   {
@@ -13,7 +12,7 @@ export const costGuides: Article[] = [
     body: `
 <p>PPV, short for pay-per-view, is a single post or message with its own price. You pay once to open it, and that payment is separate from any subscription, so it can appear on a page that costs nothing to follow.</p>
 <h2>What do I buy with a PPV post or message?</h2>
-<p>Access to view it on the platform, not the file. Fanvue says a purchase gives you the right to access and view the content and transfers no ownership or copyright${fanvue.removed}. On Fansly, purchased media is saved in the Purchases collection of your account, and you see the total with taxes before you click Pay${fansly.purchased}. OnlyFans also treats pay-per-view as a purchase separate from the subscription${onlyfansTerms}.</p>
+<p>Access to view it on the platform, not the file. Fanvue says a purchase gives you the right to access and view the content and transfers no ownership or copyright${fanvue.removed}. On Fansly, purchased media is saved in the Purchases collection of your account, and you see the total with taxes before you click Pay${fansly.purchased}.</p>
 <p>A subscriber pays for PPV too. Fanvue states that PPV is a one-off payment that the subscription fee doesn’t include${fanvue.subs}. On Fansly, some posts need an extra purchase even with an active subscription${fansly.cantSee}.</p>
 <h2>Do I keep it after I cancel, or if the creator deletes it?</h2>
 <p>After you cancel, yes on Fanvue. Fansly says bought media stays viewable in your Media Collection at any time${fansly.media}. If the creator deletes the post or leaves, Fanvue says you lose it.</p>
@@ -62,7 +61,7 @@ ${table('Following compared with subscribing', 'Following and subscribing on Fan
 <h2>Will I be asked to prove my age?</h2>
 <p>In some countries and US states, yes, whether you follow or subscribe. Both platforms ask when you reach adult content${fansly.ageGlobal}${fanvue.age}. See <a href="${G.ageCheck}">who asks for a selfie or ID, and who keeps it</a>.</p>
 <h2>Which one do I need?</h2>
-<p>If you want to spend nothing, follow, and leave anything with a price closed. If you want the subscriber posts, read the price, the renewal date and what stays locked before you pay. We don’t rank platforms against each other here. The differences that matter are in the table above.</p>
+<p>If you want to spend nothing, follow, and leave anything with a price closed. If you want the subscriber posts, read the price, the renewal date and what stays locked before you pay.</p>
 <p>Next step: use the <a href="${hub.free}">checklist for keeping a free page at zero</a>.</p>
 ${footer}`,
   },

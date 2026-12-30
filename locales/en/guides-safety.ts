@@ -72,7 +72,7 @@ ${table('Services that help adults with online blackmail', 'Help for adults', ['
     ['Police', 'UK: 101. US: the FBI’s IC3 website'],
     ['Victim Support (UK)', 'Support by phone on 0808 168 9111'],
   ])}
-<p>Sources: Revenge Porn Helpline${law.helplineHome}; StopNCII.org${law.stopNcii}; NCSC, which names Victim Support${law.ncsc}. When we read its site, the helpline was closed for the holidays until 10:00 on Monday 4 January 2027.</p>
+<p>Sources: Revenge Porn Helpline${law.helplineHome}; StopNCII.org${law.stopNcii}; NCSC, which names Victim Support${law.ncsc}. Check the helpline’s site for its current opening times before you call.</p>
 <h2>They threaten to tell my family or employer that I subscribe. Is that different?</h2>
 <p>The steps are the same: don’t pay, keep the evidence, report it. To judge what someone could really know, read <a href="${G.privacy}">what a creator, your bank and your inbox can see</a>.</p>
 <h2>I already paid. What now?</h2>
@@ -109,7 +109,7 @@ ${table('Two-factor sign-in on Fansly and Fanvue', 'Where the setting is', ['', 
 <p>Secure your email, then reset the password from the sign-in page. If that fails, contact support. Fanvue asks for your username, the email address on the account and what happened, and will verify your identity. Don’t send your password or 2FA codes${fanvue.hacked}. Fansly helps you back in after verifying that you are the rightful owner${fansly.hacked}.</p>
 <p>If Fanvue asks you for a 2FA code you never set up, someone else may have turned it on. Contact Fanvue straight away${fanvue.twoFa}.</p>
 <h2>There are payments I didn’t make. Bank or platform first?</h2>
-<p>If someone has your card details, call your bank on the number on the card and have the card blocked. Blocking a card is not a dispute, and it stops further payments at once.</p>
+<p>If someone has your card details, call your bank on the number on the card and have the card blocked. Blocking a card is not a dispute. It only stops new payments with that card.</p>
 <p>A dispute is a separate step. Fanvue asks you to contact it before raising a chargeback, because a chargeback permanently closes your account${fanvue.hacked}. If you want to keep the account, report the payments to Fanvue first. Your deadlines with the bank keep running in the meantime, so check them in <a href="${G.refund}">when your card issuer can reverse a charge</a>. What each platform refunds is in <a href="${G.refunds}">the refund rules</a>, and <a href="${G.shift}">how to check a Fanvue charge</a> helps you sort your own payments from the rest.</p>
 <h2>How did they get in?</h2>
 <p>We can’t tell you which way it was. A link in a fake message is one route. Fanvue says it only emails from an @fanvue.com address and never sends in-app messages, so a message inside the app that claims to be from Fanvue is fake${fanvue.phishing}. Before you click anything in an email, read <a href="${G.email}">how to check whether an email is real</a>. A password you also used on another site, or typed into an “unlock” tool, opens the account as well.</p>
@@ -142,7 +142,7 @@ ${table('Age checks on Fansly and Fanvue', 'The age check, by platform', ['', 'F
 <h2>What happens if I refuse?</h2>
 <p>You don’t see adult content. On Fanvue you can still browse non-adult content and manage your settings${fanvue.age}. On Fansly there is a cost: no refund is given if you refuse the check or can’t complete it, for example because your ID has expired${fansly.refund}. So do the check before you subscribe or top up, not after. The other cases are in <a href="${G.refunds}">the refund rules of Fansly and Fanvue</a>.</p>
 <h2>Is there a way around the check?</h2>
-<p>Not one we describe, and trying has a price. Fanvue says that using a VPN or sharing an account to get around age verification can lead to your account being closed${fanvue.age}. Fanvue credits aren’t refunded when an account is closed${fanvue.methods}.</p>
+<p>Not one we describe, and trying has a price. Fanvue says that trying to get around age verification can lead to your account being closed${fanvue.age}. Fanvue credits aren’t refunded when an account is closed${fanvue.methods}.</p>
 <h2>The check failed. What can I try?</h2>
 <p>Photo quality is the most common reason: use good light, keep your face centred and uncovered, hold the device steady, or use your phone’s camera. Fanvue doesn’t verify anyone manually${fanvue.age}. If you are verified and still see nothing, check the content filter, which is a separate setting on Fanvue.</p>
 <h2>A creator or another website asks for my ID. Should I send it?</h2>

@@ -23,12 +23,12 @@ ${table('Cancelling on Fansly and Fanvue', 'The steps side by side', ['', 'Fansl
 <p>Look at the status, not at the button you clicked. On Fansly, the subscription must show a “Sub Expire Date”. If it still says “Sub Renew Date”, renewal is on${fansly.manage}. On Fanvue it should show as cancelled in Manage My Subscriptions. If it still shows as active, try again${fanvue.cancel}. Take a screenshot with the date and keep it to yourself.</p>
 <h2>What is the last day I can cancel?</h2>
 <p>On Fanvue, the day before the renewal date. Once a renewal payment has started processing it can’t be stopped, and you get access for the new period instead${fanvue.whyCharged}. If your renewal date is 12 May, cancel on 11 May at the latest.</p>
-<p>Fansly’s help pages name no cut-off time. Don’t leave it to the renewal day. Cancelling early costs you nothing on either platform, because access continues to the end of the period you paid for${fansly.autoRenew}.</p>
+<p>Fansly’s help pages name no cut-off time. Don’t leave it to the renewal day. Cancelling early costs you nothing on either platform, because access continues to the end of the period you paid for${fansly.autoRenew}${fanvue.cancel}.</p>
 <h2>How do I cancel a free trial?</h2>
 <p>The same way, before the trial ends. On Fanvue, a trial you don’t cancel turns into a paid subscription at the creator’s standard price on the day it ends. The end date is in Manage My Subscriptions, and Fanvue emails you 24 hours before${fanvue.cancel}. Don’t rely on that email alone: use the <a href="${hub.trials}#check-offer">trial checklist</a> and set your own reminder.</p>
 <h2>Does unfollowing, removing my card or deleting the app cancel it?</h2>
 <p>None of these is the cancel switch. Use the steps above and check the status. Stopping a payment at your bank doesn’t end the agreement either. The US consumer finance regulator notes that cancelling an automatic payment does not cancel what you owe the company${law.cfpb}.</p>
-<p>Deleting the whole account does stop renewals, but it costs more than a subscription: see <a href="${G.del}">what deleting a Fansly or Fanvue account removes</a>.</p>
+<p>Deleting the whole account does stop renewals, but you lose more than the subscription: see <a href="${G.del}">what deleting a Fansly or Fanvue account removes</a>.</p>
 <h2>I cancelled and was still charged. What now?</h2>
 <p>Check the date first: a cancellation on the renewal day can be too late. If you are sure you were in time, write to the platform. Fanvue asks for the date and amount, the creator’s username and a screenshot of the subscription${fanvue.whyCharged}. Fansly asks for the transaction ID, the date and amount and a description${fansly.dispute}. What each platform refunds is in <a href="${G.refunds}">the refund rules of Fansly and Fanvue</a>.</p>
 <h2>Does the law say cancelling has to be easy?</h2>
