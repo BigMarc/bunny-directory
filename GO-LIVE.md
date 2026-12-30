@@ -1,6 +1,7 @@
 # GO-LIVE: freeonlyfanscreator.com
 
-**Status: online, indexing on** (since the hand-built image `bunny-directory:861094e`; proven 2026-12-30, see "Published" at the end).
+**Status: online, indexing on.** Live: hand-built image `bunny-directory:f077a41` (blog and topic rounds). `main` is at `ffc31ef`
+(adds the 2027 design), which waits for Marc's approval of a new image: see "Published (2nd pass, 2026-12-30)" at the end.
 The sections between here and "Published" are the state of 2026-12-29 and are kept as history.
 
 ## What happened
@@ -158,3 +159,64 @@ No DNS changes needed — the domain already points at BunnyHost.
   serve the domain), `.mcp.json` (local tool config), and two stashes. `stash@{0}` is half-done work from another job (referral links,
   Czech translation, dataset 1.2.1, and it removes the agency financial disclosure). It was not merged. `stash@{1}` is an older
   GO-LIVE.md.
+
+## Published (2nd pass, 2026-12-30)
+
+**Result: code merged, not yet deployed.** The site stays online on the previous version. The new version needs a new image on the
+server, and that is Marc's to approve (see "Still open").
+
+### Point to go back to (before this pass)
+
+- `main` head: `f077a41` (topic round, PR #6). Live image: `127.0.0.1:5000/bunny-directory:f077a41`, app `bunny-directory-web`, healthy.
+  Earlier images still in the server's registry: `d736f09`, `861094e`.
+- Live before this pass: `/` 200 "Free OnlyFans Pages, Trials and Paid Access (2026)"; `/magazine/` 200 "OnlyFans Guides for Fans:
+  Charges, Privacy and Scams"; `/free-onlyfans/` 200 "Free OnlyFans Accounts and Optional Costs"; `/magazine/ppv-paid-posts-messages-explained/`
+  200 "What Is PPV on a Free Page? Paid Posts Explained"; `/safety-for-fans/` 200 "Free OnlyFans Scams: How to Spot Them and What to Do".
+
+### What was finished since the first pass, and where it went
+
+| Work | Before this pass | Now |
+|---|---|---|
+| Blog round (5 guides) | merged to `main` as `d736f09` (PR #4) and deployed by that round | in `main`, live |
+| Topic round (16 guides) | merged to `main` as `f077a41` (PR #6) and deployed by that round | in `main`, live |
+| Design 2027 (`design/2027`, draft PR #5) | finished (DESIGN.md sign-off), not merged | merged via network/2027, in `main` as `ffc31ef`, **not live** |
+
+- `git merge origin/main` into network/2027 (`62e707a`), then `git merge design/2027` (`90b70e9`): no conflicts. The design branch was
+  based on the blog round only; the 16 topic guides render in the new design without any change.
+- **Merge commit:** `ffc31ef` on `main` (PR #7, merge commit, no squash; parents `f077a41` and `90b70e9`). PR #5 shows as merged
+  because all its commits are now in `main`. No open pull requests remain.
+- **Deployed version:** none new. The merge started no workflow (the repository's workflow runs by hand only). Live stays `f077a41`.
+- **Sitemap address unchanged:** robots.txt still names `https://freeonlyfanscreator.com/sitemap-index.xml`. Nothing new to submit
+  in Search Console. No DNS change was made.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `npm ci`, `npm test` on `90b70e9` (same tree as `ffc31ef`) | pass, 349/349 in 36 files; lint passes |
+| Build, public `SITE_URL`, empty roster, live operator values and relationship note | pass, 42 pages, CSS 12.3 KB gz, JS 1.8 KB gz |
+| `npm run verify` (English build) | only the known old ones: gate 15 `/agency-comparison/` JSON-LD without `inLanguage`; gate 22 domain literal in `agency-comparison/index.html`, GO-LIVE.md and the untracked report files |
+| Built files | home `index,follow`, canonical on the apex; `/free-trials/`, `/creators/management/`, `/software/` `noindex,follow` (PLAN.md); robots.txt and both sitemaps (13 + 22 addresses) on the apex; no placeholder text |
+| Built files against the live site, all 35 sitemap addresses | same internal links on every page (only the stylesheet and font files differ); every page has as many or more words |
+| `docker build` of `ffc31ef` on this Mac (same build arguments, empty roster as the server's ingest leaves it) | pass, 42 pages; test container: `/` 200 with `X-Robots-Tag: all`, `/health` 200, a new guide 200, old address 301. Container and image removed |
+| Real domain now (still `f077a41`) | `/`, `/about/`, `/contact/`, `/magazine/`, two newest guides (`/magazine/age-check-selfie-id/`, `/magazine/fan-account-hacked/`) 200 `index`; PLAN.md pages 200 `noindex`; robots.txt, sitemap index, `/health` 200; three old magazine addresses 301 as LANDING.md says; `/es/` 410; `www` 301 to the apex with path |
+
+### Way back
+
+Nothing was deployed, so nothing needs rolling back. Code: `git revert -m 1 ffc31ef` on `main`. After a future deploy of `ffc31ef`:
+set the image tag of `bunny-directory-web` back to `f077a41` (still in the registry) and deploy.
+
+### Still open
+
+- **Deploy of `ffc31ef` (the 2027 design): Marc's approval.** Build the image `127.0.0.1:5000/bunny-directory:ffc31ef` on app-fleet
+  from the merged commit the way `f077a41` was built (source archive, the existing image build script, build arguments `ORG_NAME`,
+  `CONTACT_EMAIL`, `ORG_ADDRESS`, `CREATOR_RELATIONSHIP` with the same values as `f077a41`, `FIXTURES` empty), check a test container,
+  then switch the image tag of `bunny-directory-web` to `ffc31ef` and deploy. Host names: `freeonlyfanscreator.com`,
+  `www.freeonlyfanscreator.com` (301 to the apex). Way back: tag `f077a41`.
+- Still as before: no creators listed (roster consent fields, Marc / HoppyBunny side); the app has no BunnyHost binding, so every
+  merge needs a hand-built image; second app `bunny-directory` (CI preview, does not serve the domain) and `bunny-directory-ingest`
+  (`exited:unhealthy`) are Marc's to keep or drop; the old verify violations; OnlyFans statements dated 29 Dec cannot be re-read from
+  this Mac.
+- Left in the working folder, not committed: `.bunnyhost.json` (local link), `.mcp.json` (local tool config), the round reports
+  `BLOG-REPORT.md`, `BLOG-RESEARCH.md` (never to be committed), `TOPIC-MAP.md`, `TOPIC-REPORT.md`, and the two stashes named above.
+- No worktrees of this site remain (the blog and topic worktrees were already removed; branches stay).
