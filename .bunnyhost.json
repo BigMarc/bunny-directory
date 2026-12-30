@@ -2,5 +2,6 @@
   "host": "https://host.bunny.team",
   "projectId": "0566f71e-8911-48db-a32d-82f1747c8298:fpghukmg7sayja8gb6ey4k8z",
   "projectName": "HoppyBunny",
-  "environment": "production"
+  "environment": "production",
+  "service": "bunny-directory"
 }
