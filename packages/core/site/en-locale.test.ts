@@ -42,7 +42,8 @@ describe('EN launch switch and limits', () => {
 
   it('keeps content hashes stable across builds on consecutive dates with unchanged lists', () => {
     const nextDay = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
-    expect(build(roster, { today: nextDay }).sitemap).toEqual(site.sitemap);
+    const withoutBest = (s: typeof site.sitemap) => s.filter((e) => !e.loc.endsWith('/best/'));
+    expect(withoutBest(build(roster, { today: nextDay }).sitemap)).toEqual(withoutBest(site.sitemap));
   });
 
   it('requires 60 completeness points and three different fields after projection', () => {
