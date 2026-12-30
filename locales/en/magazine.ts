@@ -2,7 +2,7 @@
 // Every statement about a platform or a law carries its source and the date it was read.
 import type { Article } from '@directory/core/site/types.ts';
 import { slugs } from './slugs.ts';
-import { ext, fanvueHelp, h, onlyfansTerms, src } from './sources.ts';
+import { ext, h, src } from './sources.ts';
 
 const author = process.env.AUTHOR_NAME?.trim();
 const byline = author ? { author } : { author: 'Editorial team, Free OnlyFans Creators', authorHref: `${h('about')}#editorial-team` };
@@ -32,6 +32,7 @@ const usc1201 = src('17 U.S.C. § 1201', 'https://www.law.cornell.edu/uscode/tex
 const cdpa16 = src('Copyright, Designs and Patents Act 1988, s. 16', 'https://www.legislation.gov.uk/ukpga/1988/48/section/16', READ);
 const cdpa17 = src('Copyright, Designs and Patents Act 1988, s. 17', 'https://www.legislation.gov.uk/ukpga/1988/48/section/17', READ);
 const osa12 = src('Online Safety Act 2023, s. 12', 'https://www.legislation.gov.uk/ukpga/2023/50/section/12', READ);
+const fanvueTrial = src('Fanvue help', 'https://help.fanvue.com/en/articles/7860789-how-do-i-create-a-free-trial-link', READ);
 const osa61 = src('Online Safety Act 2023, s. 61', 'https://www.legislation.gov.uk/ukpga/2023/50/section/61', READ);
 
 const footer = `<p class="src"><a href="${h('contact')}">Suggest a correction</a> · <a href="${h('update-policy')}">How we date our sources</a></p>`;
@@ -46,7 +47,7 @@ export const articles: Article[] = [
     modified: NEW,
     ...byline,
     body: `
-<p>If a charge is one you didn’t authorise, the wrong amount, or for something you paid for and never received, you can dispute it with your card issuer. In the US, a credit card dispute has to reach the issuer within 60 days after the first bill with the error was sent to you${ftcDispute}.</p>
+<p>If a charge is one you didn’t authorise, the wrong amount, or for something you paid for and never received, you can dispute it with your card issuer. In the US, a credit card dispute has to reach the issuer within 60 days after the first bill with the error was sent to you${ftcDispute}. In the UK, ask your bank for a chargeback, usually within around 120 days${fos}.</p>
 <p>A renewal you agreed to and forgot to cancel is a different case. Ask the platform about it, and read its own refund terms before you pay again. This guide covers the rules for your card, not any platform’s refund policy.</p>
 <h2>Which charges can I dispute?</h2>
 <p>Under the US Fair Credit Billing Act, billing errors include charges you didn’t make, a wrong date or amount, and things you didn’t accept or that weren’t delivered as agreed${ftcDispute}. For a fan, that can mean:</p>
@@ -94,7 +95,7 @@ ${footer}`,
     modified: NEW,
     ...byline,
     body: `
-<p>Don’t use the link or the button in the email. Open the site yourself, sign in there and look at your subscriptions and payments: if nothing there matches what the email says, the email gives you no reason to act.</p>
+<p>You can’t tell from the email alone, so don’t use its link or button. Open the site yourself, sign in and look at your subscriptions and payments: if nothing there matches the email, it gives you no reason to act.</p>
 <h2>What does a fake email look like?</h2>
 <p>A common sign is a claim that there is a problem with your account or your payment information, with an invitation to click a link and update your payment details${ftcPhishing}. The name shown as the sender proves nothing. You can open the full sender address, but even a convincing one is no reason to click.</p>
 <p>On a phone, a link’s real destination is easy to miss. If you have already opened it, <a href="${h('safety-for-fans')}#check-link">check the address in the address bar</a> before you type anything.</p>
@@ -103,11 +104,11 @@ ${footer}`,
 <h2>What if someone opened an account with my email?</h2>
 <p>Contact the platform through its own website, not through the email. Secure your email account first: change its password and turn on two-factor sign-in if your provider offers it. Then check your card statement for payments you don’t recognise. If you find one, read <a href="${A.refund}">how to dispute a charge with your card issuer</a>.</p>
 <h2>I clicked the link or entered my password. What now?</h2>
-<p>From a trusted device, change the password on the real site and anywhere else you used it. If you opened an attachment, phishing emails can install malware that way, so run a security scan${ftcMalware}. If you entered card details, call your card issuer on the number printed on the card.</p>
+<p>From a trusted device, change the password on the real site and anywhere else you used it. Links and attachments in phishing emails can install malware, so run a security scan${ftcMalware}. If you entered card details, call your card issuer on the number printed on the card.</p>
 <h2>Where do I report it?</h2>
 <p>In the US, forward the email to the Anti-Phishing Working Group at reportphishing@apwg.org and report it to the FTC at ${ext('ReportFraud.ftc.gov', 'https://reportfraud.ftc.gov/')}${ftcPhishing}. In the UK, forward it to report@phishing.gov.uk${ncsc}. Then delete it.</p>
-<h2>Which emails are normal?</h2>
-<p>If you have an account, expect account and payment emails at the address you registered with. If others can read that inbox or see your lock screen, check <a href="${A.privacy}">what emails, alerts and statements can reveal</a>.</p>
+<h2>Can a real email give me away?</h2>
+<p>Yes, if others can read your inbox or see your lock screen. Check <a href="${A.privacy}">what emails, alerts and statements can reveal</a>.</p>
 ${footer}`,
   },
   {
@@ -119,11 +120,11 @@ ${footer}`,
     modified: NEW,
     ...byline,
     body: `
-<p>Saving or sharing leaked posts copies a creator’s work without permission, and US and UK law reserve copying to the copyright owner. Sites that hand out paid posts for free are also a known route for malware and stolen logins.</p>
+<p>Saving or sharing posts from them isn’t legal, and the sites aren’t safe. A leaked post is copied without the creator’s permission, which infringes copyright under UK law${cdpa16}, and the FTC warns against downloading free things from unfamiliar websites because of malware${ftcMalware}.</p>
 <h2>What rights does a creator have?</h2>
 <p>In the US, the copyright owner has the exclusive right to reproduce the work in copies, to distribute copies to the public and to display it publicly${usc106}. In the UK, copying the work, issuing copies to the public and communicating it to the public are acts restricted by copyright${cdpa16}.</p>
-<h2>Is saving a leaked video copying?</h2>
-<p>Under UK law, yes: copying includes storing the work in any medium by electronic means${cdpa17}. A file downloaded to your phone is stored there. Posting it somewhere else also puts it in front of the public.</p>
+<h2>Is saving a leaked photo or video copying?</h2>
+<p>Yes. UK law restricts copying of every kind of copyright work. For a photo, copying includes storing it in any medium by electronic means; for a video, it includes making a photograph of any substantial part of an image in it${cdpa17}. Downloading either to your phone makes a copy, and posting it elsewhere communicates it to the public, another restricted act${cdpa16}.</p>
 <h2>Is just watching illegal?</h2>
 <p>We can’t give a sourced answer that holds in every country, so we don’t claim one. The rules above cover copying, storing and sharing, which is what a leak site does with every file.</p>
 <h2>What can copying cost?</h2>
@@ -131,7 +132,7 @@ ${footer}`,
 <h2>What about apps that “unlock” paid posts?</h2>
 <p>US law says that no person shall circumvent a technological measure that effectively controls access to a protected work${usc1201}. Getting past a paywall without paying is exactly what these tools advertise. A tool that asks for your login also gets your account.</p>
 <h2>Can a leak site infect my phone?</h2>
-<p>Yes. The FTC advises against using unfamiliar websites to download free things such as films and shows, and warns that links and attachments in phishing emails can install malware${ftcMalware}. Signs include a device that slows down, freezes or crashes, or a browser that keeps taking you to sites you didn’t choose.</p>
+<p>It can. The FTC advises against using unfamiliar websites to download free things such as films and shows, and warns that links and attachments in phishing emails can install malware${ftcMalware}. Signs include a device that slows down, freezes or crashes, or a browser that keeps taking you to sites you didn’t choose.</p>
 <p>If that happens, run a security scan, change your passwords and turn on two-factor authentication${ftcMalware}. If you also gave card details, follow the <a href="${h('safety-for-fans')}#unexpected-charge">steps for a payment to a fake site</a>.</p>
 <h2>How can I see something for free without the risk?</h2>
 <p>Use what creators offer themselves. A <a href="${h(slugs.free)}">free page</a> costs nothing to follow, and a <a href="${h(slugs.trials)}">free trial</a> opens a paid page for a limited time. We don’t link to leaked content and we don’t host any.</p>
@@ -140,26 +141,26 @@ ${footer}`,
   {
     slug: 'is-onlyfans-anonymous-billing-privacy',
     title: 'Is OnlyFans Anonymous? What Creators and Your Bank See',
-    description: 'Not fully. Your payment record, email alerts and a reused username can point to you, even on a free page. What to check before you subscribe.',
+    description: 'No. Your payments, email alerts and a reused username can point to you, even on a free page. What a creator, your bank and a UK age check can see.',
     excerpt: 'A display name hides little. What a creator, your bank statement, your inbox and a UK age check can reveal.',
     published: PUBLISHED,
     modified: MODIFIED,
     ...byline,
     body: `
-<p>No. OnlyFans needs an account and payment details, so your inbox, your card statement and anyone using your device can show that you use it, even if every page you follow is free.</p>
+<p>No. You need an account to follow anyone, and anything you buy needs card details, so your inbox, your card statement and anyone using your device can show that you use it.</p>
 <h2>What does OnlyFans know about me?</h2>
-<p>At least your email address and your payment details. Its terms describe registering with an email address, username and password, or signing in through an approved third party. Depending on where you live, additional age checks may apply${onlyfansTerms}. A <a href="${h(slugs.free)}">free page</a> still needs payment information before you subscribe.</p>
+<p>At least what you give it: the details you sign up with and the card details for anything you buy. For the rest, read its privacy policy. Following a <a href="${h(slugs.free)}">free page</a> still means signing in to that account.</p>
 <p>If you see a request for identity documents, first <a href="${h('safety-for-fans')}#check-link">check the platform address</a>. Never send an ID to a creator or to this directory to unlock a page.</p>
 <h2>What can a creator find out about me?</h2>
 <p>Whatever your profile and your messages show. We could not confirm every field a creator sees, so assume they can read anything you write. A handle you use elsewhere, a familiar profile photo or your workplace mentioned in a chat can connect two accounts.</p>
 <h2>What shows on my bank or card statement?</h2>
 <p>A payment, with a merchant name, the amount and the date. We cannot confirm the exact merchant wording your bank will show. Your card issuer can tell you how a merchant appears on your statement.</p>
-<p>If you share a card or an account, assume the other holder can see each payment. OnlyFans treats pay-per-view purchases separately from a subscription${onlyfansTerms}. Suppose you follow for $0 and later unlock a $6 post. The subscription still costs $0, but the $6 is a payment of its own, before any taxes or fees.</p>
+<p>If you share a card or an account, assume the other holder can see each payment. A free subscription doesn’t mean nothing appears: a post or message you buy on that page is a payment like any other.</p>
 <h2>Will emails or notifications give me away?</h2>
 <p>They can. Account emails go to the address you registered with, and app notifications can appear on a locked phone. Check who can open that inbox, and turn off lock-screen previews if others see your phone.</p>
 <p>An email about a renewal or a failed payment can also be fake. <a href="${A.email}">Check an OnlyFans email without clicking it</a>.</p>
 <h2>Why am I asked for a selfie or ID in the UK?</h2>
-<p>Because UK law requires age checks on many adult services. The Online Safety Act lists pornographic content as “primary priority content”${osa61}. A service that must keep users under 18 from it has to use age verification or age estimation that is highly effective at telling whether a user is under 18${osa12}.</p>
+<p>Because UK law requires it on many adult services. The Online Safety Act lists pornographic content as “primary priority content”${osa61}. A platform where users share content, and which doesn’t ban such content for everyone, must use age verification or age estimation that is highly effective at telling whether a user is under 18${osa12}.</p>
 <p>Do any check only on the official site or app you opened yourself. Never send an ID or a selfie to a creator, to this directory or to a site that promises to unlock a page.</p>
 <h2>What should I check on a shared device or account?</h2>
 <ol>
@@ -167,8 +168,8 @@ ${footer}`,
 <li><strong>Future payments.</strong> Check the <a href="${h(slugs.trials)}#renewal">renewal amount and how to cancel</a>. A zero total today can’t tell you whether a payment is due next month.</li>
 <li><strong>Charges you didn’t expect.</strong> Compare them with your payment history, then read <a href="${A.refund}">when you can dispute a charge</a>. Keep receipts private.</li>
 </ol>
-<h2>What about this directory?</h2>
-<p>You can read these guides without an account here. Our <a href="${h('privacy')}">privacy policy</a> covers server logs, and the <a href="${h('cookies')}">cookie notice</a> explains how the age prompt uses browser storage.</p>
+<h2>Does this directory know who I am?</h2>
+<p>No account is needed to read these guides. Our <a href="${h('privacy')}">privacy policy</a> covers server logs, and the <a href="${h('cookies')}">cookie notice</a> explains how the age prompt uses browser storage.</p>
 ${footer}`,
   },
   {
@@ -182,10 +183,10 @@ ${footer}`,
     body: `
 <p>Look for the creator’s exact handle on the platform, or open the link they share on a profile they control. A missing search result can’t tell you whether the account closed, the free offer ended or you found a copy.</p>
 <h2>Is this the official address?</h2>
-<p>On your phone, tap the address bar to see the whole address. OnlyFans identifies <strong>www.onlyfans.com</strong> as its website${onlyfansTerms}. Then compare the handle on the page with the one the creator shared.</p>
+<p>On your phone, tap the address bar to see the whole address. The part before the first single slash must end in <strong>onlyfans.com</strong>; an address such as onlyfans.com.example.net belongs to a different site. Then compare the handle on the page with the one the creator shared.</p>
 <p>If someone sends you a sign-in link, open the platform yourself instead. Never give a finder site your password, a verification code or your card details to reveal a search result. The <a href="${h('safety-for-fans')}#check-link">address check</a> shows how a misleading link can look on a small screen.</p>
 <h2>What did you see?</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Troubleshooting a missing profile or offer"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Troubleshooting a missing profile or offer"><table class="costs">
 <caption>Checks you can make without buying a subscription</caption>
 <thead><tr><th scope="col">What you see</th><th scope="col">What to try</th></tr></thead>
 <tbody>
@@ -198,7 +199,7 @@ ${footer}`,
 <p>If its handle differs by even one character from the one the creator shares, treat it as a different account. A display name and photos are easy to copy, so they prove nothing on their own.</p>
 <p>Stop if an account asks you to pay outside the platform, move to another app or send a code. An email that sends you to a profile deserves the same caution: <a href="${A.email}">check whether an OnlyFans email is real</a>.</p>
 <h2>Why does the trial link no longer work?</h2>
-<p>A trial link can expire or run out of uses while the page itself still exists. Fanvue, for example, lets creators set both limits separately from the length of access${fanvueHelp('7860789-how-do-i-create-a-free-trial-link')}.</p>
+<p>A trial link can expire or run out of uses while the page itself still exists. Fanvue, for example, lets creators set both limits separately from the length of access${fanvueTrial}.</p>
 <p>Suppose a creator shares a limited trial on Monday. You save the ordinary profile address and return on Friday to find a price. The address and handle can both be right even though the offer has closed or you no longer qualify. Only the terms shown to you can settle what you would pay.</p>
 <p>Use the <a href="${h(slugs.trials)}#check-offer">offer checklist</a> before you accept anything. If you want to avoid a recurring charge, compare <a href="${h(slugs.free)}">free subscriptions and optional purchases</a>. If our label is wrong, <a href="${h('contact')}">report the directory page</a>, leaving out private trial codes and account screenshots.</p>
 ${footer}`,
