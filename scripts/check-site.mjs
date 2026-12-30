@@ -119,7 +119,7 @@ async function shots() {
       if (await page.locator('#age').isVisible()) say('the question stays after yes');
       // Follow the public help path without sending a report or visiting an external account.
       const follow = async (path) => {
-        const link = page.locator(`main a[href="${path}"]`).first();
+        const link = page.locator(`main a[href="${path}"]:visible`).first();
         const target = new URL(path, page.url());
         if (width === 375) await link.tap();
         else await link.click();
