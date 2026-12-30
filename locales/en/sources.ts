@@ -4,7 +4,7 @@ export const h = (slug: string): string => (slug ? `${base}${slug}/` : base);
 
 export const CHECKED_ON = '29 December 2026';
 export const ext = (label: string, url: string): string => `<a href="${url}" rel="nofollow noopener">${label}</a>`;
-export const src = (label: string, url: string): string => ` <span class="src">(${ext(label, url)}, checked ${CHECKED_ON})</span>`;
+export const src = (label: string, url: string, on: string = CHECKED_ON): string => ` <span class="src">(${ext(label, url)}, checked ${on})</span>`;
 
 export const editorialNote = `<p class="src"><a href="${h('about')}">Free OnlyFans Creators editorial team</a> · Updated ${CHECKED_ON} · <a href="${h('contact')}">Suggest a correction</a></p>`;
 export const fanslyHelp = (path: string): string => src('Fansly help', `https://help.fansly.com/en/articles/${path}`);
