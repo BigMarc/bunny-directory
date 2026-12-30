@@ -119,7 +119,7 @@ async function shots() {
       if (await page.locator('#age').isVisible()) say('the question stays after yes');
       // Follow the public help path without sending a report or visiting an external account.
       const follow = async (path) => {
-        const link = page.locator(`main a[href="${path}"]`).first();
+        const link = page.locator(`main a[href="${path}"]:visible`).first();
         const target = new URL(path, page.url());
         if (width === 375) await link.tap();
         else await link.click();
@@ -205,7 +205,7 @@ async function shots() {
         await page.waitForURL(target.href);
         if (!(await onScreen(page.locator(target.hash)))) say('offer heading outside viewport');
       }
-      if (await page.locator('#check-offer + ol > li').count() !== 5 || !(await page.locator('#renewal + p a[href="https://onlyfans.com/terms"]').count())) say('missing checks or cancellation source');
+      if (await page.locator('#check-offer ol > li').count() !== 5 || !(await page.locator('#renewal p:first-child a[href="https://onlyfans.com/terms"]').count())) say('missing checks or cancellation source');
     }));
     const plain = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 375, height: 812 } });
     await plain.route('**/*', localOnly);

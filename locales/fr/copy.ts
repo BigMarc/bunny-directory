@@ -40,6 +40,7 @@ const blurb = (c: CategoryEntry): string => BLURB[c.id] ?? `Des créatrices clas
 
 export const copy: SiteCopy = {
   siteName: 'Créatrices OnlyFans Gratuites',
+  toc: 'Sur cette page',
   skip: 'Aller au contenu',
   navLabel: 'Menu principal',
   footerNavLabel: 'Pages légales et informations',

@@ -21,12 +21,54 @@ const view = site.statics.find((page) => page.segment === 'software')!;
   }).observe(directory.querySelector('output')!, { childList: true });
 </script>
 <style is:global>
-  .prose:has(software-directory) { max-width: none; }
-  .prose:has(software-directory) > p { max-width: 68ch; }
-  .prose software-directory { padding-inline: 0; }
-  software-directory :is(th, td) a { display: inline-block; padding-block: .35rem; }
+  /* The package brings neutral styles; these put its guide, controls and table into this site's look. */
+  .prose software-directory { padding: 0; margin-top: 3rem; --sd-line: var(--line); --sd-tint: var(--panel); }
+  software-directory p { font-size: 1.0625rem; max-width: var(--measure); }
+  software-directory .sd-guide h2 { margin: 0 0 .75rem; font-size: var(--s3); font-weight: 800; line-height: 1.05; letter-spacing: 0; }
+  .sd-guide .sd-cards { gap: 1.25rem; }
+  .sd-guide .sd-cards > div { padding: 1.25rem; border-radius: var(--r); }
+  .sd-guide .sd-cards h3 { margin: 0 0 .5rem; font-size: var(--s2); font-weight: 800; line-height: 1.05; }
+  .sd-guide .sd-cards p { font-size: 1rem; line-height: 1.5; }
+  software-directory .sd-guide p { max-width: var(--measure); }
+  .sd-guide details p { border: 0; padding: 0; }
+  .sd-guide input { accent-color: var(--accent); }
+  software-directory .sd-controls { margin-top: 2rem; padding: 1.25rem; background: var(--panel); border-radius: var(--r); }
+  software-directory label { font-size: var(--s0); }
+  software-directory :is(input, select, button) { min-height: 3rem; border: 2px solid var(--control); border-radius: 8px; background-color: var(--bg); }
+  software-directory button { background: var(--mint); border-color: var(--mint); color: var(--ink); font-weight: 700; }
+  software-directory :focus-visible { outline-color: var(--accent); }
+  software-directory output { font: 800 var(--s2)/1.1 var(--display); }
+  software-directory table { font-variant-numeric: tabular-nums; }
+  software-directory :is(th, td) { padding: 1rem 1rem 1rem 0; border-bottom: 2px dashed var(--line); font-size: 1rem; line-height: 1.45; }
+  software-directory thead th { background: none; color: var(--fg-2); font-size: var(--s0); font-weight: 600; }
+  software-directory td:nth-of-type(n+2) { max-width: 26em; }
+  software-directory tbody th { font: 800 var(--s1)/1.2 var(--display); }
+  software-directory tbody tr:hover { background: none; }
+  software-directory :is(a, a:visited) { text-decoration-color: var(--accent); }
+  software-directory :is(th, td) a { display: inline-block; padding-block: .25rem; }
+  software-directory td:first-of-type span { padding: .25rem .625rem; border-radius: 6px; background: var(--panel-2); font-size: var(--s0); }
+  software-directory time { font-size: var(--s0); }
+  @media (min-width: 50.01rem) {
+    software-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; }
+    software-directory > :not(p) { grid-column: 1 / -1; }
+    software-directory table { margin-top: 1rem; background: var(--panel); border-collapse: separate; border-spacing: 0; border-radius: var(--r); overflow: clip; }
+    software-directory :is(th, td):first-child { padding-inline-start: 1.25rem; }
+    software-directory tr:last-child > td, software-directory tbody tr:last-child > th { border-bottom: 0; }
+    software-directory thead th { padding-top: 1.25rem; background: var(--panel-2); color: var(--fg); }
+  }
+  @media (max-width: 50rem) {
+    software-directory output { font-size: var(--s2); }
+    software-directory tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; padding: 1rem; margin-bottom: .75rem; border: 0; border-radius: var(--r); background: var(--panel); }
+    software-directory tbody tr:hover { background: var(--panel); }
+    software-directory tbody th { padding: 0; border: 0; font-size: var(--s2); }
+    software-directory tbody td { display: block; padding: 0; }
+    software-directory tbody td::before { display: block; color: var(--fg-2); font-size: var(--s0); font-weight: 500; }
+    software-directory tbody td:first-of-type { justify-self: end; }
+    software-directory tbody td:first-of-type::before { content: none; }
+    software-directory tbody td:nth-of-type(2) { grid-column: 1 / -1; padding-top: .5rem; border-top: 2px dashed var(--line); }
+  }
   @media (max-width: 30rem) {
-    software-directory .sd-controls { grid-template-columns: 1fr; }
-    software-directory .sd-controls button { width: 100%; }
+    software-directory .sd-controls { grid-template-columns: 1fr 1fr; padding: 1rem; }
+    software-directory .sd-controls label:first-child, software-directory .sd-controls button { grid-column: 1 / -1; width: 100%; }
   }
 </style>

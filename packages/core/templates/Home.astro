@@ -3,6 +3,7 @@
 import CreatorGrid from '../components/CreatorGrid.astro';
 import FacetNav from '../components/FacetNav.astro';
 import Faq from '../components/Faq.astro';
+import Stage from '../components/Stage.astro';
 import type { HomeView, Site } from '../site/types.ts';
 import Shell from './Shell.astro';
 
@@ -12,19 +13,25 @@ export interface Props {
 }
 
 const { site, view } = Astro.props;
+const facets = view.facets.filter((f) => f.items.length > 0);
 ---
 <Shell site={site} head={view.head} main={view.main}>
-  <h1>{view.h1}</h1>
-  <p class="lead">{view.lead}</p>
-  <div class="prose">
+  <Stage art="fan">
+    <h1>{view.h1}</h1>
+    <p class="lead">{view.lead}</p>
     {view.intro.map((p) => <p set:html={p} />)}
     {site.copy.listDate && <p class="src">{site.copy.listDate(site.config.today)}</p>}
-  </div>
-  {view.sections.slice(0, 1).map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
-  {view.cards.length > 0 && <CreatorGrid heading={view.cardsHeading} items={view.cards} eagerCount={view.head.lcp ? undefined : 0} />}
-  <div class="prose">
-    {view.sections.slice(1).map((s) => <section><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
-  </div>
-  {view.facets.filter((f) => f.items.length > 0).map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  </Stage>
+  {view.sections.slice(0, 1).map((s) => <section class="prose"><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
+  {view.cards.length > 0 && (
+    <div class="listing" id="listings">
+      <CreatorGrid heading={view.cardsHeading} items={view.cards} eagerCount={view.head.lcp ? undefined : 0} filter>
+        {facets.length > 0 && <div class="filters">{facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}</div>}
+      </CreatorGrid>
+    </div>
+  )}
+  {view.sections.length > 1 && <div class="duo">
+    {view.sections.slice(1).map((s) => <section class="prose"><h2>{s.heading}</h2>{s.html.map((h) => <Fragment set:html={h} />)}</section>)}
+  </div>}
   <Faq heading={view.faq.heading} items={view.faq.items} />
 </Shell>

@@ -33,6 +33,13 @@ const inLondon = (n: number): Creator[] =>
 const site = build(roster);
 
 describe('EN launch switch and limits', () => {
+  it.skipIf(process.env.ORG_NAME)('leaves the line out when the operator or contact is missing, never a placeholder', () => {
+    const closed = build(roster, { open: false });
+    expect(closed.chrome.footer.copyright).toBe('');
+    const printed = JSON.stringify([closed.chrome, closed.statics]) + llmsTxt(closed);
+    expect(printed).not.toMatch(/not (?:been )?named|unavailable in this preview|This is a preview|undefined/);
+  });
+
   it('offers nothing to search engines until the site is open, and keeps held pages out at launch', () => {
     const closed = build(roster, { open: false });
     expect(pagesOf(closed).every((p) => !p.indexable && p.head.robots === 'noindex')).toBe(true);
@@ -194,7 +201,7 @@ describe('EN texts', () => {
 
   it('compares the same purchases with zero, partial and full inclusion, even with no listings', () => {
     const html = build([]).hubs.find((h) => h.kind === 'free')!.prose.join('');
-    const rows = [...html.matchAll(/<th scope="row">(\d) of 2<\/th><td>\$(\d+)<\/td><td>\$(\d+)<\/td>/g)];
+    const rows = [...html.matchAll(/<th scope="row">(\d) of 2<\/th><td[^>]*>\$(\d+)<\/td><td[^>]*>\$(\d+)<\/td>/g)];
     expect(rows.map((row) => row.slice(1).map(Number))).toEqual([[0, 12, 22], [1, 12, 16], [2, 12, 10]]);
     for (const phrase of ['costs $0', 'you save $2', 'you break even', 'saving is unknown']) expect(html).toContain(phrase);
   });
@@ -275,7 +282,7 @@ describe('EN agency page', () => {
       expect(a.score, a.slug).toBe(totals[i]);
       expect(a.rank, a.slug).toBe(1 + totals.filter((t) => t > a.score).length);
     }
-    expect([...table.matchAll(/<tr><td>(\d+)<\/td>.*?<td>([\d.]+)<\/td>/g)].map(([, r, t]) => [Number(r), Number(t)])).toEqual(topTen.map((a) => [a.rank, a.score]));
+    expect([...table.matchAll(/<tr><td>(\d+)<\/td>.*?<td style="--v:[\d.]+">([\d.]+)<\/td>/g)].map(([, r, t]) => [Number(r), Number(t)])).toEqual(topTen.map((a) => [a.rank, a.score]));
   });
 
   it('sorts the results by score alone and gives every row a warning', () => {

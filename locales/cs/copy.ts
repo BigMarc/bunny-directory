@@ -62,6 +62,7 @@ const blurb = (c: CategoryEntry): string => CATEGORY[c.id]?.blurb ?? '';
 
 export const copy: SiteCopy = {
   siteName: 'OnlyFans Modelky Zdarma',
+  toc: 'Na této stránce',
   skip: 'Přeskočit na obsah',
   navLabel: 'Hlavní menu',
   footerNavLabel: 'Právní a informační stránky',

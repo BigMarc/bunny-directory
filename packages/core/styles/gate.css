@@ -1,0 +1,29 @@
+/* The 18+ question, on every page. Also copied into /agency-comparison/ by locales/en/comparison.mjs, which has none of
+   the site's variables, so the values are written out here. */
+.age { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; border-radius: 0; overflow: auto; color-scheme: dark; background: #15101a; color: #f7f2ea; font: 1.0625rem/1.5 Text, TextFallback, system-ui, sans-serif; }
+.age[open] { display: grid; place-content: center; grid-template-columns: minmax(0, 46rem); gap: 1.5rem; }
+/* Without script an open dialog is nonmodal: hide the page behind it, so focus stays inside and fragment positions stay put. */
+body:has(> .age[open]) { overflow: hidden; }
+body:has(> .age[open]) > :not(.age) { visibility: hidden; }
+/* Hold offscreen downloads while the question is open. */
+.age[open] ~ main img[loading="lazy"] { display: none; }
+.age[open] ~ main .card picture { display: block; aspect-ratio: 3 / 4; }
+.age p { max-width: none; margin: 0; color: inherit; }
+.age-brand { display: flex; align-items: center; gap: .625rem; font: 800 1.625rem/1 Display, DisplayFallback, "Arial Narrow", sans-serif; }
+.age-brand svg { width: 2.75rem; }
+.age form { display: grid; grid-template-columns: 14rem minmax(0, 1fr); border-radius: 16px; background: #2f2539; overflow: hidden; }
+.age form::before { content: "18+" / ""; grid-row: 1 / span 2; display: grid; place-items: center; padding: 3rem 1rem; background: radial-gradient(circle at 100% 50%, #2f2539 6px, transparent 6.5px) 100% 0 / 7px 20px repeat-y, #8ff0b5; color: #1d1524; font: 800 7.5rem/1 Display, DisplayFallback, "Arial Narrow", sans-serif; }
+#age-text { padding: 2rem 2rem 1.5rem; font-size: 1.375rem; line-height: 1.4; text-wrap: pretty; }
+.age-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding: 0 2rem 2rem; }
+.age .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .75rem 1.5rem; border: 2px solid #8d7f9a; border-radius: 12px; background: none; color: #f7f2ea; font: 700 1.125rem/1.2 Text, TextFallback, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.age .btn-free { flex: 1; border-color: #8ff0b5; background: #8ff0b5; color: #1d1524; }
+.age .btn.btn-free::before { content: none; }
+.age .btn:hover { border-color: #f7f2ea; }
+.age :focus-visible { outline: 3px solid #f7f2ea; outline-offset: 3px; }
+@media (max-width: 40em) {
+  .age form { grid-template-columns: minmax(0, 1fr); }
+  .age form::before { grid-row: auto; padding: 1.25rem 1rem 1.75rem; background: radial-gradient(circle at 50% 100%, #2f2539 6px, transparent 6.5px) 50% 100% / 20px 7px repeat-x, #8ff0b5; }
+  #age-text { padding: 1.5rem 1.25rem 1.25rem; font-size: 1.25rem; }
+  .age-actions { padding: 0 1.25rem 1.25rem; }
+  .age .btn { flex: 1 1 100%; }
+}

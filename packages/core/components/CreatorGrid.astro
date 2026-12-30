@@ -1,4 +1,5 @@
 ---
+import type { LinkType } from '@directory/data/types.ts';
 import { EAGER_CARDS } from '../images/picture.ts';
 import CreatorCard from './CreatorCard.astro';
 import type { Props as CardProps } from './CreatorCard.astro';
@@ -7,12 +8,22 @@ export interface Props {
   items: CardProps[];
   eagerCount?: number; // above-the-fold cards that skip lazy loading; the first is the LCP candidate
   heading?: string;
+  rankFrom?: number; // number the cards from here
+  filter?: boolean; // offer checkboxes for free page, trial and paid; only where the grid is the complete list
 }
 
-const { items, eagerCount = EAGER_CARDS, heading } = Astro.props;
+const { items, eagerCount = EAGER_CARDS, heading, rankFrom, filter } = Astro.props;
 const firstImage = items.findIndex((item) => item.image);
+// Only the kinds that would shorten this list. The filter itself is CSS (:has), so it needs no script and every card stays in the HTML.
+const kinds = filter ? (['free', 'trial', 'vip'] as LinkType[]).filter((t) => items.some((i) => i.links[t]) && items.some((i) => !i.links[t])) : [];
 ---
 {heading && <h2>{heading}</h2>}
+<slot />
+{kinds.length > 0 && (
+  <fieldset class="filter" aria-label={heading}>
+    {kinds.map((t) => <label class={`f-${t}`}><input type="checkbox" autocomplete="off">{items[0]!.labels[t]}</label>)}
+  </fieldset>
+)}
 <ul class="grid" data-nocopy>
-  {items.map((item, i) => <CreatorCard {...item} eager={i < eagerCount} priority={i === firstImage && i < eagerCount} />)}
+  {items.map((item, i) => <CreatorCard {...item} eager={i < eagerCount} priority={i === firstImage && i < eagerCount} rank={rankFrom === undefined ? undefined : rankFrom + i} />)}
 </ul>

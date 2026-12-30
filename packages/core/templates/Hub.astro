@@ -5,7 +5,10 @@ import CreatorGrid from '../components/CreatorGrid.astro';
 import FacetNav from '../components/FacetNav.astro';
 import Faq from '../components/Faq.astro';
 import Pagination from '../components/Pagination.astro';
-import type { HubView, Site } from '../site/types.ts';
+import Prose from '../components/Prose.astro';
+import Stage from '../components/Stage.astro';
+import type { Art } from '../images/art.ts';
+import type { HubKind, HubView, Site } from '../site/types.ts';
 import Shell from './Shell.astro';
 
 export interface Props {
@@ -15,17 +18,28 @@ export interface Props {
 
 const { site, view } = Astro.props;
 const guide = Boolean(site.copy.offerHelp) && (view.kind === 'free' || view.kind === 'trials');
+const ART: Record<HubKind, Art> = { free: ['check', 'mint'], trials: ['clock', 'amber'], city: ['pin', 'amber'], country: ['pin', 'amber'], category: ['label', 'mint'], combo: ['label', 'mint'], new: ['spark', 'amber'], best: ['podium', 'mint'] };
+const facets = view.facets.filter((f) => f.items.length > 0);
+const whole = (view.pager?.total ?? 1) === 1;
 ---
 <Shell site={site} head={view.head} main={view.main}>
-  <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
-  <h1>{view.h1}</h1>
-  {view.lead && <p class="lead">{view.lead}</p>}
-  {view.note && <p class="note"><Fragment set:html={view.note} />{guide && site.copy.listDate && <span class="src"> {site.copy.listDate(site.config.today)}</span>}</p>}
-  {guide && view.prose.length > 0 && <div class="prose" set:html={view.prose.join('')} />}
-  {(!guide || (view.pager?.current ?? 1) > 1) && site.copy.offerHelp && <p set:html={site.copy.offerHelp} />}
-  {view.cards.length > 0 && <div id="listings"><CreatorGrid heading={view.cardsHeading} items={view.cards} eagerCount={view.head.lcp ? undefined : 0} /></div>}
+  <Stage art={ART[view.kind]}>
+    <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
+    <h1>{view.h1}</h1>
+    {view.lead && <p class="lead">{view.lead}</p>}
+    {view.note && <p class="note"><Fragment set:html={view.note} />{guide && site.copy.listDate && <span class="src"> {site.copy.listDate(site.config.today)}</span>}</p>}
+    {(!guide || (view.pager?.current ?? 1) > 1) && site.copy.offerHelp && <p set:html={site.copy.offerHelp} />}
+  </Stage>
+  {guide && view.prose.length > 0 && <Prose html={view.prose.join('')} label={site.copy.toc} />}
+  {view.cards.length > 0 && (
+    <div id="listings" class:list={['listing', view.kind === 'best' && 'ranked']}>
+      <CreatorGrid heading={view.cardsHeading} items={view.cards} eagerCount={view.head.lcp ? undefined : 0} filter={whole} rankFrom={view.kind === 'best' && whole ? 1 : undefined}>
+        {facets.length > 0 && <div class="filters">{facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}</div>}
+      </CreatorGrid>
+    </div>
+  )}
   {view.pager && <Pagination {...view.pager} />}
-  {!guide && view.prose.length > 0 && <div class="prose">{view.prose.map((p) => (/^<(h2|p|ul|ol|div)\b/.test(p) ? <Fragment set:html={p} /> : <p set:html={p} />))}</div>}
-  {view.facets.filter((f) => f.items.length > 0).map((f) => <FacetNav heading={f.heading} items={f.items} />)}
+  {!guide && view.prose.length > 0 && <div class="prose split">{view.prose.map((p) => (/^<(h2|p|ul|ol|div)\b/.test(p) ? <Fragment set:html={p} /> : <p set:html={p} />))}</div>}
+  {view.cards.length === 0 && facets.length > 0 && <div class="filters">{facets.map((f) => <FacetNav heading={f.heading} items={f.items} />)}</div>}
   {view.faq && <Faq heading={view.faq.heading} items={view.faq.items} />}
 </Shell>

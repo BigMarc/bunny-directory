@@ -19,11 +19,12 @@ export interface Props {
   labels: Record<LinkType, string>;
   meta?: string;
   example?: boolean;
+  rank?: number; // place in the ranking, drawn on the card
 }
 
-const { href, name, handle, city, tags, links, image, imageBase, alt, eager = false, priority = false, labels, meta } = Astro.props;
+const { href, name, handle, city, tags, links, image, imageBase, alt, eager = false, priority = false, labels, meta, rank } = Astro.props;
 ---
-<li class="card">
+<li class="card" style={rank ? `--n:${rank}` : undefined}>
   <a href={href}>
     {image ? <Picture image={image} alt={alt} imageBase={imageBase} sizes={CARD_SIZES} eager={eager} priority={priority} /> : <div class="ph" aria-hidden="true">{[...name][0]}</div>}
     <span class="card-name">{name}</span>

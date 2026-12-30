@@ -14,6 +14,7 @@ const pickBy = <T>(variants: T[], v: number): T => variants[v % variants.length]
 
 export const copy: SiteCopy = {
   siteName: 'Creadoras OnlyFans Gratis',
+  toc: 'En esta página',
   skip: 'Ir al contenido',
   navLabel: 'Menú principal',
   footerNavLabel: 'Páginas legales e informativas',

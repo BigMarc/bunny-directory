@@ -1,0 +1,34 @@
+---
+// Authored HTML with a table of contents made from its own h2 headings. Every h2 with what follows becomes a ticket: the heading on
+// the stub, the text beside it. `wide` puts the contents above, for pages with wide tables.
+import { slugify } from '@directory/data/slug.ts';
+
+export interface Props {
+  html: string;
+  label?: string; // heading of the contents; without it there are none
+}
+
+const { html, label } = Astro.props;
+const heads: { id: string; text: string }[] = [];
+const body = html.replace(/<h2(?: id="([^"]+)")?>([^]*?)<\/h2>/g, (_, known: string | undefined, text: string) => {
+  const id = known ?? `s-${slugify(text.replace(/<[^>]+>/g, ''))}`;
+  heads.push({ id, text });
+  return `<h2 id="${id}">${text}</h2>`;
+});
+const software = html.includes('<software-directory'); // its headings sit inside the package's own markup
+const wide = software || html.includes('class="agencies"');
+// The address goes on the ticket: a heading that sticks would make a jump back up land at the end of its section.
+const [, text = '', end] = body.match(/^([^]*?)(<p class="src">(?:(?!<\/p>)[^])*<\/p>\s*)?$/)!; // the sign-off stays below the last ticket
+const tickets = software ? body : text.split(/(?=<h2 )/).map((part) => part.replace(/^<h2( id="[^"]+")>([^]*?<\/h2>)([^]*)$/, '<section$1><h2>$2<div>$3</div></section>')).join('') + (end ?? '');
+---
+<div class:list={['body', wide && 'wide']}>
+  {label && heads.length > 2 && (
+    <nav class="toc" aria-label={label}>
+      <details>
+        <summary>{label}</summary>
+        <ol>{heads.map((h) => <li><a href={`#${h.id}`} set:html={h.text} /></li>)}</ol>
+      </details>
+    </nav>
+  )}
+  <div class="prose" set:html={tickets} />
+</div>

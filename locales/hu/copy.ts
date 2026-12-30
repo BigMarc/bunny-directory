@@ -11,6 +11,7 @@ const az = (w: string): string => (/^[aáeéiíoóöőuúüű]/i.test(w) ? 'az' 
 
 export const copy: SiteCopy = {
   siteName: 'Ingyenes OnlyFans Modellek',
+  toc: 'Ezen az oldalon',
   skip: 'Ugrás a tartalomra',
   navLabel: 'Fő menü',
   footerNavLabel: 'Jogi és tájékoztató oldalak',
