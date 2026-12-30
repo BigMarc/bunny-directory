@@ -75,6 +75,13 @@
 		-Server
 	}
 
+	# --- missing pages: show the built 404 page, keep the 404 status ------
+	handle_errors 404 {
+		root * /srv
+		rewrite * /404.html
+		file_server
+	}
+
 	log {
 		output stdout
 		format console
