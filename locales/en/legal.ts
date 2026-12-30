@@ -1,6 +1,6 @@
 // Trust and legal pages, the safety guide and the pages for creators. Authored HTML, ≥150 words each (gate 10), linked from every footer.
-// A public build without operator and contact details or a relationship disclosure stops
-// in organization.ts, so the "preview" sentences below can only appear on this computer.
+// A public build without operator and contact details or a relationship disclosure stops in organization.ts.
+// A build on this computer without them leaves those lines out: no placeholder is ever printed.
 import { directory } from 'creator-directory-data/software/index.js';
 import type { Site, StaticPage } from '@directory/core/site/types.ts';
 import { agencies, managementBody, weights } from './management.ts';
@@ -11,8 +11,8 @@ const email = process.env.CONTACT_EMAIL?.trim();
 const orgName = process.env.ORG_NAME?.trim();
 const orgAddress = process.env.ORG_ADDRESS?.trim();
 
-const contactLine = email ? `<p>Email: <a href="mailto:${email}">${email}</a></p>` : '<p>Contact is unavailable in this preview. No request can be sent here. For a payment or account issue, use the platform’s own support.</p>';
-const operatorLine = orgName ? `<p>${orgName}${orgAddress ? `, ${orgAddress}` : ''}</p>` : '<p>This is a preview. The name and address of the operator are printed here before the site opens.</p>';
+const contactLine = email ? `<p>Email: <a href="mailto:${email}">${email}</a></p>` : '';
+const operatorLine = orgName ? `<p>${orgName}${orgAddress ? `, ${orgAddress}` : ''}</p>` : '';
 const interest = 'We run Bunny Agency and Bambi Agency and can earn commission when a creator signs with either.';
 const scamAdvice = src('FTC recovery steps', 'https://consumer.ftc.gov/articles/what-do-if-you-were-scammed');
 
@@ -38,7 +38,7 @@ const FACTS: [string, string, (readonly [string, string])?][] = [
   ['Who is listed?', 'Only creators who agreed. A city or a photo is shown only with permission, and a trial link only with a recorded check within 30 days of the build.'],
   ['Does this site check the ID of creators?', 'No. We require a recorded source for adult verification. OnlyFans requires a valid ID and two photos from creators.', termsSource],
   ['Does this site host content?', 'No videos, no galleries and no leaked content. At most one photo per creator, never an explicit one.'],
-  ['Who is behind it?', `${orgName || 'The operator has not been named in this preview.'} ${interest}`],
+  ['Who is behind it?', orgName ? `${orgName} ${interest}` : interest],
   ['How are agencies ranked?', `With one fixed formula for all ${agencies.length} agencies in the dataset, ours included. The weights are on the page “How we verify”.`],
 ];
 
@@ -209,7 +209,7 @@ ${editorialNote}`,
 <caption>Weights, version ${weights.version}</caption>
 <thead><tr><th scope="col">What counts</th><th scope="col">Points</th></tr></thead>
 <tbody>
-${Object.entries(weights.weights).map(([key, points]) => `<tr><th scope="row">${WEIGHT_LABELS[key] ?? key}</th><td>${points}</td></tr>`).join('\n')}
+${Object.entries(weights.weights).map(([key, points]) => `<tr><th scope="row">${WEIGHT_LABELS[key] ?? key}</th><td style="--v:${Math.round((100 * points) / Math.max(...Object.values(weights.weights)))}">${points}</td></tr>`).join('\n')}
 </tbody></table></div>
 <p>Each criterion gets 0 to 10 points. Multiply each score by the weight shown, divide by 10, add the results and round the total to one decimal. For example, 4 out of 10 for account control contributes 4 × 15 ÷ 10 = 6 points out of 100. Equal totals share a rank. The next rank counts every agency ahead.</p>
 <p>For the commission comparison we use the maximum published rate, or the minimum if that is all we have. Gross and unspecified bases are divided by 0.8 to estimate a net equivalent, assuming a 20% platform fee. Lower rates score higher. A minimum alone earns half the usual points. The table shows what the agency said.</p>

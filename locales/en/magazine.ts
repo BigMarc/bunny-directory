@@ -65,9 +65,9 @@ export const articles: Article[] = [
 <caption>Most you might lose on a lost or stolen debit card, US</caption>
 <thead><tr><th scope="col">You report it</th><th scope="col">Most you might lose</th></tr></thead>
 <tbody>
-<tr><th scope="row">Before any unauthorised charge</th><td>$0</td></tr>
-<tr><th scope="row">Within 2 business days</th><td>$50</td></tr>
-<tr><th scope="row">After 2 business days, within 60 calendar days after the statement</th><td>$500</td></tr>
+<tr><th scope="row">Before any unauthorised charge</th><td style="--v:0">$0</td></tr>
+<tr><th scope="row">Within 2 business days</th><td style="--v:10">$50</td></tr>
+<tr><th scope="row">After 2 business days, within 60 calendar days after the statement</th><td style="--v:100">$500</td></tr>
 <tr><th scope="row">More than 60 calendar days after the statement</th><td>All the money taken, and possibly more</td></tr>
 </tbody></table></div>
 <p>On a credit card, the most you might be responsible for after unauthorised use is $50${ftcLost}.</p>

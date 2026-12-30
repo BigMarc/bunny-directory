@@ -18,15 +18,10 @@ export async function protectComparison({ dir }) {
   if (!source) throw new Error('Missing comparison canonical');
   // The comparison script uses the first dialog for its table. Keep the two
   // dialogs separate and hide the rest of the page even with JS disabled.
-  const style = `<style>
-    body:has(#age[open]) > :not(#age) { visibility: hidden }
-    #age { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%;
-      max-height: none; margin: 0; border-radius: 0; padding: 1.25rem }
-    #age[open] { display: grid; place-items: center }
-    #age form { max-width: 26rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem }
-    #age p { flex-basis: 100%; font-size: 1.125rem }
-    #age a { padding: .75rem }
-  </style>`;
+  const [text, display] = [...home.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  const face = (family, weight, url) => `@font-face{font-family:${family};font-weight:${weight};font-display:swap;src:url(${url}) format("woff2")}`;
+  const gate = await readFile(new URL(import.meta.resolve('@directory/core/styles/gate.css')), 'utf8');
+  const style = `<style>${face('Text', '400 750', text)}${face('Display', 800, display)}${gate}</style>`;
   const result = comparison
     .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex,nofollow">')
     // Keep the canonical, social image and structured data on the same origin.

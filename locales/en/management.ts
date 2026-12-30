@@ -94,7 +94,7 @@ const TABLE = `<div class="table-wrap" tabindex="0" role="region" aria-label="Th
 <caption>Highest scores out of ${agencies.length} agencies. Follow a linked term to read its source.</caption>
 <thead><tr><th scope="col">Rank</th><th scope="col">Agency</th><th scope="col">Score</th><th scope="col">Commission guide</th><th scope="col">Who holds the login</th><th scope="col">Watch out for</th><th scope="col">Notice to leave</th></tr></thead>
 <tbody>
-${topTen.map((a) => `<tr><td>${a.rank}</td><th scope="row">${source(a.name, a.website)}</th><td>${a.score.toFixed(1)}</td><td>${commission(a.commission)}</td><td>${login(a.account_control.login_holder)}</td><td>${review(a)}</td><td>${notice(a)}</td></tr>`).join('\n')}
+${topTen.map((a) => `<tr><td>${a.rank}</td><th scope="row">${source(a.name, a.website)}</th><td style="--v:${a.score.toFixed(1)}">${a.score.toFixed(1)}</td><td>${commission(a.commission)}</td><td>${login(a.account_control.login_holder)}</td><td>${review(a)}</td><td>${notice(a)}</td></tr>`).join('\n')}
 </tbody></table></div>`;
 
 export const managementBody = `
