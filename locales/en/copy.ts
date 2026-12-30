@@ -4,6 +4,7 @@
 // FAQ answers are plain text.
 import type { Creator } from '@directory/data/types.ts';
 import type { HubSlots, SiteCopy } from '@directory/core/site/types.ts';
+import { G, hub } from './guide-kit.ts';
 import { editorialNote, fanslyHelp, fanvueHelp, h, onlyfansTerms, trialAdvice } from './sources.ts';
 
 const lower = (s: string): string => (s === s.toUpperCase() || s === 'Asian' || s === 'Latina' ? s : s.toLowerCase());
@@ -107,6 +108,12 @@ export const copy: SiteCopy = {
         ],
       },
       {
+        heading: 'What can cost money on a free page?',
+        html: [
+          `<p>A locked post or a message can have its own price: <a href="${G.ppv}">what PPV is and what you keep after buying</a>. Following a page and subscribing to it are also two different things: <a href="${G.follow}">what each opens on Fansly and Fanvue</a>. The <a href="${hub.magazine}">magazine</a> groups the other guides by question: what a free page can still cost, leaving a trial, paying and refunds, scams, and privacy.</p>`,
+        ],
+      },
+      {
         heading: 'What “free OnlyFans” should never mean',
         html: [
           `<p>Stop if another site asks you to enter a password or download an app to unlock paid content. We do not link to leaked content, and we do not host any. Read <a href="${h('magazine/onlyfans-leaks-legal-safe')}">whether leak sites and unlock apps are legal or safe</a>. The <a href="${h('safety-for-fans')}">safety guide</a> shows how to spot a fake “free” site and what to do if you already paid.</p>`,
@@ -168,7 +175,7 @@ export const copy: SiteCopy = {
       '<h2>How to keep the total at zero</h2>',
       `<ol class="checks"><li><strong>Check the page.</strong> Match the handle and the <a href="${h('safety-for-fans')}#check-link">official address</a> before you sign in.</li>
 <li><strong>Check both prices.</strong> If it’s $0 today but costs money later, read the <a href="${s.hrefs.trials}#check-offer">trial or discount terms</a> first.</li>
-<li><strong>Check what opens.</strong> Read the open posts. Leave a priced message, tip or second subscription alone unless you want to buy it.</li>
+<li><strong>Check what opens.</strong> Read the open posts. Leave a priced message, tip or second subscription alone unless you want to buy it. If you paid and the post stays locked, <a href="${G.locked}">run these checks before you pay again</a>.</li>
 <li><strong>When you leave,</strong> check your subscriptions for a separate paid plan. Unfollowing a page alone is no proof that a renewal has stopped.</li></ol>`,
       '<h2>Can a free page cost more than a paid one?</h2>',
       `<p>Yes, if the subscription covers enough of what you’d otherwise buy. OnlyFans treats pay-per-view as a separate purchase${onlyfansTerms}.</p>`,
@@ -177,9 +184,17 @@ export const copy: SiteCopy = {
       '<p>For your own comparison, add up only the purchases the subscription would replace in one billing period. If they equal the fee, you break even. If you can’t confirm what’s included, the saving is unknown.</p>',
       '<h2>Will I need a card?</h2>',
       `<p>OnlyFans requires payment information before you subscribe. A zero price alone doesn’t tell you which payment method you’ll need${onlyfansTerms}.</p>`,
-      `<p>Prices on OnlyFans are usually in US dollars. A local price can include conversion or processing costs, and tax may be added${onlyfansTerms}. If the total or next payment is unclear, stop before entering details${trialAdvice}.</p>`,
-      `<p>On Fansly, following is free, but some creators require a verified payment method even to follow. A subscription has its own price and benefits${fanslyHelp('12313819-difference-between-following-and-subscribing')}.</p>`,
+      `<p>Prices on OnlyFans are usually in US dollars. Conversion or processing costs and tax can come on top${onlyfansTerms}: <a href="${G.charge}">why a charge can be higher than the price</a>. If the total or next payment is unclear, stop before entering details${trialAdvice}.</p>`,
+      `<p>On Fansly, following is free, but some creators require a verified payment method even to follow${fanslyHelp('12313819-difference-between-following-and-subscribing')}. See <a href="${G.follow}">what following opens and what only a subscription opens</a>.</p>`,
+      `<p>Card refused on Fanvue? <a href="${G.declined}">Sort the error by who can fix it</a>. Asked for a selfie or an ID before a page opens? <a href="${G.ageCheck}">Why fan sites run an age check</a>. Before you load a wallet instead of paying by card, read <a href="${G.wallet}">what happens to wallet credit you don’t spend</a>.</p>`,
       `<p>Sharing a device or card? <a href="${h('magazine/is-onlyfans-anonymous-billing-privacy')}">Check what alerts and statements might reveal</a> before you pay.</p>`,
+      '<h2 id="costs">What a free page can still cost</h2>',
+      `<ul>
+<li><a href="${G.ppv}">What PPV is</a>: a post or message with its own price, what you keep after buying it, and what a month on a free page can add up to.</li>
+<li><a href="${G.follow}">Following vs subscribing</a>: what a free follow opens on Fansly and Fanvue, and what only a paid plan opens.</li>
+<li><a href="${G.charge}">Why you paid more than the price</a>: tax, a transaction fee and currency conversion, added up in one example.</li>
+<li><a href="${G.deals}">Discounts and bundles</a>: what a cheap first month costs over a year, and when a bundle paid upfront saves money.</li>
+</ul>`,
       '<h2>About the list</h2>',
       `<p>We count a free page only when the entry has a separate free link on OnlyFans or Fansly. A trial alone never qualifies. A missing check date means we don’t know when the link was opened. If the page now asks you to pay, leave it and tell us.</p>`,
       listingHelp, editorialNote,
@@ -196,7 +211,7 @@ export const copy: SiteCopy = {
       '<h2 id="check-offer">What should I check before accepting an offer?</h2>',
       `<ol class="checks">
 <li><strong>Destination.</strong> Match the platform and handle. <a href="${h('safety-for-fans')}#check-link">Check a suspicious link</a> before signing in.</li>
-<li><strong>Today’s total.</strong> Check eligibility, currency, taxes and any card requirement. A discount with money due today is a paid offer.</li>
+<li><strong>Today’s total.</strong> Check eligibility, currency, taxes and any card requirement. A discount with money due today is a paid offer: <a href="${G.deals}">what a discount costs after the first payment</a>.</li>
 <li><strong>Dates.</strong> Find when access starts, when it ends and the last time you can cancel. Check the time zone. Set a reminder before the earliest deadline.</li>
 <li><strong>Next payment.</strong> Look for automatic renewal, the full price and how often it repeats. Check whether messages and locked posts cost extra.</li>
 <li><strong>How to leave.</strong> Find <a href="#renewal">where to cancel on your platform</a> and check when access ends. After cancelling, check the status and keep the confirmation privately.</li></ol>`,
@@ -205,11 +220,18 @@ export const copy: SiteCopy = {
       '<p>Suppose a link says “claim by 8 May”. Your account says “renews 12 May”, and the offer says “cancel by 11 May”. The first date is for joining. To avoid the next payment under those terms, act before the 11 May cutoff. If the time or time zone is missing, ask support before relying on the last day.</p>',
       '<h2 id="renewal">Where to check renewal and cancellation</h2>',
       `<p><strong>OnlyFans.</strong> For a paid subscription, check your account and the creator’s page for Unsubscribe. The terms describe automatic renewal unless cancelled, with exceptions such as a price increase. The trial rule for services supplied directly by OnlyFans says they become paid unless cancelled before expiry. It excludes creator interactions. Check the creator’s offer to find out whether it renews${onlyfansTerms}.</p>`,
-      `<p><strong>Fansly.</strong> Creators can offer trials${fanslyHelp('12327564-free-trials-or-lifetime-subscriptions')}. In Subscriptions, compare the promotional and renewal prices. “Sub Renew Date” means renewal is on. To stop it, use the cogwheel and select “Don’t Renew Subscription”. Check for “Sub Expire Date” instead${fanslyHelp('12314322-managing-subscriptions')}.</p>`,
-      `<p><strong>Fanvue.</strong> Its help page says an uncancelled trial converts to the normal paid price on expiry${fanvueHelp('7860795-how-do-fanvue-subscriptions-work')}. In Settings, open Payments &amp; Subscriptions, then Manage My Subscriptions. Choose Unsubscribe and confirm. Fanvue advises doing this by the day before renewal${fanvueHelp('7860541-how-do-i-cancel-a-subscription')}.</p>`,
+      `<p><strong>Fansly.</strong> Creators can offer trials${fanslyHelp('12327564-free-trials-or-lifetime-subscriptions')}. To stop a renewal, open Subscriptions, use the cogwheel and select “Don’t Renew Subscription”${fanslyHelp('12314322-managing-subscriptions')}.</p>`,
+      `<p><strong>Fanvue.</strong> Its help page says an uncancelled trial converts to the normal paid price on expiry${fanvueHelp('7860795-how-do-fanvue-subscriptions-work')}. To stop it, open Manage My Subscriptions and choose Unsubscribe, by the day before renewal${fanvueHelp('7860541-how-do-i-cancel-a-subscription')}.</p>`,
+      `<p>Every step, the word that proves it worked and the last safe day are in <a href="${G.cancel}">how to cancel a Fansly or Fanvue subscription or trial</a>.</p>`,
+      '<h2 id="after">After the trial</h2>',
+      `<ul>
+<li><a href="${G.cancel}">Cancel a Fansly or Fanvue subscription or free trial</a>: where the switch is on each platform, and how long access runs afterwards.</li>
+<li><a href="${G.uk}">UK subscription rules from 2027</a>: renewal reminders, an online way to cancel and two 14-day periods, for contracts made from 1 January 2027.</li>
+<li><a href="${G.del}">Delete a Fansly or Fanvue account</a>: what to do first, what stops, and what is gone afterwards.</li>
+</ul>`,
       '<h2>Why didn’t the link work?</h2>',
-      `<p>A link can expire or run out of uses. Fanvue lets creators set both limits separately from the length of access${fanvueHelp('7860789-how-do-i-create-a-free-trial-link')}. A link alone can’t tell us whether you qualify, how many uses remain or what price you’ll see. If you see only a paid button, stop. If the whole page is missing, <a href="${h('magazine/onlyfans-search-not-working')}">check the account address</a>. For a page without a trial period, see <a href="${s.hrefs.free}">free pages</a>.</p>`,
-      `<p>Already charged? <a href="${h('safety-for-fans')}#unexpected-charge">Check the payment</a> with the platform, and read <a href="${h('magazine/onlyfans-refund-chargeback-for-fans')}">when your card issuer can reverse a charge</a>. We can correct a listing here, but we can’t cancel a subscription or promise a refund.</p>`,
+      `<p>A link can expire or run out of uses. Fanvue lets creators set both limits separately from the length of access${fanvueHelp('7860789-how-do-i-create-a-free-trial-link')}. A link alone can’t tell us whether you qualify, how many uses remain or what price you’ll see. If you see only a paid button, stop. If the whole page is missing, <a href="${h('magazine/onlyfans-search-not-working')}">check the account address</a>. For a page without a trial period, see <a href="${s.hrefs.free}">free pages</a>. If the offer opened but Fanvue refused your card, <a href="${G.declined}">check what the error means</a>.</p>`,
+      `<p>Already charged? <a href="${h('safety-for-fans')}#unexpected-charge">Check the payment</a> with the platform, and read <a href="${h('magazine/onlyfans-refund-chargeback-for-fans')}">when your card issuer can reverse a charge</a>. For a renewal you forgot to cancel, see <a href="${G.refunds}">which cases Fansly and Fanvue review for a refund</a>. We can correct a listing here, but we can’t cancel a subscription or promise a refund.</p>`,
       listingHelp, editorialNote,
     ],
     faq: () => [],
@@ -251,6 +273,9 @@ export const copy: SiteCopy = {
     intro: [
       'These guides answer what fans ask before and after they pay: why a page or trial link won’t open, who can see that you subscribed, how to tell whether an email from OnlyFans is real, whether leak sites are legal or safe, and what to do about a charge you didn’t expect.',
       'Each statement about a platform or a law links to its source with the date we read it. If we could not check something, we leave it out rather than guess. The questions come from what fans ask in public forums, which we read but never quote.',
+      `<strong>Costs, leaving and safety.</strong> <a href="${hub.free}#costs">What a free page can still cost</a> covers <a href="${G.ppv}">paid posts and messages (PPV)</a>, <a href="${G.follow}">following vs subscribing</a>, <a href="${G.charge}">a charge above the price</a> and <a href="${G.deals}">discounts and bundles</a>. <a href="${hub.trials}#after">After the trial</a> covers how to <a href="${G.cancel}">cancel on Fansly or Fanvue</a>, the <a href="${G.uk}">UK subscription rules from 2027</a> and how to <a href="${G.del}">delete an account</a>. The <a href="${hub.safety}#more">safety guide</a> covers <a href="${G.offPlatform}">paying a creator outside the platform</a>, <a href="${G.blackmail}">online blackmail</a> and a <a href="${G.hacked}">hacked fan account</a>.`,
+      `<strong>Paying and getting money back.</strong> <a href="${G.wallet}">Wallet credit</a>: what happens to money you pay in before you spend it. <a href="${G.declined}">Card declined on Fanvue</a>: the errors, sorted by who can fix them. <a href="${G.refunds}">Fansly and Fanvue refund rules</a>: the cases each platform reviews, and what a bank dispute does to a Fanvue account. <a href="${G.locked}">Paid, but the content is locked</a>: the checks to run before you pay a second time. <a href="${G.shift}">Shift Holdings Ltd</a>: a name on your statement, and how to find out whether the charge was yours. <a href="${G.refund}">Charged by OnlyFans?</a>: what your card issuer must do, and by when.`,
+      `<strong>Privacy and age checks.</strong> <a href="${G.privacy}">Is OnlyFans anonymous?</a>: what a creator, your bank and your inbox can show. <a href="${G.ageCheck}">Why fan sites ask for a selfie</a>: which laws require an age check, who runs it and what happens if you refuse.`,
       `Compare <a href="${h('free-onlyfans')}">free pages</a> and <a href="${h('free-trials')}">trials</a>, <a href="${h('safety-for-fans')}">check a suspicious link</a> or <a href="${h('contact')}">suggest a correction</a>.`,
     ],
   },
