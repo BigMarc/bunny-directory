@@ -184,7 +184,7 @@ export const copy: SiteCopy = {
       '<p>For your own comparison, add up only the purchases the subscription would replace in one billing period. If they equal the fee, you break even. If you can’t confirm what’s included, the saving is unknown.</p>',
       '<h2>Will I need a card?</h2>',
       `<p>OnlyFans requires payment information before you subscribe. A zero price alone doesn’t tell you which payment method you’ll need${onlyfansTerms}.</p>`,
-      `<p>Prices on OnlyFans are usually in US dollars. Conversion or processing costs and tax can come on top${onlyfansTerms}: <a href="${G.charge}">why a charge can be higher than the price</a>. If the total or next payment is unclear, stop before entering details${trialAdvice}.</p>`,
+      `<p>Prices on OnlyFans are usually in US dollars. Conversion or processing costs and tax can come on top${onlyfansTerms}. See <a href="${G.charge}">why a charge can be higher than the price</a>. If the total or next payment is unclear, stop before entering details${trialAdvice}.</p>`,
       `<p>On Fansly, following is free, but some creators require a verified payment method even to follow${fanslyHelp('12313819-difference-between-following-and-subscribing')}. See <a href="${G.follow}">what following opens and what only a subscription opens</a>.</p>`,
       `<p>Card refused on Fanvue? <a href="${G.declined}">Sort the error by who can fix it</a>. Asked for a selfie or an ID before a page opens? <a href="${G.ageCheck}">Why fan sites run an age check</a>. Before you load a wallet instead of paying by card, read <a href="${G.wallet}">what happens to wallet credit you don’t spend</a>.</p>`,
       `<p>Sharing a device or card? <a href="${h('magazine/is-onlyfans-anonymous-billing-privacy')}">Check what alerts and statements might reveal</a> before you pay.</p>`,
@@ -222,10 +222,9 @@ export const copy: SiteCopy = {
       `<p><strong>OnlyFans.</strong> For a paid subscription, check your account and the creator’s page for Unsubscribe. The terms describe automatic renewal unless cancelled, with exceptions such as a price increase. The trial rule for services supplied directly by OnlyFans says they become paid unless cancelled before expiry. It excludes creator interactions. Check the creator’s offer to find out whether it renews${onlyfansTerms}.</p>`,
       `<p><strong>Fansly.</strong> Creators can offer trials${fanslyHelp('12327564-free-trials-or-lifetime-subscriptions')}. To stop a renewal, open Subscriptions, use the cogwheel and select “Don’t Renew Subscription”${fanslyHelp('12314322-managing-subscriptions')}.</p>`,
       `<p><strong>Fanvue.</strong> Its help page says an uncancelled trial converts to the normal paid price on expiry${fanvueHelp('7860795-how-do-fanvue-subscriptions-work')}. To stop it, open Manage My Subscriptions and choose Unsubscribe, by the day before renewal${fanvueHelp('7860541-how-do-i-cancel-a-subscription')}.</p>`,
-      `<p>Every step, the word that proves it worked and the last safe day are in <a href="${G.cancel}">how to cancel a Fansly or Fanvue subscription or trial</a>.</p>`,
       '<h2 id="after">After the trial</h2>',
       `<ul>
-<li><a href="${G.cancel}">Cancel a Fansly or Fanvue subscription or free trial</a>: where the switch is on each platform, and how long access runs afterwards.</li>
+<li><a href="${G.cancel}">Cancel a Fansly or Fanvue subscription or free trial</a>: every step on each platform, the word that proves it worked and the last safe day.</li>
 <li><a href="${G.uk}">UK subscription rules from 2027</a>: renewal reminders, an online way to cancel and two 14-day periods, for contracts made from 1 January 2027.</li>
 <li><a href="${G.del}">Delete a Fansly or Fanvue account</a>: what to do first, what stops, and what is gone afterwards.</li>
 </ul>`,
