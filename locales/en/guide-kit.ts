@@ -93,10 +93,10 @@ export const fanvue = {
 const SI = 'https://www.legislation.gov.uk/uksi/2026/1275/made';
 const DMCC = 'https://www.legislation.gov.uk/ukpga/2024/13/part/4/chapter/2';
 export const law = {
-  si: (reg: string): string => note(`Consumer Subscription Contracts Regulations 2026, reg. ${reg}`, SI),
+  si: (reg: string): string => note(`Consumer Subscription Contracts (Cancellation and Information) Regulations 2026, reg. ${reg}`, SI),
   dmcc: (section: string): string => note(`Digital Markets, Competition and Consumers Act 2024, s. ${section}`, DMCC),
   guidance: note('GOV.UK guidance on subscription contracts, December 2026', 'https://www.gov.uk/government/publications/subscription-contracts'),
-  ccr37: note('Consumer Contracts Regulations 2013, reg. 37', 'https://www.legislation.gov.uk/uksi/2013/3134/regulation/37'),
+  ccr37: note('Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013, reg. 37', 'https://www.legislation.gov.uk/uksi/2013/3134/regulation/37'),
   usc8403: note('15 U.S.C. § 8403', 'https://www.law.cornell.edu/uscode/text/15/8403'),
   cfpb: note('CFPB: stopping automatic payments', 'https://www.consumerfinance.gov/ask-cfpb/how-do-i-stop-automatic-payments-from-my-bank-account-en-2023/'),
   vat: note('GOV.UK: VAT on digital services to consumers', 'https://www.gov.uk/guidance/the-vat-rules-if-you-supply-digital-services-to-private-consumers'),
@@ -109,6 +109,7 @@ export const law = {
   stopNcii: note('StopNCII.org', 'https://stopncii.org/'),
   ic3: note('FBI guidance on sextortion', 'https://www.ic3.gov/PSA/2021/PSA210902'),
   osa12: note('Online Safety Act 2023, s. 12', 'https://www.legislation.gov.uk/ukpga/2023/50/section/12'),
+  osa61: note('Online Safety Act 2023, s. 61', 'https://www.legislation.gov.uk/ukpga/2023/50/section/61'),
   osa81: note('Online Safety Act 2023, s. 81', 'https://www.legislation.gov.uk/ukpga/2023/50/section/81'),
   paxton: note('Free Speech Coalition v. Paxton, US Supreme Court, 27 June 2025', 'https://www.supremecourt.gov/opinions/24pdf/23-1122_3e04.pdf'),
 };
