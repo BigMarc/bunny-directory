@@ -1,0 +1,13 @@
+---
+// The dark header band of every page: breadcrumb, heading and opening lines, with a drawing beside them.
+import type { Art as ArtName } from '../images/art.ts';
+import Art from './Art.astro';
+
+export interface Props {
+  art: ArtName | 'fan';
+}
+---
+<div class:list={['stage', Astro.props.art === 'fan' && 'home']}>
+  <div class="stage-text"><slot /></div>
+  <Art art={Astro.props.art} />
+</div>

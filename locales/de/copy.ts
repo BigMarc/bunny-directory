@@ -45,6 +45,7 @@ const comboFaq = (s: ComboSlots): Faq[] => [
 
 export const copy: SiteCopy = {
   siteName: 'Kostenlose OnlyFans Models',
+  toc: 'Auf dieser Seite',
   skip: 'Zum Inhalt springen',
   navLabel: 'Hauptnavigation',
   footerNavLabel: 'Rechtliches und Service',

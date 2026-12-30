@@ -1,19 +1,26 @@
 ---
 // 18+ gate. First in <body>, over a page whose full text is still in the source. It works without JavaScript: the form closes
 // the dialog. The script makes it modal and remembers the answer in localStorage for 30 days, so there is no cookie.
+import '../styles/gate.css';
+import Mark from './Mark.astro';
+
 export interface Props {
+  siteName?: string;
   text: string;
   confirm: string;
   leave: string;
 }
 
-const { text, confirm, leave } = Astro.props;
+const { siteName, text, confirm, leave } = Astro.props;
 ---
 <dialog class="age" id="age" open aria-labelledby="age-text">
+  {siteName && <p class="age-brand"><Mark />{siteName}</p>}
   <form method="dialog">
     <p id="age-text">{text}</p>
-    <button class="btn btn-free" value="yes">{confirm}</button>
-    <a class="btn" href="https://www.google.com/" rel="nofollow noreferrer">{leave}</a>
+    <div class="age-actions">
+      <button class="btn btn-free" value="yes">{confirm}</button>
+      <a class="btn" href="https://www.google.com/" rel="nofollow noreferrer">{leave}</a>
+    </div>
   </form>
 </dialog>
 <script is:inline>

@@ -1,0 +1,29 @@
+---
+// Authored HTML with a table of contents made from its own h2 headings. `wide` puts the contents above, for pages with wide tables.
+import { slugify } from '@directory/data/slug.ts';
+
+export interface Props {
+  html: string;
+  label?: string; // heading of the contents; without it there are none
+}
+
+const { html, label } = Astro.props;
+const heads: { id: string; text: string }[] = [];
+const body = html.replace(/<h2(?: id="([^"]+)")?>([^]*?)<\/h2>/g, (_, known: string | undefined, text: string) => {
+  const id = known ?? `s-${slugify(text.replace(/<[^>]+>/g, ''))}`;
+  heads.push({ id, text });
+  return `<h2 id="${id}">${text}</h2>`;
+});
+const wide = /class="agencies"|<software-directory/.test(html);
+---
+<div class:list={['body', wide && 'wide']}>
+  {label && heads.length > 2 && (
+    <nav class="toc" aria-label={label}>
+      <details>
+        <summary>{label}</summary>
+        <ol>{heads.map((h) => <li><a href={`#${h.id}`} set:html={h.text} /></li>)}</ol>
+      </details>
+    </nav>
+  )}
+  <div class="prose" set:html={body} />
+</div>

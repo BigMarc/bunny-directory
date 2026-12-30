@@ -1,6 +1,9 @@
 ---
 import AgeNotice from '../components/AgeNotice.astro';
+import display from '../styles/fonts/display-latin.woff2?url';
+import text from '../styles/fonts/text-latin.woff2?url';
 import Footer from '../components/Footer.astro';
+import Mark from '../components/Mark.astro';
 import type { Props as FooterProps } from '../components/Footer.astro';
 import Head from '../seo/head.astro';
 import type { Props as HeadProps } from '../seo/head.astro';
@@ -17,24 +20,38 @@ export interface Props {
 }
 
 const { lang, head, skipLabel, header, footer, age, main } = Astro.props;
+const here = new URL(head.canonical).pathname;
+const current = (href: string) => (href === here ? 'page' : main?.template !== 'creator' && here.startsWith(href) ? 'true' : undefined);
+const languages = head.alternates.filter((a) => a.hreflang !== 'x-default');
+const nameOf = (code: string) => new Intl.DisplayNames([code], { type: 'language' }).of(code);
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <Head {...head} />
+    {[text, display].map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
   </head>
   <body>
-    <AgeNotice {...age} />
+    <AgeNotice {...age} siteName={header.siteName} />
     <a class="skip" href="#main">{skipLabel}</a>
     <header class="site-header">
-      <a class="brand" href={header.homeHref}>{header.siteName}</a>
-      <nav aria-label={header.navLabel}>
+      <a class="brand" href={header.homeHref}><Mark />{header.siteName}</a>
+      {languages.length > 1 && (
+        <details class="langs">
+          <summary>{nameOf(lang)}</summary>
+          <ul>{languages.map((a) => <li><a href={a.href} hreflang={a.hreflang} lang={a.hreflang} aria-current={a.hreflang === lang ? 'true' : undefined}>{nameOf(a.hreflang)}</a></li>)}</ul>
+        </details>
+      )}
+      <button class="menu-btn" type="button" popovertarget="menu" aria-label={header.navLabel}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+      </button>
+      <nav class="menu" id="menu" popover aria-label={header.navLabel}>
         <ul>
-          {header.nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          {header.nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
         </ul>
       </nav>
     </header>
     <main id="main" data-template={main?.template} data-count={main?.count} data-page={main?.page} data-parents={main?.parents}><slot /></main>
-    <Footer {...footer} />
+    <Footer {...footer} siteName={header.siteName} homeHref={header.homeHref} current={here} />
   </body>
 </html>

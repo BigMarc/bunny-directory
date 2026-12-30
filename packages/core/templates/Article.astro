@@ -1,6 +1,9 @@
 ---
 // Magazine articles, legal/static pages and the 404: breadcrumb, H1, optional dateline, authored HTML body.
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Prose from '../components/Prose.astro';
+import Stage from '../components/Stage.astro';
+import { artFor } from '../images/art.ts';
 import type { ArticleView, Site } from '../site/types.ts';
 import Shell from './Shell.astro';
 
@@ -14,8 +17,8 @@ const { byline } = view;
 const { magazine, linkDate } = site.copy;
 ---
 <Shell site={site} head={view.head} main={view.main}>
-  {view.crumbs.length > 1 && <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />}
-  <article class="prose">
+  <Stage art={view === site.notFound ? ['lost', 'amber'] : artFor(view.path)}>
+    {view.crumbs.length > 1 && <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />}
     <h1>{view.h1}</h1>
     {byline && linkDate ? (
       <p class="dateline">
@@ -24,6 +27,6 @@ const { magazine, linkDate } = site.copy;
         {' · '}{magazine.updated} <time datetime={byline.modified}>{linkDate(byline.modified)}</time>
       </p>
     ) : view.dateline && <p class="dateline">{view.dateline}</p>}
-    <Fragment set:html={view.body} />
-  </article>
+  </Stage>
+  <Prose html={view.body} label={site.copy.toc} />
 </Shell>

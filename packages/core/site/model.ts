@@ -20,7 +20,7 @@ import type {
 export const PAGE_SIZE = 48;
 export const NEW_CAP = 60;
 export const BEST_CAP = 30;
-export const MAIN_SIZES = '(max-width: 40em) calc(100vw - 2rem), 20rem';
+export const MAIN_SIZES = '(max-width: 40em) 7.5rem, 18rem';
 const LINK_TYPES: LinkType[] = ['free', 'trial', 'vip'];
 
 /** Join description sentences until 120–160 chars; hard-trim at a word boundary as the last resort. */
@@ -465,7 +465,7 @@ export function createSite(input: SiteInput): Site {
   // --- chrome ------------------------------------------------------------------------------------------
   const chrome: Site['chrome'] = {
     header: { siteName: config.siteName, homeHref: HREFS.home, navLabel: copy.navLabel, nav: [{ href: HREFS.free, label: copy.nav.free }, { href: HREFS.trials, label: copy.nav.trials }, ...(pool.length ? [{ href: HREFS.new, label: copy.nav.new }, { href: HREFS.best, label: copy.nav.best }] : []), { href: href(U.magazine), label: copy.nav.magazine }, ...statics.flatMap((p) => (p.nav ? [{ href: href(U.page(p.slug)), label: p.nav }] : []))] },
-    footer: { navLabel: copy.footerNavLabel, links: statics.map((p) => ({ href: href(U.page(p.slug)), label: p.footerLabel })), disclaimer: copy.disclaimer, copyright: copy.copyright(year, config.org.name) },
+    footer: { navLabel: copy.footerNavLabel, links: statics.map((p) => ({ href: href(U.page(p.slug)), label: p.footerLabel })), disclaimer: copy.disclaimer, copyright: config.org.name === PENDING_OPERATOR ? '' : copy.copyright(year, config.org.name) },
     age: copy.age, skip: copy.skip,
   };
 

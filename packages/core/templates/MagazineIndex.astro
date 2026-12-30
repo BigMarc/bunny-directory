@@ -1,5 +1,7 @@
 ---
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Stage from '../components/Stage.astro';
+import { artFor, GLYPHS } from '../images/art.ts';
 import type { MagazineView, Site } from '../site/types.ts';
 import Shell from './Shell.astro';
 
@@ -11,10 +13,20 @@ export interface Props {
 const { site, view } = Astro.props;
 ---
 <Shell site={site} head={view.head} main={view.main}>
-  <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
-  <h1>{view.h1}</h1>
-  <div class="prose">{view.intro.map((p) => <p set:html={p} />)}</div>
+  <Stage art={['book', 'mint']}>
+    <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
+    <h1>{view.h1}</h1>
+  </Stage>
+  <div class="prose split">{view.intro.map((p) => <p set:html={p} />)}</div>
   <ul class="articles">
-    {view.items.map((it) => <li><a href={it.href}><strong>{it.title}</strong></a><span class="dateline">{it.date}</span><p>{it.excerpt}</p></li>)}
+    {view.items.map((it) => {
+      const [glyph, tone] = artFor(it.href);
+      return (
+        <li>
+          <span class="stub" style={`--c:var(--${tone})`}><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d={GLYPHS[glyph]} /></svg></span>
+          <a href={it.href}><strong>{it.title}</strong></a><span class="dateline">{it.date}</span><p>{it.excerpt}</p>
+        </li>
+      );
+    })}
   </ul>
 </Shell>

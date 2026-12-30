@@ -24,14 +24,17 @@ const listingHelp = `<p>See <a href="${h('how-we-verify')}">how we verify entrie
 // Compare the same two posts for one billing period. Use whole US dollars throughout.
 const post = 6;
 const subscription = 10;
+const bar = (total: number) => Math.round((100 * total) / (subscription + 2 * post)); // share of the highest total in the table
 const costs = `<div class="table-wrap"><table class="costs">
 <caption>Two posts at $${post} each, or a $${subscription} subscription plus any posts it leaves locked. Example in US dollars before taxes or fees.</caption>
 <thead><tr><th scope="col">Posts included with subscription</th><th scope="col">Free page total</th><th scope="col">Paid page total</th></tr></thead>
-<tbody>${[0, 1, 2].map((included) => `<tr><th scope="row">${included} of 2</th><td>$${2 * post}</td><td>$${subscription + (2 - included) * post}</td></tr>`).join('')}</tbody>
+<tbody>${[0, 1, 2].map((included) => `<tr><th scope="row">${included} of 2</th><td style="--v:${bar(2 * post)}">$${2 * post}</td><td style="--v:${bar(subscription + (2 - included) * post)}">$${subscription + (2 - included) * post}</td></tr>`).join('')}</tbody>
 </table></div>`;
 
 export const copy: SiteCopy = {
   siteName: 'Free OnlyFans Creators',
+  toc: 'On this page',
+  socialImage: '/social.png',
   skip: 'Skip to content',
   navLabel: 'Main navigation',
   footerNavLabel: 'Legal and information pages',
@@ -101,7 +104,7 @@ export const copy: SiteCopy = {
           `<ul class="choices">
 <li><a href="${s.hrefs.free}">Free page</a> <strong>No subscription fee</strong> Read the open posts. Skip anything with a separate price if you want to spend nothing.</li>
 <li><a href="${s.hrefs.trials}">Free trial</a> <strong>Free for a set time</strong> Find the end date, the price afterwards and the deadline to cancel. A discount can cost money from day one.</li>
-<li>Paid subscription <strong>A fee for a stated period</strong> Check the full amount due today, how often it renews and which posts are still sold separately.</li>
+<li><span>Paid subscription</span> <strong>A fee for a stated period</strong> Check the full amount due today, how often it renews and which posts are still sold separately.</li>
 </ul>`,
           `<p>OnlyFans separates pay-per-view purchases from subscription access. Its terms describe renewal for paid subscriptions. Check the specific offer before relying on any trial wording${onlyfansTerms}.</p>`,
         ],
