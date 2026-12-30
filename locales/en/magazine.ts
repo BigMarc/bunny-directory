@@ -4,6 +4,7 @@ import type { Article } from '@directory/core/site/types.ts';
 import { costGuides } from './guides-cost.ts';
 import { leavingGuides } from './guides-leaving.ts';
 import { moneyGuides } from './guides-money.ts';
+import { safetyGuides } from './guides-safety.ts';
 import { byline, footer, G as A, NEW, READ } from './guide-kit.ts';
 import { slugs } from './slugs.ts';
 import { ext, h, src } from './sources.ts';
@@ -196,4 +197,5 @@ ${footer}`,
   ...costGuides,
   ...leavingGuides,
   ...moneyGuides,
+  ...safetyGuides,
 ];

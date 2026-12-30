@@ -105,6 +105,7 @@ export const law = {
   ftcDispute: note('FTC: disputing credit card charges', 'https://consumer.ftc.gov/articles/using-credit-cards-and-disputing-charges'),
   ncsc: note('NCSC: sextortion emails', 'https://www.ncsc.gov.uk/guidance/sextortion-scams-how-to-protect-yourself'),
   helpline: note('Revenge Porn Helpline', 'https://revengepornhelpline.org.uk/information-and-advice/need-help-and-advice/sextortion-and-webcam-blackmail/'),
+  helplineHome: note('Revenge Porn Helpline, contact details', 'https://revengepornhelpline.org.uk/'),
   stopNcii: note('StopNCII.org', 'https://stopncii.org/'),
   ic3: note('FBI guidance on sextortion', 'https://www.ic3.gov/PSA/2021/PSA210902'),
   osa12: note('Online Safety Act 2023, s. 12', 'https://www.legislation.gov.uk/ukpga/2023/50/section/12'),
