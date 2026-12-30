@@ -9,10 +9,15 @@ export interface Props {
   main: MainData;
 }
 
-const { site, head, main } = Astro.props;
+const { site, main } = Astro.props;
+// A page without its own picture shares the site's card. A preview is never shared.
+const { copy: { socialImage } } = site;
+const head = !Astro.props.head.og.image && socialImage && !site.preview
+  ? { ...Astro.props.head, og: { ...Astro.props.head.og, image: new URL(socialImage, Astro.props.head.canonical).href } }
+  : Astro.props.head;
 ---
 <Base lang={site.config.hreflang} head={head} skipLabel={site.chrome.skip} header={site.chrome.header} footer={site.chrome.footer} age={site.chrome.age} main={main}>
-  {site.preview && <p class="note">{site.preview}</p>}
-  {site.copy.relationship && <p class="note">{site.copy.relationship}</p>}
+  {site.preview && <p class="strip">{site.preview}</p>}
+  {site.copy.relationship && <p class="strip">{site.copy.relationship}</p>}
   <slot />
 </Base>

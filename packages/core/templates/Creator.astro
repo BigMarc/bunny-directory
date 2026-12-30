@@ -17,14 +17,18 @@ export interface Props {
 const { site, view } = Astro.props;
 ---
 <Shell site={site} head={view.head} main={view.main}>
-  <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
-  <h1>{view.h1}</h1>
-  {view.accessSummary && <p class="lead">{view.accessSummary}</p>}
-  {site.copy.offerHelp && <p class="note" set:html={site.copy.offerHelp} />}
-  <div class="profile">
+  <div class="stage profile">
+    <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
     {view.image ? <Picture image={view.image} alt={view.alt} imageBase={view.imageBase} sizes={view.sizes} priority /> : <div class="ph" aria-hidden="true">{[...view.h1][0]}</div>}
-    <div>
+    <div class="stage-text">
+      <h1>{view.h1}</h1>
+      {view.accessSummary && <p class="lead">{view.accessSummary}</p>}
       <LinkButtons example={Boolean(site.preview)} links={view.links} labels={view.linkLabels} />
+      {site.copy.offerHelp && <p set:html={site.copy.offerHelp} />}
+    </div>
+  </div>
+  <div class="record">
+    <div>
       <DataTable caption={view.dataCaption} rows={view.rows} />
       {view.socials.length > 0 && (
         <section>
@@ -33,9 +37,9 @@ const { site, view } = Astro.props;
         </section>
       )}
     </div>
+    {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => <p>{p}</p>)}</div>}
   </div>
-  {view.prose.length > 0 && <div class="prose">{view.prose.map((p) => <p>{p}</p>)}</div>}
+  {view.related.length > 0 && <div class="listing"><CreatorGrid heading={view.relatedHeading} items={view.related} eagerCount={0} /></div>}
   {view.byDate && <FacetNav {...view.byDate} />}
-  {view.related.length > 0 && <CreatorGrid heading={view.relatedHeading} items={view.related} eagerCount={0} />}
   <p class="removal">{view.removal.text} <a href={view.removal.href}>{view.removal.label}</a></p>
 </Shell>

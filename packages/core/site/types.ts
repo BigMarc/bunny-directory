@@ -127,6 +127,8 @@ export type CountrySlots = HubSlots & { country: CountryEntry; cities: { label: 
 
 export type SiteCopy = {
   siteName: string;
+  toc?: string; // heading of the contents list on long pages; absent = no contents
+  socialImage?: string; // path of the card shown when a page is shared, for pages without a picture of their own
   skip: string; navLabel: string; footerNavLabel: string; crumbsLabel: string; homeLabel: string;
   nav: { free: string; trials: string; new: string; best: string; magazine: string };
   disclaimer: string;
