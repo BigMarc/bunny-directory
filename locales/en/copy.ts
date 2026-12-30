@@ -109,7 +109,7 @@ export const copy: SiteCopy = {
       {
         heading: 'What “free OnlyFans” should never mean',
         html: [
-          `<p>Stop if another site asks you to enter a password or download an app to unlock paid content. We do not link to leaked content, and we do not host any. The <a href="${h('safety-for-fans')}">safety guide</a> shows how to spot a fake “free” site and what to do if you already paid.</p>`,
+          `<p>Stop if another site asks you to enter a password or download an app to unlock paid content. We do not link to leaked content, and we do not host any. Read <a href="${h('magazine/onlyfans-leaks-legal-safe')}">whether leak sites and unlock apps are legal or safe</a>. The <a href="${h('safety-for-fans')}">safety guide</a> shows how to spot a fake “free” site and what to do if you already paid.</p>`,
         ],
       },
       {
@@ -209,7 +209,7 @@ export const copy: SiteCopy = {
       `<p><strong>Fanvue.</strong> Its help page says an uncancelled trial converts to the normal paid price on expiry${fanvueHelp('7860795-how-do-fanvue-subscriptions-work')}. In Settings, open Payments &amp; Subscriptions, then Manage My Subscriptions. Choose Unsubscribe and confirm. Fanvue advises doing this by the day before renewal${fanvueHelp('7860541-how-do-i-cancel-a-subscription')}.</p>`,
       '<h2>Why didn’t the link work?</h2>',
       `<p>A link can expire or run out of uses. Fanvue lets creators set both limits separately from the length of access${fanvueHelp('7860789-how-do-i-create-a-free-trial-link')}. A link alone can’t tell us whether you qualify, how many uses remain or what price you’ll see. If you see only a paid button, stop. If the whole page is missing, <a href="${h('magazine/onlyfans-search-not-working')}">check the account address</a>. For a page without a trial period, see <a href="${s.hrefs.free}">free pages</a>.</p>`,
-      `<p>Already charged? <a href="${h('safety-for-fans')}#unexpected-charge">Check the payment</a> with the platform. We can correct a listing here, but we can’t cancel a subscription or promise a refund.</p>`,
+      `<p>Already charged? <a href="${h('safety-for-fans')}#unexpected-charge">Check the payment</a> with the platform, and read <a href="${h('magazine/onlyfans-refund-chargeback-for-fans')}">when your card issuer can reverse a charge</a>. We can correct a listing here, but we can’t cancel a subscription or promise a refund.</p>`,
       listingHelp, editorialNote,
     ],
     faq: () => [],
@@ -249,7 +249,8 @@ export const copy: SiteCopy = {
     published: 'Published',
     updated: 'Updated',
     intro: [
-      'To find a page, start with the exact handle on the platform. For privacy, check what the account, device and payment record might reveal, even if the subscription costs nothing.',
+      'These guides answer what fans ask before and after they pay: why a page or trial link won’t open, who can see that you subscribed, how to tell whether an email from OnlyFans is real, whether leak sites are legal or safe, and what to do about a charge you didn’t expect.',
+      'Each statement about a platform or a law links to its source with the date we read it. If we could not check something, we leave it out rather than guess. The questions come from what fans ask in public forums, which we read but never quote.',
       `Compare <a href="${h('free-onlyfans')}">free pages</a> and <a href="${h('free-trials')}">trials</a>, <a href="${h('safety-for-fans')}">check a suspicious link</a> or <a href="${h('contact')}">suggest a correction</a>.`,
     ],
   },
