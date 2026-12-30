@@ -4,6 +4,7 @@
 import { directory } from 'creator-directory-data/software/index.js';
 import type { Site, StaticPage } from '@directory/core/site/types.ts';
 import { agencies, managementBody, weights } from './management.ts';
+import { G } from './guide-kit.ts';
 import { slugs } from './slugs.ts';
 import { CHECKED_ON, editorialNote, ext, fanslyHelp, h, onlyfansTerms, src, termsSource } from './sources.ts';
 
@@ -94,14 +95,25 @@ ${editorialNote}` + software
 <p>Got an email about a renewal, a payment or a new account? <a href="${h(`${slugs.magazine}/onlyfans-email-real-or-scam`)}">Check whether the email is real</a> without using its link.</p>
 <p>If a listing here sends you somewhere unexpected, <a href="${h('contact')}">report the page on this directory</a>. Send only the public page address and what looked wrong. Leave out personal details, private messages and trial codes.</p>
 <h2>Before you pay</h2>
-<p>Check the amount due now, currency, any repeat payment and the cancellation deadline. Skip a paid unlock if you only wanted a free subscription. Use the <a href="${h(slugs.trials)}#check-offer">offer checklist</a> if a trial or discount appears.</p>
+<p>Check the amount due now, currency, any repeat payment and the cancellation deadline. Skip a <a href="${G.ppv}">paid post or message (PPV)</a> if you only wanted a free subscription. Use the <a href="${h(slugs.trials)}#check-offer">offer checklist</a> if a trial or discount appears.</p>
+<p>Pay only through the platform’s own checkout. If someone asks for a gift card code, a payment app or crypto instead, read <a href="${G.offPlatform}">what you risk by paying a creator outside the platform</a>.</p>
 <h2 id="unexpected-charge">You were charged after a “free” offer</h2>
 <p>If you didn’t authorise the payment or gave card details to a fake site, contact the card issuer immediately using a trusted number, such as the one on the card. Explain what happened and ask about reversing the charge${scamAdvice}.</p>
-<p>If you recognise the account, compare the amount and date with your payment history. Look for an individual purchase or renewal. To stop future renewals, <a href="${h(slugs.trials)}#renewal">check the subscription status</a> and save your cancellation confirmation. Ask the platform about a charge you can’t explain. We can’t reverse it or promise a refund. If the charge was wrong or for something you never received, read <a href="${h(`${slugs.magazine}/onlyfans-refund-chargeback-for-fans`)}">when your card issuer can dispute it</a>.</p>
+<p>If you recognise the account, compare the amount and date with your payment history. Look for an individual purchase or renewal. If the statement shows a name you don’t know, see <a href="${G.shift}">what a charge from Shift Holdings Ltd is</a>. To stop future renewals, <a href="${h(slugs.trials)}#renewal">check the subscription status</a> and save your cancellation confirmation. Ask the platform about a charge you can’t explain. We can’t reverse it or promise a refund. If the charge was wrong or for something you never received, read <a href="${h(`${slugs.magazine}/onlyfans-refund-chargeback-for-fans`)}">when your card issuer can dispute it</a>.</p>
+<p>On Fansly or Fanvue, see <a href="${G.cancel}">how to cancel a subscription or trial</a> and <a href="${G.refunds}">which payments the platform reviews for a refund</a>.</p>
 <h2>You entered a password or installed something</h2>
-<p>From a trusted device, change a compromised password on the real site and anywhere else you reused it. If you downloaded something suspicious, update your security software and run a scan${scamAdvice}. If it came from a leak site or an unlock app, read <a href="${h(`${slugs.magazine}/onlyfans-leaks-legal-safe`)}">what the law says about leak sites and why they are risky</a>.</p>
+<p>From a trusted device, change a compromised password on the real site and anywhere else you reused it. If you downloaded something suspicious, update your security software and run a scan${scamAdvice}. If someone else may be in your account, follow <a href="${G.hacked}">the first steps for a hacked fan account</a>, starting with your email. If it came from a leak site or an unlock app, read <a href="${h(`${slugs.magazine}/onlyfans-leaks-legal-safe`)}">what the law says about leak sites and why they are risky</a>.</p>
 <h2>Someone is threatening to share private photos</h2>
-<p>Stop responding and contact local law enforcement. In the US you can report threats to the FBI through ${ext('IC3', 'https://www.ic3.gov/')}${src('FBI guidance on sextortion', 'https://www.ic3.gov/PSA/2021/PSA210902')}. Don’t send private material to this directory.</p>
+<p>Stop responding and contact local law enforcement. In the US you can report threats to the FBI through ${ext('IC3', 'https://www.ic3.gov/')}${src('FBI guidance on sextortion', 'https://www.ic3.gov/PSA/2021/PSA210902')}. <a href="${G.blackmail}">What to do about online blackmail</a> has the first steps and the services that help adults in the UK and the US. Don’t send private material to this directory.</p>
+<h2 id="more">More on scams and safety</h2>
+<ul>
+<li><a href="${G.offPlatform}">Creators who want payment off the platform</a>: what you could get back, by payment method.</li>
+<li><a href="${G.blackmail}">Online blackmail</a>: what to do when someone threatens to share private images or to tell people about your account.</li>
+<li><a href="${G.hacked}">Fan account hacked</a>: email first, then devices, password and two-factor sign-in.</li>
+<li><a href="${G.email}">Is this OnlyFans email real?</a>: how to check a renewal or payment notice without using its link.</li>
+<li><a href="${G.leaks}">Leak sites and unlock apps</a>: what copyright law says, and why they put your device at risk.</li>
+<li><a href="${G.search}">Search or link not working</a>: how to find the real page and tell a copy from it.</li>
+</ul>
 <h2>The safe way to see something for free</h2>
 <p>Creators do offer free things themselves. A <a href="${h(slugs.free)}">free page</a> has no monthly price, and a <a href="${h(slugs.trials)}">free trial</a> opens a paid page for a limited time. Look for the price of each optional extra before you agree. If you wonder who can see that you subscribed, read <a href="${h(`${slugs.magazine}/is-onlyfans-anonymous-billing-privacy`)}">is OnlyFans anonymous</a>.</p>
 ${editorialNote}`,
@@ -216,6 +228,8 @@ ${Object.entries(weights.weights).map(([key, points]) => `<tr><th scope="row">${
 <p>We save the source address and the day for each published value. An unknown term earns no credit for disclosure. A confirmed zero fee counts as a published term. The result is on the page about <a href="${h('creators/management')}">management agencies</a>.</p>
 <h2>Corrections</h2>
 <p>If an entry or a value is wrong, write to us through the <a href="${h('contact')}">contact page</a>. We respond to correction requests within seven days. The <a href="${h('update-policy')}">update policy</a> explains what the dates on this site mean.</p>
+<h2>Related pages about this site</h2>
+<p>The <a href="${h('facts')}">facts page</a> has a dated summary of the dataset. Creators can read <a href="${h('creators')}">how a listing works and what they can change</a>, or <a href="${h(slugs.removal)}">ask for removal</a>. The <a href="${h('privacy')}">privacy policy</a> says what this site records about visitors.</p>
 ${editorialNote}`,
   },
   {
