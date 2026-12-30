@@ -101,12 +101,12 @@ Second look at every page beside its old picture, as an art director who did not
 |---|---|---|
 | Free page, trials, articles, legal, safety, contact, for creators | Tidier, but still a document: same sections, right third empty, only a title in the header | Redone: one ticket per section, opening paragraph in the header, step tickets; the email address is large on Contact and Remove a listing |
 | Magazine | Title only in the header, fifth card alone in its row | Opening text in the header; with an odd number of guides the first is a full-width story |
-| Agency page | Good table under a half-empty introduction | Introduction in three columns, table in a ticket |
+| Agency page | Good table under a half-empty introduction | Introduction in three columns, table in a ticket; on desktop the contents list stands beside the opening paragraph |
 | Software | Plain table on the background | Table on its own panel with a header row, the two notes side by side, shorter lines |
 | Profile | Blank space under the details, a squeezed heading | Details on a panel that stays in view; heading on one line |
 | City with one creator | One small card in an empty row | One wide card |
 | Cards and lists | The paid mark was pale, unlike the home page | Full pink everywhere, 9:1 with its text |
-| Home, 404 | Strong | Equal box heights on Home; the way back stands in the header of the 404 |
+| Home, 404 | Strong | Equal box heights on Home, and its short texts fill the row in two columns on desktop; the way back stands in the header of the 404 |
 | Age gate | Strong | Nothing |
 
 ## 6. Checks
@@ -130,7 +130,7 @@ Second look at every page beside its old picture, as an art director who did not
 
   SEO 63 is the noindex these pages carry on purpose. Best practices 96 is an error in the browser console on the example profile. LCP rose because of
   the two fonts. CLS and blocking time are 0 on every page.
-- CSS 12.2 of 14 KB. After a fixture build, `FIXTURES=1 npm run verify` reports four older violations: gate 15 on the board, and gate 22 on `.git`, `GO-LIVE.md` and the board.
+- CSS 12.3 of 14 KB. After a fixture build, `FIXTURES=1 npm run verify` reports four older violations: gate 15 on the board, and gate 22 on `.git`, `GO-LIVE.md` and the board.
 - Older and not part of this round: `check-site.mjs crawl` stops at the "Is this email real" guide, because the description in its structured data is
   longer than its meta description. Everything else in the crawl passes.
 
@@ -139,7 +139,6 @@ Second look at every page beside its old picture, as an art director who did not
 - The agency comparison board has its own cream look, small text and long lines (section 4).
 - The site lists no creators yet, so Free pages, Best and New are mostly text there. Cards, profiles, city and category pages were designed with example data.
   Look at them again when real photos arrive.
-- On desktop the text blocks on the home page, and the introductions on the agency page, still leave space to their right.
 - The largest element appears about 0.4 s later than before, because of the fonts. It is still well under the 1.8 s limit.
 - Hungarian and German were checked with example data. Languages in other scripts need more font files (section 2).
 - The four older `verify` violations and the crawl stop named in section 6 remain.

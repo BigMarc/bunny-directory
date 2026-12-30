@@ -252,6 +252,15 @@ main > .facets { grid-template-columns: minmax(0, 1fr); }
 }
 
 .prose > :not(h2, section), .prose > section > div > * { max-width: var(--measure); }
+@media (min-width: 72em) {
+  /* a short text that stands alone fills the row in two columns */
+  main > section.prose > p:only-of-type, .prose > section:has(.featured) > div > p:first-child { grid-column: 1 / -1; max-width: none; columns: 2; column-gap: 4rem; }
+  main > section.prose:not(:has(.choices)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; }
+  main > section.prose:not(:has(.choices)) > h2 { grid-column: 1 / -1; }
+  .wide .toc { float: right; width: calc(50% - 2rem); margin: 0; }
+  .wide .toc + .prose > p { max-width: calc(50% - 2rem); }
+  .prose > section:has(.featured) { clear: both; }
+}
 .split { columns: 2 24rem; column-gap: 4rem; }
 .split > * { break-inside: avoid; }
 :is(.prose, .prose > section > div) > :is(.table-wrap, .featured, .choices, software-directory) { max-width: none; }
