@@ -1,24 +1,13 @@
 // Magazine articles: authored English, answers to what fans ask in forums (BLOG-RESEARCH.md, 2026-12-30).
 // Every statement about a platform or a law carries its source and the date it was read.
 import type { Article } from '@directory/core/site/types.ts';
+import { costGuides } from './guides-cost.ts';
+import { byline, footer, G as A, NEW, READ } from './guide-kit.ts';
 import { slugs } from './slugs.ts';
 import { ext, h, src } from './sources.ts';
 
-const author = process.env.AUTHOR_NAME?.trim();
-const byline = author ? { author } : { author: 'Editorial team, Free OnlyFans Creators', authorHref: `${h('about')}#editorial-team` };
 const PUBLISHED = '2026-09-10';
 const MODIFIED = '2026-12-30';
-const NEW = '2026-12-30';
-const READ = '30 December 2026';
-
-const article = (slug: string): string => h(`${slugs.magazine}/${slug}`);
-const A = {
-  refund: article('onlyfans-refund-chargeback-for-fans'),
-  email: article('onlyfans-email-real-or-scam'),
-  leaks: article('onlyfans-leaks-legal-safe'),
-  privacy: article('is-onlyfans-anonymous-billing-privacy'),
-  search: article('onlyfans-search-not-working'),
-};
 
 const ftcDispute = src('FTC: disputing credit card charges', 'https://consumer.ftc.gov/articles/using-credit-cards-and-disputing-charges', READ);
 const ftcLost = src('FTC: lost or stolen cards', 'https://consumer.ftc.gov/articles/lost-or-stolen-credit-atm-and-debit-cards', READ);
@@ -34,8 +23,6 @@ const cdpa17 = src('Copyright, Designs and Patents Act 1988, s. 17', 'https://ww
 const osa12 = src('Online Safety Act 2023, s. 12', 'https://www.legislation.gov.uk/ukpga/2023/50/section/12', READ);
 const fanvueTrial = src('Fanvue help', 'https://help.fanvue.com/en/articles/7860789-how-do-i-create-a-free-trial-link', READ);
 const osa61 = src('Online Safety Act 2023, s. 61', 'https://www.legislation.gov.uk/ukpga/2023/50/section/61', READ);
-
-const footer = `<p class="src"><a href="${h('contact')}">Suggest a correction</a> · <a href="${h('update-policy')}">How we date our sources</a></p>`;
 
 export const articles: Article[] = [
   {
@@ -204,4 +191,5 @@ ${footer}`,
 <p>Use the <a href="${h(slugs.trials)}#check-offer">offer checklist</a> before you accept anything. If you want to avoid a recurring charge, compare <a href="${h(slugs.free)}">free subscriptions and optional purchases</a>. If our label is wrong, <a href="${h('contact')}">report the directory page</a>, leaving out private trial codes and account screenshots.</p>
 ${footer}`,
   },
+  ...costGuides,
 ];
