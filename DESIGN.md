@@ -2,6 +2,7 @@
 
 Branch `design/2027`. Visual redesign only: no address, title, description, canonical, robots rule, sitemap entry or
 structured data changed. Pictures: `design-previews/<this domain>/before` and `after`, 27 pages at 1280 and 375 px, light and dark.
+`after` also holds the age gate and four pages in German (`de-*`), the longest-worded language here. No language here runs right to left.
 
 ## 1. Review: what was weak before
 
@@ -46,7 +47,7 @@ Header, page header and footer stay dark in both modes, so the site keeps its da
 
 **Type.** Sofia Sans Extra Condensed 800 for headings, names and figures; Sofia Sans 400–750 for text. Both are under the
 SIL Open Font License (`styles/fonts/OFL.txt`), self-hosted and cut to Latin and Latin Extended. The two Latin files are
-preloaded and the fallbacks are size-adjusted, so nothing jumps. Body 17 px, small text 15 px, lines at most about 75 characters.
+preloaded and the fallbacks are size-adjusted, so nothing jumps. Body 17 px, small text 15 px, lines at most 75 characters.
 Cyrillic, Greek or other scripts need one more file per family and one more `@font-face` each; until then they use the system font.
 
 **Parts.**
@@ -54,20 +55,24 @@ Cyrillic, Greek or other scripts need one more file per family and one more `@fo
 | Part | File | Rule |
 |---|---|---|
 | Page header | `Stage.astro`, `Art.astro`, `images/art.ts` | The drawing is chosen by address. Add a line in `art.ts` for a new page |
-| Long text | `Prose.astro` | The contents list appears from three h2 on: open beside the text on desktop, folded on phones |
+| Long text | `Prose.astro` | Every h2 with what follows is one ticket: heading on the stub, text beside it (below it under 72rem). The stub heading stays in view in long sections. The contents list appears from three h2 on: open beside the text on desktop, folded on phones |
+| Opening paragraph | `Article.astro`, `MagazineIndex.astro` | The first paragraph of a text page stands in the page header |
+| Numbered steps | `.prose > section ol` | Numbers are small tickets |
+| Short lists | `.grid` in `site.css` | Up to four cards are larger; a single card lies on its side |
 | Creator card | `CreatorCard.astro` | A stub per kind of access; on the ranking a rank flag |
 | Access filter | `CreatorGrid.astro` | CSS only, no script. Shown only where the page holds the complete list |
 | Bars | `style="--v:0…100"` on a table cell | Draws the number already in that cell |
 | Phone menu | `layouts/Base.astro` | Native popover. Without support the links stay visible |
 | Age gate | `AgeNotice.astro`, `styles/gate.css` | Fills the screen, works without JavaScript; the page stays in the HTML |
 
-Style by component, never by page language. The German build was checked at 320, 375 and 1280 px without overflow.
+Style by component, never by page language. The German, Hungarian and English builds were checked at 320 to 1280 px (300 views): no overflow,
+no cut-off label. Words of 15 letters and more may be hyphenated on a stub.
 
 **Do not add.** A ring with a lock or any other platform mark, photos from outside, scroll animations, a second accent colour.
 
 ## 3. What changed in the HTML besides layout
 
-- Added: contents links with ids on headings, the site name in gate and footer, filter labels (the wording of the card links).
+- Added: contents links with ids on the sections (a heading that had an id gives it to its section; every old `#` link still works), the site name in gate and footer, filter labels (the wording of the card links).
 - Added: `og:image` on pages that had none, because a share image was ordered. Preview builds still carry none.
 - Production build: no sentence, link or link text is gone on any page. Heading "Recommended agencies", Bunny first, Bambi second
   and the order of all lists are the same.
@@ -86,17 +91,36 @@ To match this design, set:
 `--soft` is darker than the site's own `--fg-2`, because the board prints it on the pink card, where #574b62 reaches only 4.2:1.
 With #4a3f55 it is 5.1:1. `--accent` on `--a` is 5.2:1, and `--ink` is at least 9:1 on all three.
 
-## 5. Checks
+Until then the board keeps text of 12.8 to 13.8 px and lines of up to 103 characters. Both sit in files this round must not touch.
+
+## 5. Sign-off review
+
+Second look at every page beside its old picture, as an art director who did not build it.
+
+| Page type | Verdict on the first version | What changed |
+|---|---|---|
+| Free page, trials, articles, legal, safety, contact, for creators | Tidier, but still a document: same sections, right third empty, only a title in the header | Redone: one ticket per section, opening paragraph in the header, step tickets; the email address is large on Contact and Remove a listing |
+| Magazine | Title only in the header, fifth card alone in its row | Opening text in the header; with an odd number of guides the first is a full-width story |
+| Agency page | Good table under a half-empty introduction | Introduction in three columns, table in a ticket |
+| Software | Plain table on the background | Table on its own panel with a header row, the two notes side by side, shorter lines |
+| Profile | Blank space under the details, a squeezed heading | Details on a panel that stays in view; heading on one line |
+| City with one creator | One small card in an empty row | One wide card |
+| Cards and lists | The paid mark was pale, unlike the home page | Full pink everywhere, 9:1 with its text |
+| Home, 404 | Strong | Equal box heights on Home; the way back stands in the header of the 404 |
+| Age gate | Strong | Nothing |
+
+## 6. Checks
 
 - 349 tests, lint and type check pass. `check-site.mjs` finds no problems.
 - axe (WCAG 2.2 A and AA) on 21 pages, light and dark, 375 and 1280 px: no violations.
-- Lighthouse mobile on 5 live page types: 100 for performance, accessibility and best practices, LCP 1.2 s (0.8 s before, the fonts), CLS 0.
-  SEO is 100, or 63 on pages that are noindex on purpose.
-- CSS 11.5 of 14 KB. After a fixture build, `FIXTURES=1 npm run verify` reports four older violations: gate 15 on the board, and gate 22 on `.git`, `GO-LIVE.md` and the board.
+- Lighthouse mobile (performance / accessibility / best practices / SEO): home 100/100/100/100, article 100/100/100/100, free pages list 100/100/100/63,
+  profile 100/100/96/63. The two lower numbers were the same before: SEO 63 is the noindex these pages carry on purpose, and 96 comes from an error in the
+  browser console on the example profile. LCP 1.2 to 1.3 s (0.8 to 0.9 s before; the fonts), CLS 0, blocking time 0.
+- CSS 12.2 of 14 KB. After a fixture build, `FIXTURES=1 npm run verify` reports four older violations: gate 15 on the board, and gate 22 on `.git`, `GO-LIVE.md` and the board.
 - Older and not part of this round: `check-site.mjs crawl` stops at the "Is this email real" guide, because the description in its structured data is
   longer than its meta description. Everything else in the crawl passes.
 
-## 6. How to merge
+## 7. How to merge
 
 1. Look at the `after` pictures, or run `FIXTURES=1 node scripts/build-site.mjs` and open `dist/`.
 2. Merge the pull request from `design/2027` into the default branch. That deploys to the live site by itself.
