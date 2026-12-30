@@ -1,0 +1,98 @@
+# Generated BunnyHost Node/npm + existing Dockerfile recipe.
+# Installation and runtime activation require separate owner reviews.
+# Official action major refs resolved to these exact commits on 2026-10-22.
+name: BunnyHost verified image
+run-name: BunnyHost ${{ inputs.deployment_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        required: true
+        type: string
+      revision:
+        required: true
+        type: string
+      image_repository:
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: bunnyhost-build-${{ inputs.deployment_id }}
+  cancel-in-progress: false
+jobs:
+  verified-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      EXPECTED_REVISION: ${{ inputs.revision }}
+      DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+      IMAGE_REPOSITORY: ${{ inputs.image_repository }}
+    steps:
+      - name: Validate scoped build inputs
+        run: |
+          node <<'JS'
+          if (!/^[0-9a-f]{40}$/.test(process.env.EXPECTED_REVISION)) process.exit(1);
+          if (!/^[0-9a-f-]{36}$/.test(process.env.DEPLOYMENT_ID)) process.exit(1);
+          if (process.env.IMAGE_REPOSITORY !== `ghcr.io/${process.env.GITHUB_REPOSITORY.toLowerCase()}`) process.exit(1);
+          JS
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - name: Install locked dependencies
+        working-directory: "."
+        run: npm ci
+      - name: Run the project's real test suite
+        working-directory: "."
+        run: npm test
+      - name: Verify checkout identity
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_REVISION"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish immutable source revision
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: "."
+          file: "Dockerfile"
+          push: true
+          tags: ${{ inputs.image_repository }}:${{ inputs.revision }}
+          build-args: |
+            BUNNYHOST_REVISION=${{ inputs.revision }}
+          labels: |
+            org.opencontainers.image.revision=${{ inputs.revision }}
+          provenance: true
+          sbom: true
+      - name: Record build evidence after tests and image publication
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          if (!/^sha256:[0-9a-f]{64}$/.test(process.env.IMAGE_DIGEST)) process.exit(1);
+          fs.writeFileSync('bunnyhost-evidence.json', JSON.stringify({
+            deployment_id: process.env.DEPLOYMENT_ID,
+            revision: process.env.EXPECTED_REVISION,
+            image: `${process.env.IMAGE_REPOSITORY}@${process.env.IMAGE_DIGEST}`,
+            tests_passed: true,
+            repository_id: Number(process.env.REPOSITORY_ID),
+            run_id: Number(process.env.GITHUB_RUN_ID)
+          }));
+          JS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bunnyhost-${{ inputs.deployment_id }}
+          path: bunnyhost-evidence.json
+          if-no-files-found: error
+          retention-days: 14
