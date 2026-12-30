@@ -16,8 +16,8 @@ const { site, view } = Astro.props;
   <Stage art={['book', 'mint']}>
     <Breadcrumbs label={site.copy.crumbsLabel} items={view.crumbs} />
     <h1>{view.h1}</h1>
+    {view.intro.map((p, i) => <p class={i ? undefined : 'lead'} set:html={p} />)}
   </Stage>
-  <div class="prose split">{view.intro.map((p) => <p set:html={p} />)}</div>
   <ul class="articles">
     {view.items.map((it) => {
       const [glyph, tone] = artFor(it.href);

@@ -29,6 +29,7 @@ const view = site.statics.find((page) => page.segment === 'software')!;
   .sd-guide .sd-cards > div { padding: 1.25rem; border-radius: var(--r); }
   .sd-guide .sd-cards h3 { margin: 0 0 .5rem; font-size: var(--s2); font-weight: 800; line-height: 1.05; }
   .sd-guide .sd-cards p { font-size: 1rem; line-height: 1.5; }
+  software-directory .sd-guide p { max-width: var(--measure); }
   .sd-guide details p { border: 0; padding: 0; }
   .sd-guide input { accent-color: var(--accent); }
   software-directory .sd-controls { margin-top: 2rem; padding: 1.25rem; background: var(--panel); border-radius: var(--r); }
@@ -40,12 +41,21 @@ const view = site.statics.find((page) => page.segment === 'software')!;
   software-directory table { font-variant-numeric: tabular-nums; }
   software-directory :is(th, td) { padding: 1rem 1rem 1rem 0; border-bottom: 2px dashed var(--line); font-size: 1rem; line-height: 1.45; }
   software-directory thead th { background: none; color: var(--fg-2); font-size: var(--s0); font-weight: 600; }
+  software-directory td:nth-of-type(n+2) { max-width: 26em; }
   software-directory tbody th { font: 800 var(--s1)/1.2 var(--display); }
   software-directory tbody tr:hover { background: none; }
   software-directory :is(a, a:visited) { text-decoration-color: var(--accent); }
   software-directory :is(th, td) a { display: inline-block; padding-block: .25rem; }
   software-directory td:first-of-type span { padding: .25rem .625rem; border-radius: 6px; background: var(--panel-2); font-size: var(--s0); }
   software-directory time { font-size: var(--s0); }
+  @media (min-width: 50.01rem) {
+    software-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; }
+    software-directory > :not(p) { grid-column: 1 / -1; }
+    software-directory table { margin-top: 1rem; background: var(--panel); border-collapse: separate; border-spacing: 0; border-radius: var(--r); overflow: clip; }
+    software-directory :is(th, td):first-child { padding-inline-start: 1.25rem; }
+    software-directory tr:last-child > td, software-directory tbody tr:last-child > th { border-bottom: 0; }
+    software-directory thead th { padding-top: 1.25rem; background: var(--panel-2); color: var(--fg); }
+  }
   @media (max-width: 50rem) {
     software-directory output { font-size: var(--s2); }
     software-directory tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; padding: 1rem; margin-bottom: .75rem; border: 0; border-radius: var(--r); background: var(--panel); }

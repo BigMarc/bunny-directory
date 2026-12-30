@@ -15,6 +15,8 @@ export interface Props {
 const { site, view } = Astro.props;
 const { byline } = view;
 const { magazine, linkDate } = site.copy;
+// The opening paragraph belongs to the page header.
+const [, lead, body] = view.body.match(/^\s*<p>([^]*?)<\/p>([^]*)$/) ?? [, undefined, view.body];
 ---
 <Shell site={site} head={view.head} main={view.main}>
   <Stage art={view === site.notFound ? ['lost', 'amber'] : artFor(view.path)}>
@@ -27,6 +29,7 @@ const { magazine, linkDate } = site.copy;
         {' · '}{magazine.updated} <time datetime={byline.modified}>{linkDate(byline.modified)}</time>
       </p>
     ) : view.dateline && <p class="dateline">{view.dateline}</p>}
+    {lead && <p class="lead" set:html={lead} />}
   </Stage>
-  <Prose html={view.body} label={site.copy.toc} />
+  <Prose html={body} label={site.copy.toc} />
 </Shell>
