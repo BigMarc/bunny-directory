@@ -121,7 +121,7 @@ ${table('Refund rules by case', 'What each platform says about your case', ['You
 <h2>Does it matter where I live?</h2>
 <p>For subscriptions taken out in the UK from 1 January 2027, yes: there are 14-day periods in which you can cancel, and in some cases money comes back. Read <a href="${G.uk}">the UK subscription rules from 2027</a>.</p>
 <h2>How do I avoid the next case?</h2>
-<p>A renewal you forgot is the case neither platform refunds. <a href="${G.cancel}">Turn renewal off</a> the day you subscribe if you only want one month. If the content never opened, run <a href="${G.locked}">the checks for locked content</a> before you write. Money sent outside the platform is not refunded by anyone there: see <a href="${G.offPlatform}">paying a creator off the platform</a>.</p>
+<p>A renewal you forgot is the case neither platform refunds. <a href="${G.cancel}">Turn renewal off</a> the day you subscribe if you only want one month. If the content never opened, run <a href="${G.locked}">the checks for locked content</a> before you write.</p>
 <p>Next step: ${overview}.</p>
 ${footer}`,
   },
