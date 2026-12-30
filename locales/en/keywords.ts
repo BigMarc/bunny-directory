@@ -84,7 +84,7 @@ export const keywords: Keywords = {
   },
 
   magazine: {
-    title: () => 'OnlyFans Guides: Search and Privacy Explained',
-    description: () => ['Find a creator when an OnlyFans search comes up empty. Check what signing up or paying might reveal on a shared device or statement.'],
+    title: () => 'OnlyFans Guides for Fans: Charges, Privacy and Scams',
+    description: () => ['What fans ask about OnlyFans: disputing a charge, fake emails, leak sites, privacy on statements and links that won’t open, each fact linked to its source.'],
   },
 };
