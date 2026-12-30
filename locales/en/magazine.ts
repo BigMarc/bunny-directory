@@ -2,6 +2,7 @@
 // Every statement about a platform or a law carries its source and the date it was read.
 import type { Article } from '@directory/core/site/types.ts';
 import { costGuides } from './guides-cost.ts';
+import { leavingGuides } from './guides-leaving.ts';
 import { byline, footer, G as A, NEW, READ } from './guide-kit.ts';
 import { slugs } from './slugs.ts';
 import { ext, h, src } from './sources.ts';
@@ -192,4 +193,5 @@ ${footer}`,
 ${footer}`,
   },
   ...costGuides,
+  ...leavingGuides,
 ];
