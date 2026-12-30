@@ -69,7 +69,6 @@ jobs:
           tags: ${{ inputs.image_repository }}:${{ inputs.revision }}
           build-args: |
             BUNNYHOST_REVISION=${{ inputs.revision }}
-            FIXTURES=1
           labels: |
             org.opencontainers.image.revision=${{ inputs.revision }}
           provenance: true
