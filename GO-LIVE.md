@@ -1,7 +1,7 @@
 # GO-LIVE: freeonlyfanscreator.com
 
-**Status: online, indexing on.** Live: hand-built image `bunny-directory:f077a41` (blog and topic rounds). `main` is at `ffc31ef`
-(adds the 2027 design), which waits for Marc's approval of a new image: see "Published (2nd pass, 2026-12-30)" at the end.
+**Status: online, indexing on.** Live: hand-built image `bunny-directory:ffc31ef` (`main`: all guides plus the 2027 design),
+deployed 2026-12-30 with Marc's approval: see "Published (2nd pass, 2026-12-30)" at the end.
 The sections between here and "Published" are the state of 2026-12-29 and are kept as history.
 
 ## What happened
@@ -162,8 +162,8 @@ No DNS changes needed — the domain already points at BunnyHost.
 
 ## Published (2nd pass, 2026-12-30)
 
-**Result: code merged, not yet deployed.** The site stays online on the previous version. The new version needs a new image on the
-server, and that is Marc's to approve (see "Still open").
+**Result: online with the 2027 design.** `main` at `ffc31ef` is live on https://freeonlyfanscreator.com/, indexing on. The new image
+was built and deployed after Marc approved it on 2026-12-30.
 
 ### Point to go back to (before this pass)
 
@@ -179,13 +179,20 @@ server, and that is Marc's to approve (see "Still open").
 |---|---|---|
 | Blog round (5 guides) | merged to `main` as `d736f09` (PR #4) and deployed by that round | in `main`, live |
 | Topic round (16 guides) | merged to `main` as `f077a41` (PR #6) and deployed by that round | in `main`, live |
-| Design 2027 (`design/2027`, draft PR #5) | finished (DESIGN.md sign-off), not merged | merged via network/2027, in `main` as `ffc31ef`, **not live** |
+| Design 2027 (`design/2027`, draft PR #5) | finished (DESIGN.md sign-off), not merged | merged via network/2027, in `main` as `ffc31ef`, **live** |
 
 - `git merge origin/main` into network/2027 (`62e707a`), then `git merge design/2027` (`90b70e9`): no conflicts. The design branch was
   based on the blog round only; the 16 topic guides render in the new design without any change.
 - **Merge commit:** `ffc31ef` on `main` (PR #7, merge commit, no squash; parents `f077a41` and `90b70e9`). PR #5 shows as merged
   because all its commits are now in `main`. No open pull requests remain.
-- **Deployed version:** none new. The merge started no workflow (the repository's workflow runs by hand only). Live stays `f077a41`.
+- **Deployed version:** image `127.0.0.1:5000/bunny-directory:ffc31ef` (digest `sha256:035619a36a96…26b5c9b3`) on the Coolify app
+  `bunny-directory-web`, Coolify deployment `wzqxjs2zsq61a7um61gi1yfy`, finished, container healthy. The merge itself started no
+  workflow (the repository's workflow runs by hand only).
+- **How:** as for `f077a41`. `git archive ffc31ef` copied to app-fleet; the existing build script there with the same build-argument
+  file as `f077a41` (`ORG_NAME`, `CONTACT_EMAIL`, `ORG_ADDRESS`, `CREATOR_RELATIONSHIP`, `FIXTURES` empty) and the roster inputs read
+  from the running app. Result: 42 pages, 0 creators (both roster sources answer 403, as before). A test container on the server
+  passed, then the image was pushed to the server's registry, the app's image tag set from `f077a41` to `ffc31ef`, and Coolify's own
+  deploy function run.
 - **Sitemap address unchanged:** robots.txt still names `https://freeonlyfanscreator.com/sitemap-index.xml`. Nothing new to submit
   in Search Console. No DNS change was made.
 
@@ -199,20 +206,23 @@ server, and that is Marc's to approve (see "Still open").
 | Built files | home `index,follow`, canonical on the apex; `/free-trials/`, `/creators/management/`, `/software/` `noindex,follow` (PLAN.md); robots.txt and both sitemaps (13 + 22 addresses) on the apex; no placeholder text |
 | Built files against the live site, all 35 sitemap addresses | same internal links on every page (only the stylesheet and font files differ); every page has as many or more words |
 | `docker build` of `ffc31ef` on this Mac (same build arguments, empty roster as the server's ingest leaves it) | pass, 42 pages; test container: `/` 200 with `X-Robots-Tag: all`, `/health` 200, a new guide 200, old address 301. Container and image removed |
-| Real domain now (still `f077a41`) | `/`, `/about/`, `/contact/`, `/magazine/`, two newest guides (`/magazine/age-check-selfie-id/`, `/magazine/fan-account-hacked/`) 200 `index`; PLAN.md pages 200 `noindex`; robots.txt, sitemap index, `/health` 200; three old magazine addresses 301 as LANDING.md says; `/es/` 410; `www` 301 to the apex with path |
+| Test container of `ffc31ef` on app-fleet | `/`, `/health`, `/magazine/`, a new guide 200; `/free-trials/` `noindex`; two old addresses 301; `/es/` 410; `X-Robots-Tag: all`; new fonts present |
+| Real domain after the deploy | `/` 200, "Free OnlyFans Pages, Trials and Paid Access (2026)", header `X-Robots-Tag: all`, meta `index,follow`, canonical on the apex, new design (new font files load) |
+| Key pages | `/about/`, `/contact/`, `/facts/`, `/privacy/`, `/terms/`, `/safety-for-fans/`, `/magazine/` 200 `index` |
+| Blog: index and the two newest guides | `/magazine/`, `/magazine/age-check-selfie-id/`, `/magazine/fan-account-hacked/` 200 `index` (also `/magazine/onlyfans-leaks-legal-safe/`) |
+| Kept out on purpose | `/free-trials/`, `/creators/management/`, `/software/` (PLAN.md), `/free-onlyfans/` (index gate, 0 creators), `/agency-comparison/`: 200 `noindex`, as before |
+| robots.txt, sitemaps | robots.txt names `https://freeonlyfanscreator.com/sitemap-index.xml` (unchanged); `sitemap-magazine-1.xml` 22 addresses; `/health`, `/llms.txt` 200 |
+| Old addresses | `/magazine/free-onlyfans-vs-free-trials/` 301 → `/free-trials/`; `/magazine/how-to-find-onlyfans-creators/`, `/magazine/onlyfans-creators-by-city-guide/` 301 → `/`; `/es/` 410; unknown address 404 |
+| Other host names of the app | `www.freeonlyfanscreator.com` 301 to the apex (path kept); `bunny-directory.144.76.185.29.sslip.io` 200 with the new site (http → https) |
+| Forms | only the 18+ `<form method="dialog">`, as intended |
 
 ### Way back
 
-Nothing was deployed, so nothing needs rolling back. Code: `git revert -m 1 ffc31ef` on `main`. After a future deploy of `ffc31ef`:
-set the image tag of `bunny-directory-web` back to `f077a41` (still in the registry) and deploy.
+Not needed; nothing broke. If needed: set the image tag of `bunny-directory-web` back to `f077a41` (still in the registry, as are
+`d736f09` and `861094e`) and run a Coolify deploy. Code: `git revert -m 1 ffc31ef` on `main`.
 
 ### Still open
 
-- **Deploy of `ffc31ef` (the 2027 design): Marc's approval.** Build the image `127.0.0.1:5000/bunny-directory:ffc31ef` on app-fleet
-  from the merged commit the way `f077a41` was built (source archive, the existing image build script, build arguments `ORG_NAME`,
-  `CONTACT_EMAIL`, `ORG_ADDRESS`, `CREATOR_RELATIONSHIP` with the same values as `f077a41`, `FIXTURES` empty), check a test container,
-  then switch the image tag of `bunny-directory-web` to `ffc31ef` and deploy. Host names: `freeonlyfanscreator.com`,
-  `www.freeonlyfanscreator.com` (301 to the apex). Way back: tag `f077a41`.
 - Still as before: no creators listed (roster consent fields, Marc / HoppyBunny side); the app has no BunnyHost binding, so every
   merge needs a hand-built image; second app `bunny-directory` (CI preview, does not serve the domain) and `bunny-directory-ingest`
   (`exited:unhealthy`) are Marc's to keep or drop; the old verify violations; OnlyFans statements dated 29 Dec cannot be re-read from
